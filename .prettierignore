@@ -1,0 +1,12 @@
+node_modules
+dist
+pnpm-lock.yaml
+
+data/source/
+data/core-crops.yml
+apps/server/migrations/
+docs/catalog-coverage.md
+coverage/
+test-results/
+apps/web/public/catalog/
+SproutScout*Handoff.md

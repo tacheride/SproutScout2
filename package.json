@@ -1,0 +1,51 @@
+{
+  "name": "sproutscout",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@11.25.0",
+  "engines": {
+    "node": ">=26 <27"
+  },
+  "scripts": {
+    "dev": "pnpm catalog:build && pnpm --parallel --filter @sproutscout/server --filter @sproutscout/web dev",
+    "catalog:build": "pnpm exec tsc --build && pnpm --filter @sproutscout/catalog build-core-crops && pnpm --filter @sproutscout/catalog build-output",
+    "build": "pnpm catalog:build && pnpm --filter @sproutscout/web build && pnpm --filter @sproutscout/server build",
+    "check": "pnpm --filter @sproutscout/catalog verify-source && pnpm lint && pnpm typecheck && pnpm test:coverage && pnpm build && node scripts/check-bundle.mjs && pnpm test:e2e",
+    "test": "vitest run",
+    "test:coverage": "vitest run --coverage",
+    "test:e2e": "playwright test",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "typecheck": "tsc --build --pretty false",
+    "prepare": "husky"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
+    "@eslint/js": "10.0.1",
+    "@playwright/test": "1.66.0",
+    "@testing-library/react": "16.3.3",
+    "@testing-library/user-event": "14.6.13",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "@types/node": "26.6.11",
+    "@vitest/coverage-v8": "5.1.2",
+    "autoprefixer": "10.4.21",
+    "eslint": "10.16.0",
+    "eslint-config-prettier": "10.1.8",
+    "fast-check": "4.11.0",
+    "fake-indexeddb": "6.2.9",
+    "globals": "17.14.0",
+    "husky": "9.1.7",
+    "jsdom": "29.1.1",
+    "lint-staged": "17.6.2",
+    "prettier": "3.10.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "tailwindcss": "3.4.19",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.74.0",
+    "vitest": "5.1.2"
+  }
+}

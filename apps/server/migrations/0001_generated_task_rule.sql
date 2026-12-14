@@ -1,0 +1,1 @@
+CREATE UNIQUE INDEX `tasks_generated_rule_unique` ON `tasks` (`planting_id`,`rule_key`) WHERE "tasks"."source" = 'generated' AND "tasks"."deleted_at" IS NULL;

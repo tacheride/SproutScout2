@@ -1,0 +1,10 @@
+match_kind,key,accepted_family,source_url,source_version
+genus,Allium,Amaryllidaceae,https://powo.science.kew.org/taxon/30000901-2,Kew POWO WCVP 2026
+genus,Acer,Sapindaceae,https://powo.science.kew.org/taxon/328248-2,Kew POWO WCVP 2026
+genus,Agave,Asparagaceae,https://powo.science.kew.org/taxon/325900-2,Kew POWO WCVP 2026
+genus,Atriplex,Amaranthaceae,https://powo.science.kew.org/taxon/urn:lsid:ipni.org:names:30000935-2,Kew POWO WCVP 2026
+genus,Beta,Amaranthaceae,https://powo.science.kew.org/taxon/164505-1,Kew POWO WCVP 2026
+genus,Spinacia,Amaranthaceae,https://powo.science.kew.org/taxon/urn:lsid:ipni.org:names:167384-1,Kew POWO WCVP 2026
+genus,Hosta,Asparagaceae,https://powo.science.kew.org/taxon/331214-2,Kew POWO WCVP 2026
+family,Chenopodiaceae,Amaranthaceae,https://powo.science.kew.org/taxon/urn:lsid:ipni.org:names:30000566-2,Kew POWO WCVP 2026
+family,Agavaceae,Asparagaceae,https://powo.science.kew.org/taxon/30275682-2,Kew POWO WCVP 2026

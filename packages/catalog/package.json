@@ -1,0 +1,20 @@
+{
+  "name": "@sproutscout/catalog",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@sproutscout/shared": "workspace:*"
+  },
+  "scripts": {
+    "typecheck": "tsc --build",
+    "verify-source": "node scripts/verify-source.mjs",
+    "build-core-crops": "node scripts/build-core-crops.mjs",
+    "build-family-map": "node scripts/build-family-map.mjs",
+    "build-output": "node scripts/build-catalog.mjs",
+    "coverage-report": "node scripts/catalog-coverage.mjs"
+  }
+}
