@@ -37,3 +37,36 @@ test('local profile, first area and garden settings persist', async ({ page }) =
   await page.getByRole('button', { name: 'Continue' }).click();
   await expect(page.getByLabel('Last spring frost')).toHaveValue('04-18');
 });
+
+test('five areas persist with shapes, movement, rotation, rename and undo', async ({ page }) => {
+  await setup(page);
+  const click = (name: string) => page.getByRole('button', { name, exact: true }).click();
+  for (const [kind, shape] of [
+    ['pot', 'circle'],
+    ['tree', 'circle'],
+    ['path', 'rect'],
+    ['structure', 'polygon'],
+  ] as const) {
+    await click('Add area');
+    await page.getByLabel('Area name').fill(kind);
+    await page.getByRole('combobox', { name: 'Type' }).selectOption(kind);
+    await page.getByLabel('Shape').selectOption(shape);
+    await click('Save area');
+  }
+  await click('Move right');
+  await click('Rotate area');
+  await click('Edit');
+  await page.getByLabel('Area name').fill('Deck');
+  await click('Save area');
+  await click('Remove area');
+  await click('Undo');
+  await expect(page.locator('.yard-map polygon')).toHaveCount(1);
+  await page.reload();
+  await expect(page.locator('.yard-map g[role]')).toHaveCount(5);
+  await expect(page.locator('.yard-map circle:not(defs *)')).toHaveCount(2);
+  await expect(page.locator('.yard-map polygon').locator('..')).toHaveAttribute(
+    'transform',
+    /rotate\(15/,
+  );
+  await expect(page.getByRole('button', { name: 'Select Deck' })).toBeVisible();
+});

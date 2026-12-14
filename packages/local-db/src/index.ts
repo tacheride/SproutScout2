@@ -21,3 +21,4 @@ export {
   type PlantRelation,
 } from '@sproutscout/shared';
 export * from './profile.js';
+export * from './commands.js';

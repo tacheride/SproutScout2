@@ -1,3 +1,4 @@
+import { Yard } from './Yard.js';
 import { useState } from 'react';
 import { Link, useLocation, useNavigate } from '@tanstack/react-router';
 import { ArrowRight, Sprout, MapPin, Check } from 'lucide-react';
@@ -18,13 +19,7 @@ export default function GardenScreen() {
   if (profile === undefined || !gardens) return <p role="status">Loading garden…</p>;
   const garden = gardens.find((g) => !g.deletedAt);
   if (path === '/onboarding') return <Setup profile={profile} garden={garden} />;
-  if (garden && profile)
-    return (
-      <section className="studio">
-        <h1>{garden.name}</h1>
-        <Link to="/onboarding">Edit garden</Link>
-      </section>
-    );
+  if (garden && profile) return <Yard garden={garden} metric={profile.units === 'metric'} />;
   return (
     <section className="studio welcome">
       <div className="welcome-art" aria-hidden="true">
