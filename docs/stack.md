@@ -62,6 +62,10 @@ Pins from workspace manifests and release dates from the npm registry. The Node 
 | vite                        | 8.4.0    | [2026-11-26](https://registry.npmjs.org/vite)                            |
 | vite-plugin-pwa             | 2.0.0    | [2026-10-03](https://registry.npmjs.org/vite-plugin-pwa)                 |
 | vitest                      | 5.1.2    | [2026-11-25](https://registry.npmjs.org/vitest)                          |
+| @use-gesture/react          | 10.3.1   | [2024-03-21](https://registry.npmjs.org/@use-gesture%2Freact)            |
+| date-fns                    | 4.4.0    | [2026-05-29](https://registry.npmjs.org/date-fns)                        |
+| lucide-react                | 1.84.0   | [2026-11-29](https://registry.npmjs.org/lucide-react)                    |
+| zustand                     | 5.1.0    | [2026-11-06](https://registry.npmjs.org/zustand)                         |
 | zod                         | 4.6.7    | [2026-10-12](https://registry.npmjs.org/zod)                             |
 
 The browser suite checks the application manifest, icons, service worker, offline reload and catalog access. Actual installation on the target NAS remains an owner check.

@@ -28,7 +28,7 @@ export type SyncedRows = {
 };
 
 export interface DeviceRecord {
-  key: 'deviceId' | 'hlc' | 'localHouseholdId';
+  key: 'deviceId' | 'hlc' | 'localHouseholdId' | 'profile';
   value: string;
 }
 

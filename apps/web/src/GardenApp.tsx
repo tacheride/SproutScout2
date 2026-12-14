@@ -8,10 +8,20 @@ import {
   RouterProvider,
   useParams,
 } from '@tanstack/react-router';
-import { createContext, useContext, useEffect, useMemo, useRef, useState } from 'react';
+import {
+  lazy,
+  Suspense,
+  createContext,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 import { Button, Card, Chip, EmptyState, IconButton } from '@sproutscout/ui';
 import {
   useSyncedRows,
+  useProfile,
   careFieldNames,
   useHouseholdOverrides,
   type CareField,
@@ -31,6 +41,14 @@ import {
 } from './catalog-client.js';
 
 import { CareEditor, fieldLabel } from './CareEditor.js';
+const GardenScreen = lazy(() => import('./garden/GardenScreen.js'));
+function GardenPage() {
+  return (
+    <Suspense fallback={<p role="status">Loading garden…</p>}>
+      <GardenScreen />
+    </Suspense>
+  );
+}
 const rootRoute = createRootRoute({
   component: AppLayout,
   notFoundComponent: NotFoundPage,
@@ -64,6 +82,8 @@ const moreRoute = createRoute({
 
 const routeTree = rootRoute.addChildren([
   gardenRoute,
+  createRoute({ getParentRoute: () => rootRoute, path: '/garden', component: GardenPage }),
+  createRoute({ getParentRoute: () => rootRoute, path: '/onboarding', component: GardenPage }),
   plantsRoute,
   plantDetailRoute,
   planRoute,
@@ -78,7 +98,7 @@ declare module '@tanstack/react-router' {
 }
 
 const navigation = [
-  { to: '/', label: 'Garden', icon: '⌂' },
+  { to: '/garden', label: 'Garden', icon: '⌂' },
   { to: '/plants', label: 'Plants', icon: '❋' },
   { to: '/plan', label: 'Plan', icon: '▦' },
   { to: '/more', label: 'More', icon: '☰' },
@@ -131,6 +151,7 @@ export function GardenApp() {
 }
 
 function AppLayout() {
+  const profile = useProfile();
   const [online, setOnline] = useState(() => navigator.onLine);
 
   useEffect(() => {
@@ -147,7 +168,7 @@ function AppLayout() {
   }, []);
 
   return (
-    <div className="garden-app-shell">
+    <div className="garden-app-shell" data-theme={profile?.theme ?? 'dark'}>
       <header className="app-header">
         <Link to="/" className="app-brand" aria-label="SproutScout home">
           <span className="app-brand-mark" aria-hidden="true">
@@ -155,7 +176,7 @@ function AppLayout() {
           </span>
           <span>
             <strong>SproutScout</strong>
-            <small>My garden</small>
+            <small>{profile?.name ?? 'My garden'}</small>
           </span>
         </Link>
         <IconButton label="Garden conditions" className="weather-button">
@@ -175,7 +196,7 @@ function AppLayout() {
           <Link
             key={item.to}
             to={item.to}
-            activeOptions={{ exact: item.to === '/' }}
+            activeOptions={{ exact: false }}
             className="app-nav-item"
             activeProps={{ className: 'is-active', 'aria-current': 'page' }}
           >
@@ -187,119 +208,6 @@ function AppLayout() {
         ))}
       </nav>
     </div>
-  );
-}
-
-function GardenPage() {
-  return (
-    <section className="app-screen" aria-labelledby="garden-title">
-      <p className="app-eyebrow">YOUR GARDEN · EARLY SUMMER</p>
-      <div className="screen-heading">
-        <div>
-          <h1 id="garden-title">A good day to grow.</h1>
-          <p>Here’s what’s happening in your garden.</p>
-        </div>
-        <span className="weather-pill">
-          ☀ <span>Sunny</span>
-        </span>
-      </div>
-
-      <Card className="garden-overview">
-        <div className="overview-topline">
-          <div>
-            <span className="soft-label">BACKYARD</span>
-            <h2>Home garden</h2>
-          </div>
-          <Chip tone="success">Growing well</Chip>
-        </div>
-        <div
-          className="garden-illustration"
-          role="img"
-          aria-label="Garden map showing two raised beds and a stone path"
-        >
-          <span className="sun-tag">☀ 6+ hours of sun</span>
-          <div className="garden-path" aria-hidden="true" />
-          <div className="mini-bed mini-bed-one">
-            <strong>Raised bed 1</strong>
-            <span>🍅 · 🌿 · 🍅</span>
-          </div>
-          <div className="mini-bed mini-bed-two">
-            <strong>Raised bed 2</strong>
-            <span>🥬 · 🥕 · 🌱</span>
-          </div>
-          <span className="garden-tree" aria-hidden="true">
-            🌳
-          </span>
-        </div>
-        <div className="overview-stats">
-          <div>
-            <strong>2</strong>
-            <span>garden beds</span>
-          </div>
-          <div>
-            <strong>18</strong>
-            <span>plants growing</span>
-          </div>
-          <div>
-            <strong>4</strong>
-            <span>tasks this week</span>
-          </div>
-        </div>
-      </Card>
-
-      <div className="section-heading-row">
-        <h2>Quick actions</h2>
-        <span>Make it yours</span>
-      </div>
-      <div className="quick-actions">
-        <Link to="/plants" className="quick-action">
-          <span className="quick-action-icon">＋</span>
-          <strong>Add a plant</strong>
-          <small>Find your next favorite</small>
-        </Link>
-        <Link to="/plan" className="quick-action">
-          <span className="quick-action-icon">✓</span>
-          <strong>Plan your week</strong>
-          <small>Stay ahead of garden care</small>
-        </Link>
-      </div>
-
-      <div className="section-heading-row">
-        <h2>Up next</h2>
-        <Link to="/plan" className="text-link">
-          See all
-        </Link>
-      </div>
-      <Card className="task-preview">
-        <span className="task-date">
-          <strong>18</strong>
-          <small>JUN</small>
-        </span>
-        <div className="task-copy">
-          <strong>Water the raised beds</strong>
-          <small>Morning · Home garden</small>
-        </div>
-        <span className="task-check" aria-hidden="true">
-          ○
-        </span>
-      </Card>
-      <Card className="task-preview">
-        <span className="task-date task-date--gold">
-          <strong>20</strong>
-          <small>JUN</small>
-        </span>
-        <div className="task-copy">
-          <strong>Check Sungold tomatoes</strong>
-          <small>Harvest watch · Raised bed 1</small>
-        </div>
-        <span className="task-check" aria-hidden="true">
-          ○
-        </span>
-      </Card>
-      <p className="gentle-note">
-        <span aria-hidden="true">✿</span> A little care goes a long way.
-      </p>
-    </section>
   );
 }
 
@@ -814,27 +722,9 @@ function MorePage() {
         <h2>About the plant library</h2>
         <Attribution />
       </Card>
-      <Card className="profile-card">
-        <span className="profile-avatar">M</span>
-        <div>
-          <strong>My garden profile</strong>
-          <small>Local profile · On this device</small>
-        </div>
-        <span aria-hidden="true">›</span>
-      </Card>
-      <div className="section-heading-row">
-        <h2>Garden tools</h2>
-      </div>
-      <Card className="more-menu">
-        <MenuItem icon="⌂" title="Garden spaces" detail="Beds, pots, and growing areas" />
-        <MenuItem
-          icon="☼"
-          title="Weather & growing zone"
-          detail="Local conditions and frost dates"
-        />
-        <MenuItem icon="♧" title="Plant care guide" detail="Tips for a thriving garden" />
-        <MenuItem icon="⚙" title="Preferences" detail="Units, reminders, and appearance" />
-      </Card>
+      <Link className="garden-settings-link" to="/onboarding">
+        Profile &amp; garden settings →
+      </Link>
       <Card className="offline-info">
         <span aria-hidden="true">◉</span>
         <div>
@@ -843,23 +733,6 @@ function MorePage() {
         </div>
       </Card>
     </section>
-  );
-}
-
-function MenuItem({ icon, title, detail }: { icon: string; title: string; detail: string }) {
-  return (
-    <button type="button" className="menu-item">
-      <span className="menu-icon" aria-hidden="true">
-        {icon}
-      </span>
-      <span>
-        <strong>{title}</strong>
-        <small>{detail}</small>
-      </span>
-      <span className="menu-arrow" aria-hidden="true">
-        ›
-      </span>
-    </button>
   );
 }
 

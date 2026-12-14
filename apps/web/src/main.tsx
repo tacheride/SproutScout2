@@ -1,3 +1,4 @@
+import './garden/garden.css';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { GardenApp } from './GardenApp.js';
