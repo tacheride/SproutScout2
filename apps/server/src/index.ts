@@ -5,12 +5,14 @@ import { createApp } from './app.js';
 import { loadConfig } from './config.js';
 import { openDatabase } from './database.js';
 import { createLogger } from './logger.js';
+import { startRecurringTaskSchedule } from './recurrence.js';
 
 export function startServer(hostname = '0.0.0.0') {
   const config = loadConfig();
   const logger = createLogger(config);
-  const { client, databasePath } = openDatabase(config);
+  const { client, database, databasePath } = openDatabase(config);
   const app = createApp(config, logger);
+  const stopRecurringTaskSchedule = startRecurringTaskSchedule(database, logger);
   const server = serve({ hostname, fetch: app.fetch, port: config.PORT }, (info) => {
     logger.info({ port: info.port, databasePath }, 'server listening');
   });
@@ -19,6 +21,7 @@ export function startServer(hostname = '0.0.0.0') {
   const shutdown = (signal: string) => {
     if (stopping) return;
     stopping = true;
+    stopRecurringTaskSchedule();
     logger.info({ signal }, 'server shutting down');
     server.close(() => {
       client.close();

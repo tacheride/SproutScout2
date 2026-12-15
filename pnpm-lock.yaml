@@ -95,6 +95,12 @@ importers:
       '@hono/node-server':
         specifier: 2.1.11
         version: 2.1.11(hono@4.13.24)
+      '@sproutscout/core':
+        specifier: workspace:*
+        version: link:../../packages/core
+      '@sproutscout/shared':
+        specifier: workspace:*
+        version: link:../../packages/shared
       better-sqlite3:
         specifier: 13.2.0
         version: 13.2.0
@@ -181,9 +187,16 @@ importers:
       '@sproutscout/shared':
         specifier: workspace:*
         version: link:../shared
+    devDependencies:
+      ical.js:
+        specifier: 2.2.1
+        version: 2.2.1
 
   packages/local-db:
     dependencies:
+      '@sproutscout/core':
+        specifier: workspace:*
+        version: link:../core
       '@sproutscout/shared':
         specifier: workspace:*
         version: link:../shared
@@ -3742,6 +3755,9 @@ packages:
     resolution: {integrity: sha512-5gs5ytaNjBrh5Ow3zrvdUUY+0VxIuWVL4i9irt6friV+BqdCfmV11CQTWMiBYWHbXhco+J1kHfTOUkePhCDvMA==}
     engines: {node: '>=18'}
     hasBin: true
+
+  ical.js@2.2.1:
+    resolution: {integrity: sha512-yK/UlPbEs316igb/tjRgbFA8ZV75rCsBJp/hWOatpyaPNlgw0dGDmU+FoicOcwX4xXkeXOkYiOmCqNPFpNPkQg==}
 
   idb@7.1.1:
     resolution: {integrity: sha512-gchesWBzyvGHRO9W8tzUWFDycow5gwjvFKfyV9FF32Y7F50yZMp7mP+T2mJIWFx49zicqyC4uefHM17o6xKIVQ==}
@@ -8445,6 +8461,8 @@ snapshots:
       - '@noble/hashes'
 
   husky@9.1.7: {}
+
+  ical.js@2.2.1: {}
 
   idb@7.1.1: {}
 

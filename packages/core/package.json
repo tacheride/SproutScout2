@@ -3,13 +3,24 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
+  "files": [
+    "src",
+    "dist"
+  ],
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./recurrence": {
+      "types": "./dist/src/recurrence.d.ts",
+      "default": "./dist/src/recurrence.js"
+    }
   },
   "scripts": {
     "typecheck": "tsc --build"
   },
   "dependencies": {
     "@sproutscout/shared": "workspace:*"
+  },
+  "devDependencies": {
+    "ical.js": "2.2.1"
   }
 }

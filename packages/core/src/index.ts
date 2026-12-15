@@ -21,3 +21,4 @@ export { bedFill } from './bed-fill.js';
 export { sunMismatch } from './sun.js';
 
 export * from './tasks.js';
+export * from './recurrence.js';

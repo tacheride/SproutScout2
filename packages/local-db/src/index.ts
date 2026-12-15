@@ -22,3 +22,4 @@ export {
 } from '@sproutscout/shared';
 export * from './profile.js';
 export * from './commands.js';
+export * from './recurrence.js';
