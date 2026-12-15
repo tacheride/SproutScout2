@@ -33,6 +33,7 @@ interface Props {
   draft: Draft;
   fillStats: { count: number; skipped: number; error: string };
   update: (next: Draft) => void;
+  rotation: React.ReactNode;
   report: Placement;
   metric: boolean;
   date: string;
@@ -45,6 +46,7 @@ interface Props {
 export function PlacementPanel({
   draft,
   fillStats,
+  rotation,
   update,
   report,
   metric,
@@ -141,9 +143,7 @@ export function PlacementPanel({
               ✓ {m.name} · {m.reason ?? 'Companion'}
             </p>
           ))}
-          {!!report.rotationWarnings.length && (
-            <p>Rotation · Same family in this bed within three years.</p>
-          )}
+          {rotation}
           {report.missingData.includes('neighborDates') && (
             <p>Nearby dates missing. Assuming overlap.</p>
           )}

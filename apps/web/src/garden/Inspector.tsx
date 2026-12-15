@@ -22,6 +22,7 @@ export interface Inspection {
 interface InspectorProps {
   exposure: Sun;
   marker: Marker;
+  rotation: React.ReactNode;
   feedback: Inspection;
   metric: boolean;
   onClose: () => void;
@@ -155,6 +156,7 @@ function InspectorSheet({
   marker,
   exposure,
   feedback,
+  rotation,
   metric,
   onClose,
   onCopy,
@@ -356,11 +358,7 @@ function InspectorSheet({
             {feedback.rotationWarnings.length > 0 && (
               <section className="inspector-section">
                 <h3>Rotation</h3>
-                <ul>
-                  {feedback.rotationWarnings.map((warning, index) => (
-                    <li key={index}>{warning}</li>
-                  ))}
-                </ul>
+                {rotation}
               </section>
             )}
           </>

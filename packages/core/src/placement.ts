@@ -48,6 +48,28 @@ export function relationBetween(a: Facts, b: Facts, index: RelationIndex) {
   }
   return companion;
 }
+// Callers pass only the history of the area being checked.
+export function rotationHistory(
+  plant: Facts,
+  interval: Interval | null,
+  others: Neighbor[],
+  lookbackYears = 3,
+) {
+  const warnings: string[] = [];
+  if (!plant.family?.trim() || plant.family.trim().toLowerCase() === 'unknown') return warnings;
+  const year = Number(interval?.start.slice(0, 4));
+  for (const other of others) {
+    if (
+      year &&
+      plant.family === other.plant.family &&
+      other.interval &&
+      Number(other.interval.start.slice(0, 4)) < year &&
+      Number(other.interval.end.slice(0, 4)) >= year - lookbackYears
+    )
+      warnings.push(other.id);
+  }
+  return warnings;
+}
 export function checkPlacement({
   area,
   plant,
@@ -68,24 +90,14 @@ export function checkPlacement({
   const missingData = new Set<string>();
   const spacingOverlaps: string[] = [],
     antagonists: Match[] = [],
-    companions: Match[] = [],
-    rotationWarnings: string[] = [];
+    companions: Match[] = [];
   const radius = (plant.spacingCm ?? 0) / 2;
   const outOfBounds = !circleFitsInArea(area, positionCm, radius);
   if (!radius) missingData.add('spacingCm');
   if (!interval) missingData.add('dates');
   if (!plant.daysToMaturity && !harvestEnd && !interval) missingData.add('daysToMaturity');
-  const year = Number(interval?.start.slice(0, 4));
+  const rotationWarnings = rotationHistory(plant, interval, others);
   for (const other of others) {
-    if (
-      year &&
-      plant.family &&
-      plant.family === other.plant.family &&
-      other.interval &&
-      Number(other.interval.start.slice(0, 4)) < year &&
-      Number(other.interval.end.slice(0, 4)) >= year - 3
-    )
-      rotationWarnings.push(other.id);
     if (!overlaps(interval, other.interval)) continue;
     if (!other.interval) missingData.add('neighborDates');
     const d = Math.hypot(positionCm.x - other.point.x, positionCm.y - other.point.y);

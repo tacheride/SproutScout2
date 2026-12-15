@@ -456,3 +456,22 @@ test('six lettuce succession rounds undo together and schedule planting and harv
   await expect(cards.locator('.season-task')).toContainText('Clear');
   await expect(cards.locator('.season-task time')).toHaveText('Aug 7');
 });
+test('rotation links last year’s potato from tomato preview and inspector without blocking', async ({
+  page,
+}) => {
+  await openBed(page);
+  const click = (name: string) => page.getByRole('button', { name, exact: true }).click();
+  await choosePlant(page, 'Yukon Gold Potato');
+  await page.getByLabel('Plant date', { exact: true }).fill('2025-05-01');
+  await page.getByLabel('Harvest end', { exact: true }).fill('2025-08-10');
+  await click('Place here');
+  await click('Close inspector');
+  await choosePlant(page, 'Cherokee Purple');
+  await datesForTest(page);
+  const earlier = page.getByRole('button', { name: /Inspect Yukon Gold Potato/ });
+  await expect(earlier).toBeVisible();
+  await click('Place here');
+  await click('Expand inspector');
+  await earlier.click();
+  await expect(page.locator('.bed-inspector')).toContainText('Yukon Gold Potato');
+});

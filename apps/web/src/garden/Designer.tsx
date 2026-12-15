@@ -78,6 +78,31 @@ function Editor({ area, garden, metric }: { area: Area; garden: Garden; metric: 
     }
   }, [series, draft, shape, bed.neighbors, bed.relations, garden]);
   const active = bed.markers.find((m) => m.row.id === selected);
+  function rotation(ids: string[]) {
+    if (!ids.length) return null;
+    return (
+      <div>
+        Same family in this bed within three years
+        {ids.map((id) => {
+          const prior = bed.markers.find((m) => m.row.id === id);
+          if (!prior) return null;
+          const start = occupancy(prior.row)?.start;
+          return (
+            <button
+              key={id}
+              onClick={() => {
+                update(null);
+                select(id);
+                if (start) setGardenDate(start);
+              }}
+            >
+              Inspect {prior.row.label || prior.plant.commonName} · {start}
+            </button>
+          );
+        })}
+      </div>
+    );
+  }
   function choose(plant: CatalogPlant) {
     const zone = String(parseInt(garden.hardinessZone ?? '', 10));
     const calendar = plant.zoneCalendars?.[zone] as
@@ -529,11 +554,13 @@ function Editor({ area, garden, metric }: { area: Area; garden: Garden; metric: 
             />
           ) : draft && report ? (
             <PlacementPanel
+              rotation={rotation(report.rotationWarnings)}
               {...{ draft, update, report, fillStats, metric, date, garden, area, nudge, place }}
               cancel={() => update(null)}
             />
           ) : active ? (
             <Inspector
+              rotation={rotation(bed.reports.get(active.row.id)!.rotationWarnings)}
               exposure={area.sun}
               key={active.row.id}
               marker={active}

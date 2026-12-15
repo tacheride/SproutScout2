@@ -68,3 +68,17 @@ it('honors 1 cm tolerance, missing information, boundaries and previous families
     }),
   ).toMatchObject({ valid: true, rotationWarnings: ['2'] });
 });
+
+it('skips unknown families and plantings outside the previous three years', () => {
+  for (const family of [null, 'unknown', plant.family]) {
+    const crop = { ...plant, family };
+    const history = {
+      ...neighbor,
+      plant: crop,
+      interval: { start: '2022-04-01', end: family === plant.family ? '2022-10-10' : '2025-08-01' },
+    };
+    expect(checkPlacement({ ...base, plant: crop, others: [history] }).rotationWarnings).toEqual(
+      [],
+    );
+  }
+});
