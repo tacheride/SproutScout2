@@ -1,7 +1,7 @@
 import { create } from 'zustand';
 import { applyEdits, type Edit } from '@sproutscout/local-db';
-import { useEffect } from 'react';
-import { Undo2, Redo2 } from 'lucide-react';
+import { useEffect, useRef } from 'react';
+import { History as Clock, Undo2, Redo2 } from 'lucide-react';
 interface Command {
   label: string;
   edits: Edit[];
@@ -50,6 +50,7 @@ export function travel(redo = false) {
   });
 }
 export function HistoryTools() {
+  const sheet = useRef<HTMLDialogElement>(null);
   const { past, future, notice, error } = useHistory();
   useEffect(() => {
     if (!notice) return;
@@ -74,6 +75,45 @@ export function HistoryTools() {
       >
         <Redo2 />
       </button>
+      <button aria-label="Edit history" className="icon" onClick={() => sheet.current?.showModal()}>
+        <Clock />
+      </button>
+      <dialog ref={sheet} className="history-sheet" aria-label="Edit history">
+        <div className="bar">
+          <h2>Edit history</h2>
+          <button onClick={() => sheet.current?.close()}>Close</button>
+        </div>
+        <p className="muted">Last 100 edits this session, newest first.</p>
+        <div className="row">
+          <button disabled={!past.length} onClick={() => void travel()}>
+            Undo
+          </button>
+          <button disabled={!future.length} onClick={() => void travel(true)}>
+            Redo
+          </button>
+        </div>
+        {error && <p role="alert">{error}</p>}
+        {future.length > 0 && (
+          <>
+            <h3>Undone</h3>
+            <ol>
+              {future.map((c, i) => (
+                <li key={i}>{c.label}</li>
+              ))}
+            </ol>
+          </>
+        )}
+        <h3>Applied</h3>
+        {past.length ? (
+          <ol reversed>
+            {[...past].reverse().map((c, i) => (
+              <li key={i}>{c.label}</li>
+            ))}
+          </ol>
+        ) : (
+          <p>No edits yet.</p>
+        )}
+      </dialog>
       {error && (
         <p className="garden-toast" role="alert">
           {error}

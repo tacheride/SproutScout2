@@ -424,3 +424,21 @@ html:has(.garden-timeline) {
   position: relative;
   top: auto;
 }
+
+.history-sheet {
+  margin: auto auto 0;
+  background: var(--panel);
+  color: var(--shell-text);
+  padding: 20px 20px calc(24px + env(safe-area-inset-bottom));
+  width: min(100%, 530px);
+  border: 1px solid var(--line);
+  border-radius: 20px 20px 0 0;
+  max-height: 70dvh;
+}
+.history-sheet::backdrop {
+  background: #081610aa;
+}
+.history-sheet li {
+  padding: 8px 0;
+  border-bottom: 1px solid var(--line);
+}
