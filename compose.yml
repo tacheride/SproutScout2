@@ -12,6 +12,7 @@ services:
       WEB_DIST_DIR: /app/web/dist
       MIGRATIONS_DIR: /app/server/migrations
       LOG_LEVEL: info
+      WEATHER_ENABLED: ${WEATHER_ENABLED:-true}
       TRUST_PROXY: ${TRUST_PROXY:-false}
     volumes:
       - ./data:/data

@@ -9,6 +9,14 @@ Open **Plan → Calendar** to see four months of plantings and garden tasks. Fil
 
 Use **Calendar views and tools** beside **Tasks** to switch to Month, Week, Agenda or Bed timeline, export the calendar or access history.
 
+## Succession planting and rotation
+
+Open a bed, choose **Plant**, select a crop and choose **Plan succession** for direct sowing or transplanting. Set a first planting date, interval and up to 12 rounds. Preview the numbered locations and dates before applying. Skipped rounds are excluded. One undo removes the whole series and its generated tasks. When no harvest duration is available, the planner assumes 14 days after maturity. A frost warning means the crop tolerance or garden dates are incomplete.
+
+Placement and the expanded inspector link to earlier plantings from the same family in the previous three calendar years. These warnings do not prevent placement.
+
+The server has a forecast service for future frost checks. It does not poll or send notifications. When called, it uses garden coordinates and caches each Open-Meteo request attempt for three hours. Set `WEATHER_ENABLED=false` to disable it.
+
 ## Run locally
 
 Use Node.js 26 LTS and pnpm 11.25.0, then run:
