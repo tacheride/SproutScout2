@@ -15,6 +15,15 @@ async function setup(page: Page) {
   await page.getByRole('button', { name: 'Create garden' }).click();
   await expect(page.getByRole('heading', { name: 'Cedar yard' })).toBeVisible();
 }
+test('first area saves without the secure-context UUID API', async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(crypto, 'randomUUID', { value: undefined });
+  });
+  await setup(page);
+  await page.reload();
+  await expect(page.getByRole('button', { name: 'Select Sunny bed' })).toBeVisible();
+});
+
 test('local profile, first area and garden settings persist', async ({ page }) => {
   await setup(page);
   await page.goto('/more');

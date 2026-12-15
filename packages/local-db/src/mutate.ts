@@ -14,7 +14,8 @@ const clock = () => Date.now();
 export async function getDeviceId(): Promise<string> {
   const existing = await db.device_state.get('deviceId');
   if (existing) return existing.value;
-  const deviceId = crypto.randomUUID();
+  // Plain HTTP on a LAN lacks randomUUID. Use the same ULID generator as local rows.
+  const deviceId = crypto.randomUUID?.() ?? ulid();
   await db.device_state.put({ key: 'deviceId', value: deviceId });
   return deviceId;
 }

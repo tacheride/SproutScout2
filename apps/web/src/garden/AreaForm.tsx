@@ -75,8 +75,12 @@ export function AreaForm({
             rotationDeg: initial?.rotationDeg ?? 0,
             notes: text('notes') || null,
           });
-        } catch {
-          setError('Could not save this area. Check its dimensions and try again.');
+        } catch (cause) {
+          setError(
+            cause instanceof Error && cause.name === 'QuotaExceededError'
+              ? 'This browser is out of storage. Free up space and try again.'
+              : 'Could not save on this device. Check that your browser allows site storage and try again.',
+          );
         } finally {
           setBusy(false);
         }
