@@ -298,3 +298,21 @@ test('tomato schedule previews a week shift and travels with the planting', asyn
   await expect(date).toHaveValue('2026-05-01');
   await expect(tasks).toContainText('May 1, 2026');
 });
+
+test('bed timeline label sticks and a bar opens the planting', async ({ page }) => {
+  await page.clock.setFixedTime(new Date('2026-05-12T15:00:00Z'));
+  await addMinuet(page);
+  await page.getByRole('link', { name: 'Plan', exact: true }).click();
+  await page.getByRole('button', { name: 'Calendar', exact: true }).click();
+  await page.getByRole('button', { name: 'Bed timeline' }).click();
+  const label = page.getByText('Sunny bed', { exact: true });
+  const x = (await label.boundingBox())!.x;
+  const track = page.locator('.plan-cal-timeline');
+  await track.evaluate((el) => {
+    el.scrollLeft = 245;
+  });
+  await expect.poll(() => track.evaluate((el) => el.scrollLeft)).toBeGreaterThan(200);
+  expect((await label.boundingBox())!.x).toBeCloseTo(x);
+  await page.locator('.plan-cal-bar').click();
+  await expect(page.locator('.bed-inspector')).toContainText('Minuet');
+});
