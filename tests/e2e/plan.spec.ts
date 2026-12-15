@@ -50,6 +50,7 @@ test('calendar views fit a phone and open tasks for rescheduling', async ({ page
   await button(page, 'Calendar').click();
   const calendar = page.getByRole('region', { name: 'Garden calendar' });
   for (const view of ['Month', 'Week', 'Agenda', 'Bed timeline']) {
+    await button(page, 'Calendar views and tools').click();
     await button(page, view).click();
     await expect(calendar).toContainText(view === 'Bed timeline' ? 'Sunny bed' : 'Water mint');
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
@@ -60,6 +61,7 @@ test('calendar views fit a phone and open tasks for rescheduling', async ({ page
       { scale: 'css' },
     );
   }
+  await button(page, 'Calendar views and tools').click();
   await button(page, 'Agenda').click();
   await calendar.getByText('Water mint', { exact: false }).first().click();
   await button(page, '+7d').click();
@@ -75,6 +77,8 @@ test('desktop drag reviews a task change before writing it', async ({ page }) =>
   await add(page, 'Water mint');
   await page.setViewportSize({ width: 1100, height: 880 });
   await button(page, 'Calendar').click();
+  await button(page, 'Calendar views and tools').click();
+  await button(page, 'Month').click();
   const source = page.locator('[draggable=true][title="Water mint"]').first();
   const target = page.locator('.plan-cal-cell[data-date="2026-05-15"]');
   for (const decision of ['Cancel', 'Apply changes']) {

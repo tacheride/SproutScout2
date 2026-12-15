@@ -14,6 +14,7 @@ import { useBed } from '../garden/useBed.js';
 import { change, HistoryTools } from '../garden/history.js';
 import { useSchedule } from '../garden/Schedule.js';
 import { setGardenDate } from '../garden/Timeline.js';
+import { taskTypeLabels } from './TaskAddSheet.js';
 import TaskList from './TaskList.js';
 import Calendar from './Calendar.js';
 import './plan.css';
@@ -151,30 +152,40 @@ function GardenPlan({ garden }: { garden: Garden }) {
   const common = { garden, areas, plantings, tasks, plants, today, onOpenTask: open };
   return (
     <section className="studio plan">
-      <div className="bar">
-        <div>
-          <p className="eyebrow">{garden.name}</p>
-          <h1>Garden plan</h1>
-        </div>
-        <HistoryTools />
-      </div>
-      <div className="plan-tabs">
-        <button aria-pressed={!calendar} onClick={() => showCalendar(false)}>
-          <ListChecks />
-          Tasks
-        </button>
-        <button aria-pressed={calendar} onClick={() => showCalendar(true)}>
-          <CalendarDays />
-          Calendar
-        </button>
-        <button aria-label="Export calendar" title="Download iCalendar" onClick={download}>
-          <Download />
-        </button>
-      </div>
+      {!calendar && (
+        <>
+          <div className="bar">
+            <div>
+              <p className="eyebrow">{garden.name}</p>
+              <h1>Garden plan</h1>
+            </div>
+            <HistoryTools />
+          </div>
+          <div className="plan-tabs">
+            <button aria-pressed={!calendar} onClick={() => showCalendar(false)}>
+              <ListChecks />
+              Tasks
+            </button>
+            <button aria-pressed={calendar} onClick={() => showCalendar(true)}>
+              <CalendarDays />
+              Calendar
+            </button>
+            <button aria-label="Export calendar" title="Download iCalendar" onClick={download}>
+              <Download />
+            </button>
+          </div>
+        </>
+      )}
       {scheduleError && <p role="alert">Could not refresh missing tasks. Reload to retry.</p>}
       {error && <p role="alert">{error}</p>}
       {calendar ? (
-        <Calendar {...common} onOpenPlanting={openPlanting} onReschedule={reschedule} />
+        <Calendar
+          onTasks={() => showCalendar(false)}
+          onExport={download}
+          {...common}
+          onOpenPlanting={openPlanting}
+          onReschedule={reschedule}
+        />
       ) : (
         <TaskList {...common} />
       )}
@@ -182,6 +193,9 @@ function GardenPlan({ garden }: { garden: Garden }) {
         <TaskDetails
           key={active.id}
           task={active}
+          area={areas.find((a) => a.id === active.areaId)?.name}
+          planting={plantings.find((p) => p.id === active.plantingId)}
+          timezone={garden.timezone}
           close={() => open(null)}
           reschedule={(date) => void reschedule('task', active.id, date)}
           openPlanting={openPlanting}
@@ -193,12 +207,18 @@ function GardenPlan({ garden }: { garden: Garden }) {
 }
 
 function TaskDetails({
+  area,
+  planting,
+  timezone,
   task,
   close,
   reschedule,
   openPlanting,
 }: {
   task: Task;
+  area: string | undefined;
+  planting: Planting | undefined;
+  timezone: string;
   close: () => void;
   reschedule: (date: string) => void;
   openPlanting: (id: string) => void;
@@ -216,12 +236,29 @@ function TaskDetails({
         <h2>{task.title}</h2>
         <button onClick={close}>Close</button>
       </div>
+      <div className="task-facts">
+        <strong>
+          {taskTypeLabels[task.type]} · {area || 'Garden'}
+        </strong>
+        {planting?.label && <span>{planting.label}</span>}
+        <span>
+          {task.source === 'recurring'
+            ? 'Repeating task'
+            : task.source === 'generated'
+              ? 'Planting task'
+              : 'Garden task'}{' '}
+          · Due {task.dueDate}
+        </span>
+        {!task.completedAt && task.snoozedUntil && (
+          <span>Snoozed until {calendarToday(timezone, new Date(task.snoozedUntil))}</span>
+        )}
+      </div>
       {task.notes && <p>{task.notes}</p>}
       {task.plantingId && (
         <button onClick={() => openPlanting(task.plantingId!)}>Open planting</button>
       )}
       {task.completedAt ? (
-        <p>Completed · {task.dueDate}</p>
+        <p>Completed · {calendarToday(timezone, new Date(task.completedAt))}</p>
       ) : (
         <>
           <label>

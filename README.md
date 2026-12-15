@@ -3,6 +3,12 @@
 SproutScout is a mobile-first home garden planner. The app includes an offline plant library and local care overrides. Garden and planning screens are prototypes. The staged product plan is in
 [SproutScout 2.0 — Agent Build Handoff.md](SproutScout%202.0%20%E2%80%94%20Agent%20Build%20Handoff.md).
 
+## Calendar
+
+Open **Plan → Calendar** to see four months of plantings and garden tasks. Filter by the task types scheduled in those months. Expand a crop to see growing dates and tasks, then select a task to read notes or reschedule it. **Up next** opens the first unfinished task due today or later in the filtered view.
+
+Use **Calendar views and tools** beside **Tasks** to switch to Month, Week, Agenda or Bed timeline, export the calendar or access history.
+
 ## Run locally
 
 Use Node.js 26 LTS and pnpm 11.25.0, then run:

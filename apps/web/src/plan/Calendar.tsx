@@ -1,3 +1,8 @@
+import Season from './Season.js';
+import { HistoryTools } from '../garden/history.js';
+import { Link } from '@tanstack/react-router';
+import { Sprout, ListChecks, Settings2, Download, X } from 'lucide-react';
+import './season.css';
 import { useMemo, useRef, useState, type DragEvent } from 'react';
 import { CalendarDays, Check, ChevronLeft, ChevronRight, Snowflake } from 'lucide-react';
 import {
@@ -20,7 +25,7 @@ import type { Area, Garden, Planting, Task } from '@sproutscout/shared';
 import type { CatalogPlant } from '../catalog-client.js';
 import './calendar.css';
 
-type Props = {
+export type CalendarProps = {
   garden: Garden;
   areas: Area[];
   plantings: Planting[];
@@ -65,7 +70,8 @@ function desktopDrag() {
   return window.matchMedia('(min-width: 768px)').matches;
 }
 
-export default function Calendar({
+function ClassicCalendar({
+  view,
   garden,
   areas,
   plantings,
@@ -75,8 +81,7 @@ export default function Calendar({
   onOpenPlanting,
   onOpenTask,
   onReschedule,
-}: Props) {
-  const [view, setView] = useState<View>('Month');
+}: CalendarProps & { view: View }) {
   const [selected, setSelected] = useState(today);
   const [dragOver, setDragOver] = useState<string | null>(null);
   const drag = useRef<Reschedule | null>(null);
@@ -368,18 +373,6 @@ export default function Calendar({
 
   return (
     <section className="plan-cal" aria-label="Garden calendar">
-      <div className="plan-cal-views" role="group" aria-label="Calendar view">
-        {views.map((value) => (
-          <button
-            type="button"
-            key={value}
-            aria-pressed={view === value}
-            onClick={() => setView(value)}
-          >
-            {value}
-          </button>
-        ))}
-      </div>
       <div className="plan-cal-panel">
         <div className="plan-cal-toolbar">
           <h2 aria-live="polite">
@@ -486,5 +479,74 @@ export default function Calendar({
         )}
       </div>
     </section>
+  );
+}
+
+export default function Calendar({
+  onTasks,
+  onExport,
+  ...props
+}: CalendarProps & { onTasks: () => void; onExport: () => void }) {
+  const [view, setView] = useState<View | 'Season'>('Season');
+  const sheet = useRef<HTMLDialogElement>(null);
+  const season = ['Winter', 'Spring', 'Summer', 'Fall'][
+    (Math.floor(Number(props.today.slice(5, 7)) / 3) +
+      (props.garden.latitude != null && props.garden.latitude < 0 ? 2 : 0)) %
+      4
+  ];
+  return (
+    <div className="calendar-screen">
+      <header className="season-head">
+        <Link to="/garden" aria-label="SproutScout home">
+          <Sprout aria-hidden="true" />
+        </Link>
+        <h1>Calendar</h1>
+        <span className="season-zone">
+          {season}
+          {props.garden.hardinessZone ? ' · Zone ' + props.garden.hardinessZone : ''}
+        </span>
+        <button onClick={onTasks} className="back-to-tasks">
+          <ListChecks />
+          Tasks
+        </button>
+        <button
+          aria-label="Calendar views and tools"
+          title="Calendar views and tools"
+          onClick={() => sheet.current?.showModal()}
+        >
+          <Settings2 />
+        </button>
+      </header>
+      <dialog className="history-sheet" ref={sheet} aria-label="Calendar views and tools">
+        <div className="bar">
+          <h2>Calendar view</h2>
+          <button aria-label="Close views" onClick={() => sheet.current?.close()}>
+            <X />
+          </button>
+        </div>
+        {(['Season', ...views] as const).map((name) => (
+          <button
+            key={name}
+            aria-pressed={view === name}
+            onClick={() => {
+              setView(name);
+              sheet.current?.close();
+            }}
+          >
+            {name}
+          </button>
+        ))}
+        <button
+          onClick={() => {
+            onExport();
+            sheet.current?.close();
+          }}
+        >
+          <Download /> Export calendar
+        </button>
+        <HistoryTools />
+      </dialog>
+      {view === 'Season' ? <Season {...props} /> : <ClassicCalendar {...props} view={view} />}
+    </div>
   );
 }

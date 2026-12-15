@@ -304,6 +304,7 @@ test('bed timeline label sticks and a bar opens the planting', async ({ page }) 
   await addMinuet(page);
   await page.getByRole('link', { name: 'Plan', exact: true }).click();
   await page.getByRole('button', { name: 'Calendar', exact: true }).click();
+  await page.getByRole('button', { name: 'Calendar views and tools' }).click();
   await page.getByRole('button', { name: 'Bed timeline' }).click();
   const label = page.getByText('Sunny bed', { exact: true });
   const x = (await label.boundingBox())!.x;
@@ -345,6 +346,7 @@ test('dragging a bed bar shifts the whole interval and its generated tasks', asy
   await page.getByRole('link', { name: 'Plan', exact: true }).click();
   await page.setViewportSize({ width: 1200, height: 900 });
   await page.getByRole('button', { name: 'Calendar', exact: true }).click();
+  await page.getByRole('button', { name: 'Calendar views and tools' }).click();
   await page.getByRole('button', { name: 'Bed timeline' }).click();
   const bar = page.locator('.plan-cal-bar'),
     track = page.locator('[data-bed-track]');
@@ -365,4 +367,47 @@ test('dragging a bed bar shifts the whole interval and its generated tasks', asy
   await bar.click();
   await page.getByLabel('Expand inspector').click();
   await expect(page.locator('.inspector-tasks')).toContainText('May 8, 2026');
+});
+
+test('season calendar filters by scheduled task types and shows planting details', async ({
+  page,
+}) => {
+  await page.clock.setFixedTime(new Date('2026-05-12T15:00:00Z'));
+  await openBed(page);
+  await choosePlant(page, 'Cherokee Purple');
+  await page.getByLabel('Plant date', { exact: true }).fill('2026-05-22');
+  await page.getByLabel('Harvest end', { exact: true }).fill('2026-08-31');
+  await page.getByRole('button', { name: 'Place here' }).click();
+  await expect(page.locator('.bed-inspector')).toBeVisible();
+  await page.getByRole('link', { name: 'Plan', exact: true }).click();
+  const click = (name: string) => page.getByRole('button', { name, exact: true }).click();
+  await click('Add task');
+  const sheet = page.getByRole('dialog', { name: 'Add task' });
+  await sheet.getByLabel('Title').fill('Water seedlings');
+  await sheet.getByLabel('Task type').selectOption('water');
+  await click('Save task');
+  await expect(sheet).toBeHidden();
+  await click('Calendar');
+  const crop = page.locator('.crop-card');
+  await expect(crop).toContainText('Sunny bed');
+  await expect(page.locator('.season-upcoming')).toContainText('Water seedlings');
+  await expect(page).toHaveScreenshot('plan-season.png', { scale: 'css' });
+  await click('Water');
+  await expect(crop).toHaveCount(0);
+  await expect(page.locator('.season-task')).toContainText('Water seedlings');
+  await click('Harden off');
+  await crop.locator('summary').click();
+  await expect(crop.locator('.season-task')).toHaveCount(1);
+  await expect(crop).toContainText('May 15');
+  await crop.locator('.season-task').click();
+  await expect(page.getByRole('dialog')).toContainText('Sunny bed');
+  await click('Close');
+  await click('All');
+  await expect(crop.locator('.season-task')).toHaveCount(2);
+  await click('Next four months');
+  await expect(page.locator('.season-filters')).toContainText('Harvest');
+  await expect(page.locator('.season-filters')).not.toContainText('Water');
+  await click('Back to today');
+  await click('Open planting');
+  await expect(page.locator('.bed-inspector')).toContainText('Cherokee Purple');
 });
