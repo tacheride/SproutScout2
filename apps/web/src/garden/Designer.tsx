@@ -1,8 +1,16 @@
+import { useState } from 'react';
 import { Link } from '@tanstack/react-router';
 import type { Garden } from '@sproutscout/shared';
-import { useSyncedRow } from '@sproutscout/local-db';
+import { useSyncedRows } from '@sproutscout/local-db';
 import { dimensions, describe } from './Yard.js';
 import { Viewport } from './Viewport.js';
+import { useBed } from './useBed.js';
+import { Canvas } from './Canvas.js';
+import { defaultLayers } from './scene.js';
+import type { Point } from '@sproutscout/core';
+
+const emptyPreview: { point: Point; valid: boolean }[] = [];
+const emptyRegion: Point[] = [];
 
 export default function Designer({
   id,
@@ -13,8 +21,20 @@ export default function Designer({
   garden: Garden;
   metric: boolean;
 }) {
-  const area = useSyncedRow('areas', id);
-  if (!area || area.deletedAt || area.gardenId !== garden.id)
+  const areas = useSyncedRows('areas');
+  const area = areas?.find((a) => a.id === id && !a.deletedAt && a.gardenId === garden.id);
+  const date = new Intl.DateTimeFormat('sv-SE', { timeZone: garden.timezone }).format(new Date());
+  const bed = useBed(id, date);
+  const [selected, select] = useState<string | null>(null);
+  if (bed.failed)
+    return (
+      <section className="studio">
+        <p role="alert">Could not open the plant library.</p>
+        <button onClick={bed.retry}>Retry</button>
+      </section>
+    );
+  if (!areas || bed.loading) return <p role="status">Loading your bed…</p>;
+  if (!area)
     return (
       <section className="studio">
         <p>Area unavailable</p>
@@ -31,8 +51,21 @@ export default function Designer({
           <small>{describe(area, metric)}</small>
         </div>
       </div>
-      <Viewport w={w} h={h}>
-        {() => <rect width={w} height={h} fill="#513623" stroke="#bc8753" strokeWidth={4} />}
+      <Viewport w={w} h={h} onTap={(_, id) => select(id ?? null)}>
+        {(scale) => (
+          <Canvas
+            area={area}
+            markers={bed.markers}
+            layers={defaultLayers}
+            metric={metric}
+            scale={scale}
+            selected={selected}
+            reticle={null}
+            preview={emptyPreview}
+            region={emptyRegion}
+            onSelect={select}
+          />
+        )}
       </Viewport>
     </section>
   );

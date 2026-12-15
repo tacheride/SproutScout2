@@ -92,7 +92,7 @@ export function Viewport({ w, h, children, onTap }: Props) {
       return;
     }
     if (distance(s.p, p) > 4) s.moved = true;
-    if (s.moved && !s.id && !s.distance)
+    if (s.moved && !s.distance)
       setView(
         bounded(
           {
