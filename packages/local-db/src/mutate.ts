@@ -63,41 +63,68 @@ export async function observeHlc(receivedHlc: string): Promise<string> {
   return advanced;
 }
 
+type Mutation = { table: SyncedTable; id: string; patch: object };
+type Stored = SyncedRows[SyncedTable];
+
+// Read and write each table in bulk, retaining a validated row and a distinct
+// ordered outbox operation for every change. Also support repeated IDs in a batch.
+export async function mutateMany(edits: Mutation[]) {
+  const tables = [...new Set(edits.map((edit) => edit.table))];
+  return db.transaction(
+    'rw',
+    [...tables.map((t) => db.syncedTable(t)), db.outbox, db.device_state],
+    async () => {
+      const rows = new Map<string, Stored>();
+      const writes = new Map<SyncedTable, Stored[]>();
+      for (const table of tables) {
+        const found = await db
+          .syncedTable(table)
+          .bulkGet(edits.filter((e) => e.table === table).map((e) => e.id));
+        for (const row of found) if (row) rows.set(table + ':' + row.id, row);
+        writes.set(table, []);
+      }
+      const deviceId = await getDeviceId();
+      let hlc = (await db.device_state.get('hlc'))?.value ?? null;
+      const ops: Op[] = [];
+      const changes = edits.map(({ table, id: rowId, patch }) => {
+        if (!rowId) throw Error('Row ID cannot be empty.');
+        const key = table + ':' + rowId;
+        const prior = rows.get(key);
+        const now = new Date(clock()).toISOString();
+        const cleanPatch: Record<string, unknown> = { ...patch, id: rowId, updatedAt: now };
+        if (!prior) cleanPatch.createdAt ??= now;
+        const parsed = syncedTableSchemas[table].parse({
+          deletedAt: null,
+          ...prior,
+          ...cleanPatch,
+        });
+        rows.set(key, parsed);
+        writes.get(table)!.push(parsed);
+        hlc = tickHlc(hlc, clock(), deviceId);
+        ops.push({
+          id: ulidSchema.parse(ulid()),
+          deviceId,
+          hlc,
+          table,
+          rowId: ulidSchema.parse(rowId),
+          kind: !prior ? 'put' : parsed.deletedAt !== null ? 'delete' : 'patch',
+          patch: cleanPatch,
+        });
+        return { prior, parsed };
+      });
+      for (const [table, values] of writes) await db.syncedTable(table).bulkPut(values);
+      await db.outbox.bulkAdd(ops);
+      if (hlc) await db.device_state.put({ key: 'hlc', value: hlc });
+      return changes;
+    },
+  );
+}
+
 export async function mutate<T extends SyncedTable>(
   table: T,
   rowId: string,
   patch: Partial<Omit<SyncedRows[T], 'id'>>,
 ): Promise<SyncedRows[T]> {
-  if (!rowId) throw new Error('Row ID cannot be empty.');
-  const target = db.syncedTable(table);
-  let result!: SyncedRows[T];
-  await db.transaction('rw', [target, db.outbox, db.device_state], async () => {
-    const prior = await target.get(rowId);
-    const now = new Date(clock()).toISOString();
-    const cleanPatch = { ...patch, id: rowId, updatedAt: now } as Record<string, unknown>;
-    if (!prior) cleanPatch.createdAt = (patch as Record<string, unknown>).createdAt ?? now;
-    const candidate = {
-      ...(!prior ? { createdAt: now, deletedAt: null } : {}),
-      ...prior,
-      ...cleanPatch,
-    };
-    const parsed = syncedTableSchemas[table].parse(candidate) as SyncedRows[T];
-    const deviceId = await getDeviceId();
-    const storedClock = await db.device_state.get('hlc');
-    const hlc = tickHlc(storedClock?.value ?? null, clock(), deviceId);
-    await target.put(parsed);
-    const op: Op = {
-      id: ulidSchema.parse(ulid()),
-      deviceId,
-      hlc,
-      table,
-      rowId: ulidSchema.parse(rowId),
-      kind: !prior ? 'put' : parsed.deletedAt !== null ? 'delete' : 'patch',
-      patch: cleanPatch,
-    };
-    await db.outbox.add(op);
-    await db.device_state.put({ key: 'hlc', value: hlc });
-    result = parsed;
-  });
-  return result;
+  const changes = await mutateMany([{ table, id: rowId, patch }]);
+  return changes[0]!.parsed as SyncedRows[T];
 }

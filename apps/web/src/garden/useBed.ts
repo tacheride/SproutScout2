@@ -95,6 +95,8 @@ export function useBed(area: Area | undefined, date: string) {
   );
 
   return {
+    rows,
+    lookup,
     markers,
     relations,
     ...data,

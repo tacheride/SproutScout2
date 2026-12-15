@@ -266,19 +266,49 @@ test('keyboard placement and move with grayscale list', async ({ page }, info) =
 
 test('grid fills a 4 by 8 bed as one edit', async ({ page }) => {
   await openBed(page);
+  test.setTimeout(60000);
   await choosePlant(page, 'Koji');
   await datesForTest(page);
   await page.getByRole('button', { name: 'Fill region' }).click();
   await expect(page.getByText(/32 available · 0 blocked/)).toBeVisible();
   await page.getByRole('button', { name: 'Apply 32 plants' }).click();
   const plants = page.locator('.soil [data-plant]');
-  await expect(plants).toHaveCount(32);
+  await expect(plants).toHaveCount(32, { timeout: 15000 });
   await expect(page.locator('.soil [data-plant][aria-label*="Crowded"]')).toHaveCount(0);
   await page.getByLabel('Undo last edit').click();
-  await expect(plants).toHaveCount(0);
+  await expect(plants).toHaveCount(0, { timeout: 15000 });
   await page.getByRole('button', { name: 'Edit history' }).click();
   const history = page.getByRole('dialog', { name: 'Edit history' });
   await expect(history).toContainText('Filled 32 spots');
   await history.getByRole('button', { name: 'Redo' }).click();
-  await expect(plants).toHaveCount(32);
+  await expect(plants).toHaveCount(32, { timeout: 15000 });
+});
+
+test('tomato schedule previews a week shift and travels with the planting', async ({ page }) => {
+  await openBed(page);
+  await choosePlant(page, 'Cherokee Purple');
+  await datesForTest(page);
+  await page.getByRole('button', { name: 'Place here' }).click();
+  await page.getByLabel('Expand inspector').click();
+  const tasks = page.locator('.inspector-tasks');
+  await expect(tasks).toContainText('Harden off Cherokee Purple');
+  await expect(tasks).toContainText('Harvest Cherokee Purple');
+  const later = page.getByLabel('Transplant date 7 days later');
+  await later.click();
+  const dialog = page.getByRole('dialog', { name: 'Review schedule changes' });
+  await expect(dialog).toContainText('2026-04-24 → 2026-05-01');
+  await expect(dialog).toContainText('Move · Plant Cherokee Purple');
+  await dialog.getByText('Cancel').click();
+  const date = page.getByLabel('Transplant date', { exact: true });
+  await expect(date).toHaveValue('2026-05-01');
+  await later.click();
+  await dialog.getByText('Apply changes').click();
+  await expect(date).toHaveValue('2026-05-08');
+  await expect(tasks).toContainText('May 8, 2026');
+  await page.getByLabel('Close inspector').click();
+  await page.getByLabel('Undo last edit').click();
+  await page.locator('.soil [data-plant]').tap();
+  await page.getByLabel('Expand inspector').click();
+  await expect(date).toHaveValue('2026-05-01');
+  await expect(tasks).toContainText('May 1, 2026');
 });

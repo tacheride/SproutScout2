@@ -15,7 +15,8 @@ import { defaultLayers, shapeOf } from './scene.js';
 import { useGardenDate, setGardenDate } from './Timeline.js';
 import { readout, PlacementPanel, statusText, type Draft } from './PlacementPanel.js';
 import { Picker } from './Picker.js';
-import { change, HistoryTools } from './history.js';
+import { useSchedule } from './Schedule.js';
+import { HistoryTools } from './history.js';
 import { planDates, suggestDates } from './dates.js';
 
 const emptyPreview: { point: Point; valid: boolean }[] = [];
@@ -39,7 +40,10 @@ export default function Designer(props: Props) {
 function Editor({ area, garden, metric }: { area: Area; garden: Garden; metric: boolean }) {
   const date = useGardenDate(garden);
   const bed = useBed(area, date);
-  const [selected, select] = useState<string | null>(null);
+  const [selected, select] = useState<string | null>(() =>
+    new URLSearchParams(window.location.search).get('planting'),
+  );
+  const { change, dialog } = useSchedule(garden, bed.lookup);
   const [picking, pick] = useState(false);
   const [draft, update] = useState<Draft | null>(null);
   const { w, h } = dimensions(area);
@@ -297,6 +301,7 @@ function Editor({ area, garden, metric }: { area: Area; garden: Garden; metric: 
   if (bed.loading) return <p role="status">Loading your bed…</p>;
   return (
     <section className="studio designer" data-garden-date={date}>
+      {dialog}
       <div className="bar bed-heading">
         <Link to="/garden">← Yard</Link>
         <div>

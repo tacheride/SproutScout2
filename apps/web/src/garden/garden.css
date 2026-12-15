@@ -442,3 +442,17 @@ html:has(.garden-timeline) {
   padding: 8px 0;
   border-bottom: 1px solid var(--line);
 }
+
+.schedule-dialog li {
+  list-style: none;
+  text-transform: none;
+}
+.schedule-dialog li::first-letter {
+  text-transform: uppercase;
+}
+.schedule-dialog .row {
+  margin-top: 14px;
+}
+.schedule-dialog ul {
+  padding: 0;
+}

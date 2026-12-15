@@ -1,7 +1,7 @@
 import { db, type SyncedRows } from './database.js';
-import { mutate } from './mutate.js';
+import { mutateMany } from './mutate.js';
 
-type Target = 'areas' | 'plantings';
+type Target = 'areas' | 'plantings' | 'tasks' | 'journal_entries';
 export type Edit = {
   [K in Target]: {
     table: K;
@@ -11,18 +11,23 @@ export type Edit = {
 }[Target];
 
 // Capture only edited fields. A new row is undone by tombstoning the same id.
-export async function applyEdits(edits: Edit[]) {
-  return db.transaction('rw', [db.areas, db.plantings, db.device_state, db.outbox], async () => {
-    const inverse: Edit[] = [];
-    for (const edit of edits) {
-      const prior = await db.syncedTable(edit.table).get(edit.id);
-      const patch = prior
-        ? Object.fromEntries(Object.keys(edit.patch).map((key) => [key, Reflect.get(prior, key)]))
-        : { deletedAt: new Date().toISOString() };
-      inverse.push({ table: edit.table, id: edit.id, patch } as Edit);
-      if (edit.table === 'areas') await mutate('areas', edit.id, edit.patch);
-      else await mutate('plantings', edit.id, edit.patch);
-    }
-    return inverse.reverse();
-  });
+export type Batch = Edit[] | (() => Promise<Edit[]>);
+export async function applyEdits(batch: Batch) {
+  return db.transaction(
+    'rw',
+    [db.areas, db.plantings, db.tasks, db.journal_entries, db.device_state, db.outbox],
+    async () => {
+      const edits = typeof batch === 'function' ? await batch() : batch;
+      const changes = await mutateMany(edits);
+      const inverse: Edit[] = [];
+      for (const [index, edit] of edits.entries()) {
+        const { prior } = changes[index]!;
+        const patch = prior
+          ? Object.fromEntries(Object.keys(edit.patch).map((key) => [key, Reflect.get(prior, key)]))
+          : { deletedAt: new Date().toISOString() };
+        inverse.push({ table: edit.table, id: edit.id, patch } as Edit);
+      }
+      return inverse.reverse();
+    },
+  );
 }

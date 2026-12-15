@@ -1,5 +1,5 @@
 import { create } from 'zustand';
-import { applyEdits, type Edit } from '@sproutscout/local-db';
+import { applyEdits, type Batch, type Edit } from '@sproutscout/local-db';
 import { useEffect, useRef } from 'react';
 import { History as Clock, Undo2, Redo2 } from 'lucide-react';
 interface Command {
@@ -21,7 +21,7 @@ function run(action: () => Promise<void>) {
   );
   return promise;
 }
-export function change(label: string, edits: Edit[]) {
+export function change(label: string, edits: Batch) {
   return run(async () => {
     const inverse = await applyEdits(edits);
     useHistory.setState((s) => ({
