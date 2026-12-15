@@ -441,6 +441,7 @@ function Editor({ area, garden, metric }: { area: Area; garden: Garden; metric: 
             />
           ) : active ? (
             <Inspector
+              exposure={area.sun}
               key={active.row.id}
               marker={active}
               feedback={bed.reports.get(active.row.id)!}

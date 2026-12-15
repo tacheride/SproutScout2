@@ -1,3 +1,4 @@
+import { SunHint } from './SunHint.js';
 import { useState } from 'react';
 import { type Planting, type Area, type Garden, plantingMethodSchema } from '@sproutscout/shared';
 import { type Point, type Placement, cmToInches, formatLength } from '@sproutscout/core';
@@ -48,6 +49,7 @@ export function PlacementPanel({
   metric,
   date,
   garden,
+  area,
   cancel,
   place,
   nudge,
@@ -80,6 +82,7 @@ export function PlacementPanel({
           <X />
         </button>
       </div>
+      <SunHint need={plant.sun} exposure={area.sun} />
       {!draft.move && !draft.copy && (
         <button
           aria-pressed={!!fill}

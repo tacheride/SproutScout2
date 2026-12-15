@@ -90,6 +90,13 @@ describe('fillRegion', () => {
     expect(fillRegion({ region, spacingCm, pattern: pattern as 'grid', marginCm }).ok).toBe(false);
   });
 
+  it('supports the densest staggered case in the tested range', () => {
+    const region: AreaShape = { type: 'rect', widthCm: 300, heightCm: 300 };
+    const result = fillRegion({ region, spacingCm: 1, pattern: 'staggered' });
+    // 346 rows alternating 300 and 299 points.
+    expect(result.ok && result.value).toHaveLength(173 * (300 + 299));
+  });
+
   it('always returns points that fit their plant spacing footprint', () => {
     fc.assert(
       fc.property(

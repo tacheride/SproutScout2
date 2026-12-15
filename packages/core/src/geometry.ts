@@ -152,7 +152,7 @@ export function fillRegion(options: FillRegionOptions): Result<Point[]> {
 
   const candidates = rows * columns;
   const edges = region.type === 'polygon' ? region.points.length : 1;
-  if (!Number.isFinite(candidates) || candidates > 100_000 || candidates * edges > 2_000_000)
+  if (!Number.isFinite(candidates) || candidates > 110_000 || candidates * edges > 2_000_000)
     return { ok: false, error: 'This region is too large for that spacing.' };
 
   const staggeredColumns = staggered ? positionCount(columnSteps - 0.5) : columns;

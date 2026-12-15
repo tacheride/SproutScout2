@@ -59,6 +59,8 @@ test('five areas persist with shapes, movement, rotation, rename and undo', asyn
   await page.getByLabel('Area name').fill('Deck');
   await click('Save area');
   await click('Remove area');
+  await expect(page.locator('.yard-map polygon')).toHaveCount(0);
+  await expect(page.locator('.garden-toast')).toContainText('Area removed');
   await click('Undo');
   await expect(page.locator('.yard-map polygon')).toHaveCount(1);
   await page.reload();
@@ -117,7 +119,7 @@ async function datesForTest(page: Page) {
   await page.getByLabel('Plant date', { exact: true }).fill('2026-05-01');
   await page.getByLabel('Harvest end', { exact: true }).fill('2026-06-01');
 }
-test('three plants show live conflicts', async ({ page }) => {
+test('three plants show live conflicts', async ({ page }, info) => {
   await openBed(page);
   for (const [name, status] of [
     ['Cherokee Purple', 'Good'],
@@ -128,7 +130,11 @@ test('three plants show live conflicts', async ({ page }) => {
     if (name === 'Cherokee Purple')
       await expect(page.getByLabel('Plant date', { exact: true })).toHaveValue(/-04-01$/);
     await datesForTest(page);
+    await page.addStyleTag({ content: '.placement-feedback{filter:grayscale(1)}' });
     await expect(page.locator('.placement-feedback')).toContainText(status);
+    await page
+      .locator('.placement-feedback')
+      .screenshot({ scale: 'css', path: info.outputPath(status + '.png') });
     await page
       .getByRole('button', { name: status === 'Good' ? 'Place here' : 'Place with warning' })
       .click();
@@ -155,10 +161,31 @@ test('hold and drag moves a planting', async ({ page, browserName }) => {
     const c = await page.context().newCDPSession(page);
     await c.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] });
     await expect(page.locator('.drag-readout')).toBeVisible();
+    await page.evaluate(() => {
+      const output = document.querySelector('.drag-readout')!;
+      document.addEventListener(
+        'pointermove',
+        () => {
+          const start = performance.now();
+          const watcher = new MutationObserver(() => {
+            watcher.disconnect();
+            performance.measure('plant drag', { start, end: performance.now() });
+          });
+          watcher.observe(output, { characterData: true, childList: true, subtree: true });
+        },
+        { once: true, capture: true },
+      );
+    });
     await c.send('Input.dispatchTouchEvent', {
       type: 'touchMove',
       touchPoints: [{ x, y: y - 45 }],
     });
+    await page.waitForFunction(() => performance.getEntriesByName('plant drag').length > 0);
+    const latency = await page.evaluate(
+      () => performance.getEntriesByName('plant drag')[0]!.duration,
+    );
+    console.info('Plant drag response', latency, 'ms');
+    expect(latency).toBeLessThan(100);
     await c.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
   } else {
     await page.mouse.move(x, y);
@@ -192,7 +219,7 @@ test('inspector snaps and persists planting edits', async ({ page, browserName }
   await expect(sheet).toHaveAttribute('data-snap', 'full');
   await sheet.getByLabel('Notes').fill('Garden trial');
   await sheet.getByLabel('Notes').press('Tab');
-  await expect(page.getByText('Planting edited', { exact: false }).first()).toBeVisible();
+  await expect(page.locator('.garden-toast')).toContainText('Planting edited');
   await page.reload();
   await page.locator('.soil [data-plant]').tap();
   await page.getByLabel('Expand inspector').click();
@@ -240,6 +267,9 @@ test('grid fills a 4 by 8 bed as one edit', async ({ page }) => {
   await expect(page.locator('.soil [data-plant][aria-label*="Crowded"]')).toHaveCount(0);
   await page.getByLabel('Undo last edit').click();
   await expect(plants).toHaveCount(0);
-  await page.getByLabel('Redo last edit').click();
+  await page.getByRole('button', { name: 'Edit history' }).click();
+  const history = page.getByRole('dialog', { name: 'Edit history' });
+  await expect(history).toContainText('Filled 32 spots');
+  await history.getByRole('button', { name: 'Redo' }).click();
   await expect(plants).toHaveCount(32);
 });

@@ -1,8 +1,9 @@
+import { SunHint } from './SunHint.js';
 import { useId, useMemo, useState, type FocusEvent } from 'react';
 import { Link } from '@tanstack/react-router';
 import { useDrag } from '@use-gesture/react';
 import { useSyncedRows } from '@sproutscout/local-db';
-import { isoDateSchema, plantingMethodSchema, type Planting } from '@sproutscout/shared';
+import { isoDateSchema, plantingMethodSchema, type Sun, type Planting } from '@sproutscout/shared';
 import { addDays, format, parseISO } from 'date-fns';
 import { ChevronDown, ChevronUp, Copy, Move, Trash2, X } from 'lucide-react';
 import { categoryLabel, formatSpacing } from '../catalog-client.js';
@@ -19,6 +20,7 @@ export interface Inspection {
 }
 
 interface InspectorProps {
+  exposure: Sun;
   marker: Marker;
   feedback: Inspection;
   metric: boolean;
@@ -151,6 +153,7 @@ function Nearby({ label, neighbors }: { label: string; neighbors: Neighbor[] }) 
 
 function InspectorSheet({
   marker,
+  exposure,
   feedback,
   metric,
   onClose,
@@ -259,6 +262,7 @@ function InspectorSheet({
         {ghost ? <span>Inactive</span> : dormant && <span>Dormant</span>}
         {feedback.rotationWarnings.length > 0 && <span>⚠ Rotation warning</span>}
       </div>
+      <SunHint need={plant.sun} exposure={exposure} />
       <div className="inspector-actions" role="group" aria-label="Planting actions">
         <button type="button" onClick={onMove}>
           <Move aria-hidden="true" /> Move

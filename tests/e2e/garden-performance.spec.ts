@@ -1,10 +1,6 @@
 import { test, expect } from '@playwright/test';
 
-test('300 plantings pan at 55 FPS on a throttled mobile viewport', async ({
-  page,
-  browserName,
-}) => {
-  test.skip(browserName !== 'chromium', 'Uses Chromium CPU throttling');
+test('300 plantings pan at 55 FPS on a throttled mobile viewport', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   test.setTimeout(60000);
   const session = await page.context().newCDPSession(page);

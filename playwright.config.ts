@@ -25,6 +25,7 @@ export default defineConfig({
     },
     {
       name: 'webkit-mobile',
+      testIgnore: /garden-performance\.spec\.ts$/, // CPU throttling requires Chromium CDP.
       use: { ...devices['iPhone 13'], viewport: { width: 390, height: 844 } },
     },
   ],

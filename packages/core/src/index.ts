@@ -17,3 +17,5 @@ export * from './occupancy.js';
 export * from './placement.js';
 
 export { bedFill } from './bed-fill.js';
+
+export { sunMismatch } from './sun.js';
