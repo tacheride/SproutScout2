@@ -22,3 +22,4 @@ export { sunMismatch } from './sun.js';
 
 export * from './tasks.js';
 export * from './recurrence.js';
+export * from './calendar.js';
