@@ -135,3 +135,37 @@ test('three plants show live conflicts', async ({ page }) => {
   }
   await expect(page.locator('.soil [data-plant]')).toHaveCount(3);
 });
+
+async function addMinuet(page: Page) {
+  await openBed(page);
+  await choosePlant(page, 'Minuet');
+  await datesForTest(page);
+  await page.getByRole('button', { name: 'Place here' }).click();
+  await expect(page.locator('.soil [data-plant]')).toHaveCount(1);
+}
+test('hold and drag moves a planting', async ({ page, browserName }) => {
+  await addMinuet(page);
+  await page.evaluate(() => window.scrollTo(0, 0));
+  const token = page.locator('.soil [data-plant]');
+  const before = await token.getAttribute('transform');
+  const box = (await token.boundingBox())!,
+    x = box.x + box.width / 2,
+    y = box.y + box.height / 2;
+  if (browserName === 'chromium') {
+    const c = await page.context().newCDPSession(page);
+    await c.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] });
+    await expect(page.locator('.drag-readout')).toBeVisible();
+    await c.send('Input.dispatchTouchEvent', {
+      type: 'touchMove',
+      touchPoints: [{ x, y: y - 45 }],
+    });
+    await c.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+  } else {
+    await page.mouse.move(x, y);
+    await page.mouse.down();
+    await expect(page.locator('.drag-readout')).toBeVisible();
+    await page.mouse.move(x, y - 45);
+    await page.mouse.up();
+  }
+  await expect(token).not.toHaveAttribute('transform', before!);
+});

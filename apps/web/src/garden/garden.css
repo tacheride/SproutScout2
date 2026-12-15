@@ -383,3 +383,15 @@ html:has(.garden-timeline) {
     top: 10px;
   }
 }
+
+.drag-readout {
+  position: absolute;
+  inset: 6px auto auto 6px;
+  max-width: 85%;
+  font-size: 1.2rem;
+  font-weight: 700;
+  background: var(--panel);
+  padding: 12px;
+  pointer-events: none;
+  border-radius: 12px;
+}

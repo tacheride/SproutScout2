@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { type Area, type Garden, plantingMethodSchema } from '@sproutscout/shared';
+import { type Planting, type Area, type Garden, plantingMethodSchema } from '@sproutscout/shared';
 import { type Point, type Placement, cmToInches, formatLength } from '@sproutscout/core';
 import { X } from 'lucide-react';
 import { Arrows } from './Yard.js';
@@ -13,6 +13,7 @@ export interface Draft {
   point: Point;
   plan: Schedule;
   move?: Marker;
+  copy?: Planting;
 }
 export const statusText = {
   Good: '✓ Good',
@@ -51,7 +52,7 @@ export function PlacementPanel({
   const [busy, setBusy] = useState(false);
   const { plant, point, plan } = draft;
   const dates = planDates(plan, plant);
-  const blocked = report.outOfBounds || !dates || busy || !plant.spacingCm;
+  const blocked = report.outOfBounds || (!draft.move && !dates) || busy || !plant.spacingCm;
   const state = condition(report);
   async function submit(repeat: boolean) {
     setBusy(true);

@@ -2,7 +2,7 @@ import { useState, useMemo } from 'react';
 import { Link } from '@tanstack/react-router';
 import type { Garden, Area, Planting } from '@sproutscout/shared';
 import { newId, useSyncedRows } from '@sproutscout/local-db';
-import { checkPlacement, snapToGrid, type Point } from '@sproutscout/core';
+import { occupancy, checkPlacement, snapToGrid, type Point } from '@sproutscout/core';
 import { Plus } from 'lucide-react';
 import type { CatalogPlant } from '../catalog-client.js';
 import { dimensions, describe } from './Yard.js';
@@ -11,7 +11,7 @@ import { useBed, condition } from './useBed.js';
 import { Canvas } from './Canvas.js';
 import { defaultLayers, shapeOf } from './scene.js';
 import { useGardenDate, setGardenDate } from './Timeline.js';
-import { PlacementPanel, statusText, type Draft } from './PlacementPanel.js';
+import { readout, PlacementPanel, statusText, type Draft } from './PlacementPanel.js';
 import { Picker } from './Picker.js';
 import { change, HistoryTools } from './history.js';
 import { planDates, suggestDates } from './dates.js';
@@ -61,7 +61,49 @@ function Editor({ area, garden, metric }: { area: Area; garden: Garden; metric: 
       plan: suggestDates(plant, garden.hardinessZone, date, method),
     });
   }
-  const dates = draft ? planDates(draft.plan, draft.plant) : null;
+  const [snapEnabled, snapToggle] = useState(true);
+  const [dragging, drag] = useState(false);
+  function startEdit(id: string, copy = false) {
+    const marker = bed.markers.find((m) => m.row.id === id);
+    if (!marker) return;
+    const { row, point, plant } = marker;
+    const spacingCm = row.spacingCmOverride ?? plant.spacingCm;
+    const range = occupancy(row);
+    select(id);
+    update({
+      plant: { ...plant, spacingCm },
+      point: copy
+        ? { x: point.x, y: point.y + (point.y < h / 2 ? 1 : -1) * (spacingCm ?? 7.62) }
+        : point,
+      ...(copy ? { copy: row } : { move: marker }),
+      plan: {
+        start: range?.start ?? '',
+        end: range?.end ?? '',
+        method: row.method,
+        source: 'Copied from this planting',
+      },
+    });
+  }
+  function saveMove(id: string, point: Point) {
+    return change('Plant moved', [
+      { table: 'plantings', id, patch: { xCm: point.x, yCm: point.y } },
+    ]);
+  }
+  function cancelDrag() {
+    drag(false);
+    update(null);
+  }
+  function remove(id: string) {
+    void change('Plant removed', [
+      { table: 'plantings', id, patch: { deletedAt: new Date().toISOString() } },
+    ]);
+    select(null);
+  }
+  const dates = draft?.move
+    ? occupancy(draft.move.row)
+    : draft
+      ? planDates(draft.plan, draft.plant)
+      : null;
   const others = bed.neighbors.filter((n) => n.id !== draft?.move?.row.id);
   const check = (point: Point) =>
     checkPlacement({
@@ -83,6 +125,7 @@ function Editor({ area, garden, metric }: { area: Area; garden: Garden; metric: 
         }
       : null;
   function position(point: Point) {
+    if (!snapEnabled) return point;
     const snap = snapToGrid(point, 7.62);
     return snap.ok ? snap.value : point;
   }
@@ -97,20 +140,20 @@ function Editor({ area, garden, metric }: { area: Area; garden: Garden; metric: 
   function createRow(
     d: Draft,
     point: Point,
-    interval: NonNullable<typeof dates>,
+    interval: NonNullable<ReturnType<typeof planDates>>,
   ): Partial<Planting> {
     const transplant = d.plan.method === 'transplant';
     return {
       areaId: area.id,
       plantId: d.plant.slug,
-      label: null,
+      label: d.copy?.label ?? null,
       method: d.plan.method,
       xCm: point.x,
       yCm: point.y,
       regionPointsCm: null,
       regionPattern: null,
-      quantity: 1,
-      spacingCmOverride: null,
+      quantity: d.copy?.quantity ?? 1,
+      spacingCmOverride: d.copy?.spacingCmOverride ?? null,
       sowIndoorDate: null,
       sowDate: transplant ? null : interval.start,
       transplantDate: transplant ? interval.start : null,
@@ -119,16 +162,22 @@ function Editor({ area, garden, metric }: { area: Area; garden: Garden; metric: 
       removeDate: null,
       status: 'planned',
       successionGroupId: null,
-      notes: null,
+      notes: d.copy?.notes ?? null,
     };
   }
   async function place(repeat: boolean) {
-    if (!draft || !dates || !report || report.outOfBounds || !draft.plant.spacingCm) return;
+    if (draft?.move && report && !report.outOfBounds) {
+      await saveMove(draft.move.row.id, draft.point);
+      update(null);
+      return;
+    }
+    const scheduled = draft && planDates(draft.plan, draft.plant);
+    if (!draft || !scheduled || !report || report.outOfBounds || !draft.plant.spacingCm) return;
     const id = newId();
-    await change('Plant added', [
-      { table: 'plantings', id, patch: createRow(draft, draft.point, dates) },
+    await change(draft.copy ? 'Plant copied' : 'Plant added', [
+      { table: 'plantings', id, patch: createRow(draft, draft.point, scheduled) },
     ]);
-    setGardenDate(dates.start);
+    setGardenDate(scheduled.start);
     if (repeat) {
       const step = draft.plant.spacingCm;
       const next = { x: draft.point.x + step, y: draft.point.y };
@@ -170,7 +219,27 @@ function Editor({ area, garden, metric }: { area: Area; garden: Garden; metric: 
       </div>
       <div className="workspace">
         <div className="map-panel">
-          <Viewport w={w} h={h} onTap={tap}>
+          <Viewport
+            w={w}
+            h={h}
+            onTap={tap}
+            {...(!draft || dragging
+              ? {
+                  onPickup: (id: string) => {
+                    drag(true);
+                    startEdit(id);
+                  },
+                  onCancelDrag: cancelDrag,
+                  onDragPlant: (id: string, raw: Point, commit: boolean) => {
+                    const point = position(raw);
+                    if (commit) {
+                      if (draft?.move && !check(point).outOfBounds) void saveMove(id, point);
+                      cancelDrag();
+                    } else update((old) => old && { ...old, point });
+                  },
+                }
+              : {})}
+          >
             {(scale) => (
               <Canvas
                 area={area}
@@ -186,7 +255,15 @@ function Editor({ area, garden, metric }: { area: Area; garden: Garden; metric: 
               />
             )}
           </Viewport>
+          {dragging && reticle && (
+            <output className="drag-readout">
+              {reticle.label} · {readout(reticle.point, metric)}
+            </output>
+          )}
           <div className="bar bed-tools">
+            <button aria-pressed={snapEnabled} onClick={() => snapToggle(!snapEnabled)}>
+              Snap {snapEnabled ? 'on' : 'off'}
+            </button>
             <small>
               {draft ? 'Tap soil to move the target' : bed.markers.length + ' plantings'}
             </small>
@@ -202,6 +279,9 @@ function Editor({ area, garden, metric }: { area: Area; garden: Garden; metric: 
           ) : active ? (
             <p>
               {active.plant.commonName} · {statusText[active.conflict]}
+              <button onClick={() => startEdit(active.row.id)}>Move</button>
+              <button onClick={() => startEdit(active.row.id, true)}>Copy</button>
+              <button onClick={() => remove(active.row.id)}>Remove</button>
             </p>
           ) : (
             <p className="muted">
