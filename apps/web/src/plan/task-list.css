@@ -1,0 +1,243 @@
+.plan-task-list {
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+}
+
+.plan-task-list .plan-task-heading h2 {
+  font-size: 21px;
+}
+
+.plan-task-list .plan-task-select-bar {
+  justify-content: flex-end;
+  flex-wrap: wrap;
+}
+
+.plan-task-list .plan-task-select-bar button {
+  padding-inline: 10px;
+}
+
+.plan-task-group {
+  min-width: 0;
+}
+
+.plan-task-group h3,
+.plan-task-done summary {
+  margin: 0 0 7px;
+  color: var(--shell-text);
+  font-size: 14px;
+  font-weight: 750;
+}
+
+.plan-task-group h3 span,
+.plan-task-done summary span {
+  display: inline-block;
+  margin-inline-start: 4px;
+  padding: 1px 7px;
+  border-radius: 20px;
+  background: var(--shell-raised);
+  color: var(--shell-muted);
+  font-size: 12px;
+}
+
+.plan-task-group ul {
+  display: grid;
+  gap: 7px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.plan-task-done summary {
+  cursor: pointer;
+  min-height: 44px;
+  padding: 11px 0;
+}
+
+.plan-task-row {
+  position: relative;
+  border-radius: 12px;
+  min-width: 0;
+}
+
+.plan-task-row[data-swiping='true'] {
+  overflow: hidden;
+}
+
+.plan-task-row-content {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-areas: 'select title actions' 'select meta actions';
+  align-items: start;
+  column-gap: 6px;
+  min-width: 0;
+  padding: 5px 7px 7px;
+  border: 1px solid var(--shell-border);
+  border-radius: inherit;
+  background: var(--shell-surface);
+  touch-action: pan-y pinch-zoom;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.plan-task-row-content[data-selected='true'] {
+  border-color: var(--shell-green);
+  background: color-mix(in srgb, var(--shell-green) 8%, var(--shell-surface));
+}
+
+.plan-task-list .plan-task-title {
+  grid-area: title;
+  justify-content: flex-start;
+  min-width: 0;
+  min-height: 44px;
+  padding: 5px 3px 0;
+  border-color: transparent;
+  background: transparent;
+  text-align: start;
+  overflow-wrap: anywhere;
+}
+
+.plan-task-list .plan-task-title:hover {
+  text-decoration: underline;
+}
+
+.plan-task-list .plan-task-meta {
+  grid-area: meta;
+  min-width: 0;
+  padding-inline: 3px;
+  overflow-wrap: anywhere;
+}
+
+.plan-task-actions {
+  grid-area: actions;
+  align-self: center;
+  display: flex;
+  gap: 4px;
+}
+
+.plan-task-list .plan-task-complete {
+  color: var(--shell-green);
+}
+
+.plan-task-list .plan-task-select-box {
+  grid-area: select;
+  align-self: center;
+  place-items: center;
+  width: 44px;
+  min-height: 44px;
+  cursor: pointer;
+}
+
+.plan-task-select-box input,
+.plan-task-weekdays input {
+  margin: 0;
+  width: 18px;
+  height: 18px;
+  accent-color: var(--shell-green);
+}
+
+.plan-task-swipe-preview {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  padding-inline: 14px;
+  border-radius: inherit;
+}
+
+.plan-task-swipe-preview.is-complete {
+  background: var(--mint);
+  color: var(--ink);
+}
+
+.plan-task-swipe-preview.is-snooze {
+  justify-content: flex-end;
+  background: var(--shell-raised);
+  color: var(--shell-text);
+}
+
+.plan-task-empty {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 16px;
+  border: 1px dashed var(--shell-border);
+  border-radius: 12px;
+  color: var(--shell-muted);
+}
+
+.plan-task-empty svg {
+  color: var(--shell-green);
+}
+
+.plan-task-sheet {
+  width: min(460px, calc(100% - 24px));
+  max-height: calc(100dvh - 24px);
+  padding: 17px;
+  border: 1px solid var(--shell-border);
+  border-radius: 20px;
+  background: var(--shell-surface);
+  color: var(--shell-text);
+}
+
+.plan-task-sheet::backdrop {
+  background: #080e0bb8;
+}
+
+.plan-task-sheet form,
+.plan-task-sheet-fields {
+  display: grid;
+  gap: 12px;
+}
+
+.plan-task-sheet form {
+  margin-top: 12px;
+}
+
+.plan-task-sheet-fields,
+.plan-task-weekdays {
+  min-width: 0;
+  padding: 0;
+  margin: 0;
+  border: 0;
+}
+
+.plan-task-weekdays legend {
+  margin-bottom: 6px;
+  padding: 0;
+  font-size: 13px;
+  font-weight: 630;
+}
+
+.plan-task-weekdays > div {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(37px, 1fr));
+  gap: 3px;
+}
+
+.plan-task-sheet .plan-task-weekdays label {
+  place-items: center;
+  min-height: 48px;
+  gap: 3px;
+  padding: 4px 0;
+  background: var(--shell-raised);
+  border: 1px solid var(--shell-border);
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 11px;
+}
+
+.plan-task-weekdays label:has(input:checked) {
+  border-color: var(--shell-green);
+}
+
+@media (max-width: 540px) {
+  .plan-task-sheet {
+    width: 100%;
+    max-width: none;
+    margin: auto 0 0;
+    padding-bottom: calc(17px + env(safe-area-inset-bottom));
+    border-radius: 20px 20px 0 0;
+  }
+}
