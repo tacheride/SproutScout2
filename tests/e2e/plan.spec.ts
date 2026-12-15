@@ -68,3 +68,23 @@ test('calendar views fit a phone and open tasks for rescheduling', async ({ page
   await button(page, 'Tasks').click();
   await expect(page.locator('.plan-task-meta time')).toHaveAttribute('datetime', '2026-05-19');
 });
+
+test('desktop drag reviews a task change before writing it', async ({ page }) => {
+  await start(page);
+  await add(page, 'Water mint');
+  await page.setViewportSize({ width: 1100, height: 880 });
+  await button(page, 'Calendar').click();
+  const source = page.locator('[draggable=true][title="Water mint"]').first();
+  const target = page.locator('.plan-cal-cell[data-date="2026-05-15"]');
+  for (const decision of ['Cancel', 'Apply changes']) {
+    const transfer = await page.evaluateHandle(() => new DataTransfer());
+    await source.dispatchEvent('dragstart', { dataTransfer: transfer });
+    await target.dispatchEvent('dragover', { dataTransfer: transfer });
+    await target.dispatchEvent('drop', { dataTransfer: transfer });
+    await expect(page.getByRole('dialog')).toContainText('2026-05-12 → 2026-05-15');
+    await button(page, decision).click();
+    await transfer.dispose();
+  }
+  await button(page, 'Tasks').click();
+  await expect(page.locator('.plan-task-meta time')).toHaveAttribute('datetime', '2026-05-15');
+});

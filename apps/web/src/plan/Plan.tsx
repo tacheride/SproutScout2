@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from '@tanstack/react-router';
 import { CalendarDays, ListChecks, Download } from 'lucide-react';
 import {
+  calendarDayDifference,
   buildCalendarItems,
   buildICalendar,
   calendarToday,
@@ -68,15 +69,31 @@ function GardenPlan({ garden }: { garden: Garden }) {
     id: string,
     value: string,
     field?: keyof Planting,
+    shiftAll = false,
   ) {
     setError('');
     try {
       const date = isoDateSchema.parse(value);
       if (kind === 'planting') {
         if (!field) return;
-        await schedule.change('Planting rescheduled', [
-          { table: 'plantings', id, patch: { [field]: date } },
-        ]);
+        const row = plantings.find((p) => p.id === id);
+        if (!row || !row[field]) return;
+        const patch: Partial<Planting> = { [field]: date };
+        if (shiftAll) {
+          const delta = calendarDayDifference(String(row[field]), date);
+          for (const key of [
+            'sowIndoorDate',
+            'sowDate',
+            'transplantDate',
+            'harvestStart',
+            'harvestEnd',
+            'removeDate',
+          ] as const) {
+            const old = row[key];
+            if (old) patch[key] = isoDateSchema.parse(shiftCalendarDay(old, delta));
+          }
+        }
+        await schedule.change('Planting rescheduled', [{ table: 'plantings', id, patch }]);
         return;
       }
       const task = tasks.find((t) => t.id === id);

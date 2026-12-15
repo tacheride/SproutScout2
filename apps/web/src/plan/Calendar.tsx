@@ -34,6 +34,7 @@ type Props = {
     id: string,
     date: string,
     field?: keyof Planting,
+    shiftAll?: boolean,
   ) => void;
 };
 
@@ -45,6 +46,7 @@ type Reschedule = {
   start: string;
   grabbedDate: string;
   field?: PlantingDateField;
+  shiftAll?: boolean;
 };
 
 function formatter(options: Intl.DateTimeFormatOptions) {
@@ -164,7 +166,13 @@ export default function Calendar({
     endDrag();
     const duration = calendarDayDifference(target.grabbedDate, date);
     if (duration !== 0)
-      onReschedule(target.kind, target.id, shiftCalendarDay(target.start, duration), target.field);
+      onReschedule(
+        target.kind,
+        target.id,
+        shiftCalendarDay(target.start, duration),
+        target.field,
+        target.shiftAll,
+      );
   }
 
   function calendarItem(item: CalendarItem, date: string, compact = false) {
@@ -334,6 +342,7 @@ export default function Calendar({
                         start: startDate,
                         grabbedDate: atPointer(event, event.currentTarget.parentElement!),
                         field: occupancyStartField(planting),
+                        shiftAll: true,
                       })
                     }
                   >
