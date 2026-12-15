@@ -1,3 +1,4 @@
+import { Link } from '@tanstack/react-router';
 import { useState, useRef } from 'react';
 import {
   Plus,
@@ -278,6 +279,9 @@ export function Yard({ garden, metric }: { garden: Garden; metric: boolean }) {
             </button>
           </div>
           <div className="row">
+            <Link className="primary" to="/garden/area/$id" params={{ id: active.id }}>
+              Open area
+            </Link>
             <button onClick={() => setForm('edit')}>
               <Pencil />
               Edit

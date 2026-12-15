@@ -3,7 +3,8 @@ import type { SyncedTable } from '@sproutscout/shared';
 import { db, type SyncedRows } from './database.js';
 
 export function useSyncedRow<T extends SyncedTable>(table: T, id: string | undefined) {
-  return useLiveQuery(() => (id ? db.syncedTable(table).get(id) : undefined), [table, id]);
+  return useLiveQuery(() => (id ? db.syncedTable(table).get(id) : undefined), [table, id]) as
+    SyncedRows[T] | undefined;
 }
 
 export function useSyncedRows<T extends SyncedTable>(table: T) {

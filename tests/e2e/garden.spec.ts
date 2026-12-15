@@ -70,3 +70,37 @@ test('five areas persist with shapes, movement, rotation, rename and undo', asyn
   );
   await expect(page.getByRole('button', { name: 'Select Deck' })).toBeVisible();
 });
+
+async function openBed(page: Page) {
+  await setup(page);
+  await page.getByRole('link', { name: 'Open area' }).click();
+  await expect(page.locator('.soil')).toBeVisible();
+}
+test('touch zoom and viewport limits', async ({ page, browserName }) => {
+  await openBed(page);
+  const svg = page.locator('.soil'),
+    box = (await svg.boundingBox())!;
+  const x = box.x + box.width / 2,
+    y = box.y + box.height / 2;
+  if (browserName === 'chromium') {
+    const session = await page.context().newCDPSession(page);
+    const points = (r: number) => [
+      { id: 1, x: x - r, y },
+      { id: 2, x: x + r, y },
+    ];
+    await session.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: points(22) });
+    await session.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: points(52) });
+    await session.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+    await expect(page.getByLabel('Reset view')).toContainText('×');
+    await page.getByLabel('Reset view').click();
+    await session.detach();
+  }
+  await page.touchscreen.tap(x, y);
+  await page.touchscreen.tap(x, y);
+  await expect(page.getByLabel('Reset view')).toContainText('1.5×');
+  if (browserName === 'chromium') {
+    await page.mouse.move(x, y);
+    await page.mouse.wheel(0, -4000);
+  } else await svg.dispatchEvent('wheel', { deltaY: -4000, clientX: x, clientY: y });
+  await expect(page.getByLabel('Reset view')).toContainText('8.0×');
+});

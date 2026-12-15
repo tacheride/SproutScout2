@@ -300,3 +300,41 @@ html:has([data-theme='light'].garden-app-shell) body {
 .garden-toast button {
   color: var(--shell-green);
 }
+
+.designer {
+  display: grid;
+  gap: 12px;
+}
+.viewport {
+  position: relative;
+  min-width: 0;
+  background: radial-gradient(ellipse, #364f39, #1a3128);
+  padding: 16px;
+  border-radius: 20px;
+  overflow: hidden;
+}
+.soil {
+  display: block;
+  width: 100%;
+  height: clamp(260px, 45dvh, 670px);
+  touch-action: none;
+  user-select: none;
+  overflow: visible;
+  -webkit-touch-callout: none;
+}
+.zoom-tools {
+  position: absolute;
+  right: 6px;
+  top: 6px;
+  display: grid;
+  gap: 3px;
+}
+.zoom-tools button {
+  padding: 4px;
+  box-shadow: 0 1px 5px #0003;
+}
+.pan-tools {
+  position: absolute;
+  bottom: 8px;
+  left: 8px;
+}

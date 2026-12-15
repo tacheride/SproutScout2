@@ -1,5 +1,5 @@
 import { Yard } from './Yard.js';
-import { useState } from 'react';
+import { lazy, useState } from 'react';
 import { Link, useLocation, useNavigate } from '@tanstack/react-router';
 import { ArrowRight, Sprout, MapPin, Check } from 'lucide-react';
 import { monthDaySchema, type Garden } from '@sproutscout/shared';
@@ -12,6 +12,7 @@ import {
 } from '@sproutscout/local-db';
 import { AreaForm } from './AreaForm.js';
 
+const Designer = lazy(() => import('./Designer.js'));
 export default function GardenScreen() {
   const profile = useProfile(),
     gardens = useSyncedRows('gardens');
@@ -19,6 +20,15 @@ export default function GardenScreen() {
   if (profile === undefined || !gardens) return <p role="status">Loading garden…</p>;
   const garden = gardens.find((g) => !g.deletedAt);
   if (path === '/onboarding') return <Setup profile={profile} garden={garden} />;
+  if (garden && profile && path.startsWith('/garden/area/'))
+    return (
+      <Designer
+        key={path}
+        id={path.split('/').at(-1)!}
+        garden={garden}
+        metric={profile.units === 'metric'}
+      />
+    );
   if (garden && profile) return <Yard garden={garden} metric={profile.units === 'metric'} />;
   return (
     <section className="studio welcome">

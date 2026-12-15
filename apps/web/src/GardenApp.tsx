@@ -82,6 +82,7 @@ const moreRoute = createRoute({
 
 const routeTree = rootRoute.addChildren([
   gardenRoute,
+  createRoute({ getParentRoute: () => rootRoute, path: '/garden/area/$id', component: GardenPage }),
   createRoute({ getParentRoute: () => rootRoute, path: '/garden', component: GardenPage }),
   createRoute({ getParentRoute: () => rootRoute, path: '/onboarding', component: GardenPage }),
   plantsRoute,

@@ -12,3 +12,4 @@ export {
 export type { Result } from './units.js';
 export { circleFitsInArea, fillRegion, snapToGrid } from './geometry.js';
 export type { AreaShape, FillRegionOptions, Point, Polygon, RegionPattern } from './geometry.js';
+export * from './viewport.js';
