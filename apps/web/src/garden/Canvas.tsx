@@ -13,7 +13,7 @@ interface CanvasProps {
   scale: number;
   selected: string | null;
   reticle: { point: Point; radius: number; label: string; valid: boolean } | null;
-  preview: { point: Point; valid: boolean }[];
+  preview: { point: Point; valid: boolean; round?: number }[];
   region: Point[];
   onSelect: (id: string) => void;
 }
@@ -514,6 +514,14 @@ const Placement = memo(function Placement({
   const candidates = useMemo(() => {
     const accepted: string[] = [];
     const rejected: string[] = [];
+    const spots = new Map<string, { point: Point; rounds: number[] }>();
+    for (const { point, round } of preview) {
+      if (!round) continue;
+      const key = point.x + ',' + point.y;
+      const spot = spots.get(key) ?? { point, rounds: [] };
+      spot.rounds.push(round);
+      spots.set(key, spot);
+    }
     for (const {
       point: { x, y },
       valid,
@@ -524,13 +532,18 @@ const Placement = memo(function Placement({
           `M${x - size} ${y - size}l${size * 2} ${size * 2}m0 ${-size * 2}l${-size * 2} ${size * 2}`,
         );
     }
-    return { accepted: accepted.join(' '), rejected: rejected.join(' '), count: accepted.length };
+    return {
+      spots: [...spots.values()],
+      accepted: accepted.join(' '),
+      rejected: rejected.join(' '),
+      count: accepted.length,
+    };
   }, [preview, size]);
   return (
     <g pointerEvents="none">
       <g
         role="img"
-        aria-label={`Fill preview: ${candidates.count} available, ${preview.length - candidates.count} blocked`}
+        aria-label={`${preview[0]?.round ? 'Succession' : 'Fill'} preview: ${candidates.count} available, ${preview.length - candidates.count} blocked`}
         visibility={region.length || preview.length ? 'visible' : 'hidden'}
       >
         <g stroke="#f2dcb1" strokeWidth="1.5" strokeDasharray="4 4">
@@ -560,6 +573,21 @@ const Placement = memo(function Placement({
           vectorEffect="non-scaling-stroke"
         />
       </g>
+      {candidates.spots.map(({ point, rounds }) => (
+        <g key={rounds[0]} transform={'translate(' + point.x + ' ' + point.y + ')'}>
+          <title>Rounds {rounds.join(', ')}</title>
+          <circle r={10 * cmPerPixel} fill="#94ebbc" stroke="#143629" strokeWidth={cmPerPixel} />
+          <text
+            textAnchor="middle"
+            dy=".35em"
+            fontWeight="bold"
+            fontSize={12 * cmPerPixel}
+            fill="#143629"
+          >
+            {rounds.length === 1 ? rounds[0] : rounds.length + '×'}
+          </text>
+        </g>
+      ))}
       {reticle && (
         <g
           transform={`translate(${reticle.point.x} ${reticle.point.y})`}

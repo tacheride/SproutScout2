@@ -464,3 +464,21 @@ html:has(.garden-timeline) {
   border-radius: 10px;
   line-height: 1.3;
 }
+
+.series-form:not([hidden]),
+.series-list {
+  display: grid;
+  gap: 12px;
+}
+.series-list {
+  margin: 0;
+  padding-left: 24px;
+}
+.series-list li {
+  border-top: 1px solid var(--line);
+  padding-top: 8px;
+}
+.series-list small {
+  display: block;
+  color: var(--dim);
+}

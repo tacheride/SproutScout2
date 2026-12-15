@@ -10,6 +10,7 @@ import { planDates, suggestDates, type Schedule } from './dates.js';
 import type { CatalogPlant } from '../catalog-client.js';
 
 export interface Draft {
+  series?: import('./Succession.js').Series | null;
   plant: CatalogPlant;
   point: Point;
   plan: Schedule;
@@ -90,6 +91,9 @@ export function PlacementPanel({
         >
           Fill region
         </button>
+      )}
+      {!draft.move && !draft.copy && !fill && plan.method !== 'perennial_set' && (
+        <button onClick={() => update({ ...draft, series: null })}>Plan succession</button>
       )}
       {fill ? (
         <>

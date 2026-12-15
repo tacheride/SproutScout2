@@ -411,3 +411,48 @@ test('season calendar filters by scheduled task types and shows planting details
   await click('Open planting');
   await expect(page.locator('.bed-inspector')).toContainText('Cherokee Purple');
 });
+
+test('six lettuce succession rounds undo together and schedule planting and harvest', async ({
+  page,
+}) => {
+  await page.clock.setFixedTime(new Date('2026-05-12T15:00:00Z'));
+  await openBed(page);
+  await choosePlant(page, 'Red Leaf Lettuce');
+  const click = (name: string) => page.getByRole('button', { name, exact: true }).click();
+  await page.getByLabel('Planting method').selectOption('direct');
+  await click('Plan succession');
+  await page.getByLabel('First planting date').fill('2026-04-15');
+  await page.getByLabel('Interval (days)').fill('10');
+  await click('Preview rounds');
+  await expect(page.getByLabel(/Succession preview: 6 available/)).toBeVisible();
+  await expect(page.locator('.series-list li')).toHaveCount(6);
+  await expect(page.locator('.series-list li').last()).toContainText('2026-07-24');
+  await click('Apply 6 rounds');
+  await expect(page.locator('.bed-tools')).toContainText('6 plantings');
+  await page.getByLabel('Undo last edit').click();
+  await expect(page.locator('.bed-tools')).toContainText('0 plantings');
+  await click('Edit history');
+  await page
+    .getByRole('dialog', { name: 'Edit history' })
+    .getByRole('button', { name: 'Redo' })
+    .click();
+  await expect(page.locator('.bed-tools')).toContainText('6 plantings');
+  await page.reload();
+  await page.getByRole('link', { name: 'Plan', exact: true }).click();
+  await click('Calendar');
+  const cards = page.locator('.crop-card');
+  await expect(cards).toHaveCount(6);
+  for (const card of await cards.all()) await card.locator('summary').click();
+  await expect(cards.locator('.season-task')).toHaveCount(17);
+  await expect(cards.first().locator('.season-task time')).toHaveText([
+    'Apr 15',
+    'Jun 4',
+    'Jun 18',
+  ]);
+  await expect(cards.last().locator('.season-task time')).toHaveText(['Jun 4', 'Jul 24']);
+  await expect(page.locator('.season-extras')).toHaveCount(0);
+  await click('Next four months');
+  await expect(cards).toHaveCount(1);
+  await expect(cards.locator('.season-task')).toContainText('Clear');
+  await expect(cards.locator('.season-task time')).toHaveText('Aug 7');
+});

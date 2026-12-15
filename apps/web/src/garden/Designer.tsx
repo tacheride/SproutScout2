@@ -1,4 +1,5 @@
-import { bedFill } from '@sproutscout/core';
+import { Succession } from './Succession.js';
+import { bedFill, proposeSuccession } from '@sproutscout/core';
 import { Inspector } from './Inspector.js';
 import { useEffect, useRef, useState, useMemo } from 'react';
 import { Link } from '@tanstack/react-router';
@@ -48,6 +49,34 @@ function Editor({ area, garden, metric }: { area: Area; garden: Garden; metric: 
   const [draft, update] = useState<Draft | null>(null);
   const { w, h } = dimensions(area);
   const shape = useMemo(() => shapeOf(area), [area]);
+  const series = draft?.series;
+  const planning = series !== undefined;
+  const { proposal, error } = useMemo(() => {
+    if (!series || !draft) return { proposal: [], error: '' };
+    const { plant } = draft;
+    try {
+      return {
+        proposal: proposeSuccession({
+          ...series,
+          area: shape,
+          others: bed.neighbors,
+          relations: bed.relations,
+          lastSpringFrost: garden.lastSpringFrost,
+          firstFallFrost: garden.firstFallFrost,
+          plant: {
+            ...plant,
+            frostTolerant: typeof plant.frostTolerant === 'boolean' ? plant.frostTolerant : null,
+            ...(typeof plant.harvestWindowDays === 'number'
+              ? { harvestWindowDays: plant.harvestWindowDays }
+              : {}),
+          },
+        }),
+        error: '',
+      };
+    } catch (e) {
+      return { proposal: [], error: e instanceof Error ? e.message : 'Check planting dates.' };
+    }
+  }, [series, draft, shape, bed.neighbors, bed.relations, garden]);
   const active = bed.markers.find((m) => m.row.id === selected);
   function choose(plant: CatalogPlant) {
     const zone = String(parseInt(garden.hardinessZone ?? '', 10));
@@ -135,7 +164,7 @@ function Editor({ area, garden, metric }: { area: Area; garden: Garden; metric: 
   };
   const report = draft ? check(draft.point) : null;
   const reticle =
-    draft && report && !draft.fill
+    draft && report && !draft.fill && !planning
       ? {
           point: draft.point,
           radius: (draft.plant.spacingCm ?? 0) / 2,
@@ -153,6 +182,7 @@ function Editor({ area, garden, metric }: { area: Area; garden: Garden; metric: 
       update({ ...draft, point: { x: draft.point.x + dx * 7.62, y: draft.point.y + dy * 7.62 } });
   }
   function tap(point: Point, id?: string) {
+    if (planning) return;
     if (draft?.fill)
       update({
         ...draft,
@@ -190,7 +220,32 @@ function Editor({ area, garden, metric }: { area: Area; garden: Garden; metric: 
       notes: d.copy?.notes ?? null,
     };
   }
+  async function applySeries() {
+    if (!draft) return;
+    const group = newId();
+    const edits = proposal.flatMap((round) =>
+      round.point
+        ? [
+            {
+              table: 'plantings' as const,
+              id: newId(),
+              patch: {
+                ...createRow(draft, round.point, round),
+                harvestStart: round.harvest,
+                successionGroupId: group,
+              },
+            },
+          ]
+        : [],
+    );
+    if (!edits.length) return;
+    await change('Planned ' + edits.length + ' rounds', edits);
+    setGardenDate(proposal.find((r) => r.point)!.start);
+    update(null);
+    window.scrollTo(0, 0);
+  }
   async function place(repeat: boolean) {
+    if (planning) return;
     if (draft?.move && report && !report.outOfBounds) {
       await saveMove(draft.move.row.id, draft.point);
       update(null);
@@ -260,6 +315,7 @@ function Editor({ area, garden, metric }: { area: Area; garden: Garden; metric: 
   function keyboard(e: React.KeyboardEvent) {
     const id = (e.target as Element).closest('[data-plant]')?.getAttribute('data-plant');
     if (!id && e.target !== map.current) return;
+    if (planning) return;
     const direction: Record<string, [number, number]> = {
       ArrowRight: [1, 0],
       ArrowLeft: [-1, 0],
@@ -371,7 +427,13 @@ function Editor({ area, garden, metric }: { area: Area; garden: Garden; metric: 
                 scale={scale}
                 selected={selected}
                 reticle={reticle}
-                preview={preview}
+                preview={
+                  planning
+                    ? proposal.flatMap((r) =>
+                        r.point ? [{ point: r.point, valid: true, round: r.number }] : [],
+                      )
+                    : preview
+                }
                 region={region}
                 onSelect={draft ? () => {} : select}
               />
@@ -387,11 +449,13 @@ function Editor({ area, garden, metric }: { area: Area; garden: Garden; metric: 
               Snap {snapEnabled ? 'on' : 'off'}
             </button>
             <small>
-              {draft
-                ? draft.fill
-                  ? 'Tap soil to add corners'
-                  : 'Tap soil to move the target'
-                : bed.markers.length + (bed.markers.length === 1 ? ' planting' : ' plantings')}
+              {planning
+                ? 'Succession preview'
+                : draft
+                  ? draft.fill
+                    ? 'Tap soil to add corners'
+                    : 'Tap soil to move the target'
+                  : bed.markers.length + (bed.markers.length === 1 ? ' planting' : ' plantings')}
             </small>
             <HistoryTools />
           </div>
@@ -445,7 +509,25 @@ function Editor({ area, garden, metric }: { area: Area; garden: Garden; metric: 
           )}
         </div>
         <div className="bed-details">
-          {draft && report ? (
+          {draft && planning ? (
+            <Succession
+              draft={draft}
+              area={area.name}
+              metric={metric}
+              proposal={proposal}
+              error={error}
+              apply={applySeries}
+              review={(options) => {
+                update({ ...draft, series: options });
+                if (options) map.current?.scrollIntoView({ block: 'start' });
+              }}
+              back={() => {
+                const next = { ...draft };
+                delete next.series;
+                update(next);
+              }}
+            />
+          ) : draft && report ? (
             <PlacementPanel
               {...{ draft, update, report, fillStats, metric, date, garden, area, nudge, place }}
               cancel={() => update(null)}
