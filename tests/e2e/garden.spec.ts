@@ -198,3 +198,32 @@ test('inspector snaps and persists planting edits', async ({ page, browserName }
   await page.getByLabel('Expand inspector').click();
   await expect(sheet.getByLabel('Notes')).toHaveValue('Garden trial');
 });
+
+test('keyboard placement and move with grayscale list', async ({ page }, info) => {
+  await openBed(page);
+  await page.setViewportSize({ width: 1320, height: 920 });
+  const search = page.getByLabel('Find a plant');
+  await search.focus();
+  await page.keyboard.type('Cherokee Purple');
+  await page
+    .getByRole('button', { name: 'Choose Cherokee Purple', exact: true })
+    .first()
+    .press('Enter');
+  await expect(page.locator('.map-panel')).toBeFocused();
+  await page.keyboard.press('ArrowDown');
+  await page.keyboard.press('Enter');
+  const plant = page.locator('.soil [data-plant]');
+  await expect(plant).toHaveCount(1);
+  const before = await plant.getAttribute('transform');
+  await plant.press('Enter');
+  await plant.press('ArrowUp');
+  await page.keyboard.press('Enter');
+  await expect(plant).not.toHaveAttribute('transform', before!);
+  await page.getByRole('button', { name: 'Planting list' }).press('Enter');
+  await page.addStyleTag({ content: '.workspace{filter:grayscale(1)}' });
+  await expect(page.locator('.planting-list')).toContainText('✓ Good');
+  await expect(page.locator('.planting-list')).toBeInViewport({ ratio: 1 });
+  await page.screenshot({ scale: 'css', path: info.outputPath('grayscale.png') });
+  await plant.press('Delete');
+  await expect(plant).toHaveCount(0);
+});

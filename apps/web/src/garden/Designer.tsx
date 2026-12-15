@@ -1,5 +1,5 @@
 import { Inspector } from './Inspector.js';
-import { useState, useMemo } from 'react';
+import { useEffect, useRef, useState, useMemo } from 'react';
 import { Link } from '@tanstack/react-router';
 import type { Garden, Area, Planting } from '@sproutscout/shared';
 import { newId, useSyncedRows } from '@sproutscout/local-db';
@@ -198,6 +198,60 @@ function Editor({ area, garden, metric }: { area: Area; garden: Garden; metric: 
       window.scrollTo(0, 0);
     }
   }
+  const [layers, toggle] = useState(defaultLayers);
+  const [list, showList] = useState(false);
+  useEffect(() => {
+    if (list) map.current?.querySelector('.planting-list')?.scrollIntoView({ block: 'nearest' });
+  }, [list]);
+  const [wide, resize] = useState(() => window.matchMedia('(min-width:1100px)').matches);
+  const map = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const query = window.matchMedia('(min-width:1100px)');
+    const sync = () => {
+      resize(query.matches);
+      pick(false);
+    };
+    query.addEventListener('change', sync);
+    return () => query.removeEventListener('change', sync);
+  }, []);
+  const placing = !!draft;
+  useEffect(() => {
+    if (placing && !dragging) map.current?.focus({ preventScroll: true });
+  }, [placing, dragging]);
+  function keyboard(e: React.KeyboardEvent) {
+    const id = (e.target as Element).closest('[data-plant]')?.getAttribute('data-plant');
+    if (!id && e.target !== map.current) return;
+    const direction: Record<string, [number, number]> = {
+      ArrowRight: [1, 0],
+      ArrowLeft: [-1, 0],
+      ArrowUp: [0, -1],
+      ArrowDown: [0, 1],
+    };
+    const step = direction[e.key];
+    if (step) {
+      e.preventDefault();
+      if (draft) nudge(...step);
+      else if (id) {
+        const m = bed.markers.find((m) => m.row.id === id);
+        if (!m) return;
+        startEdit(id);
+        update(
+          (old) =>
+            old && {
+              ...old,
+              point: { x: m.point.x + step[0] * 7.62, y: m.point.y + step[1] * 7.62 },
+            },
+        );
+      }
+    } else if (e.key === 'Enter' && draft) {
+      e.preventDefault();
+      void place(false);
+    } else if (e.key === 'Delete' && id && !draft) remove(id);
+    else if (e.key === 'Escape') {
+      update(null);
+      select(null);
+    }
+  }
   if (bed.failed)
     return (
       <section className="studio">
@@ -214,13 +268,36 @@ function Editor({ area, garden, metric }: { area: Area; garden: Garden; metric: 
           <h1>{area.name}</h1>
           <small>{describe(area, metric)}</small>
         </div>
-        <button className="primary" onClick={() => pick(true)}>
+        <button
+          className="primary"
+          onClick={() =>
+            wide
+              ? document.querySelector<HTMLInputElement>('.picker-inline input')?.focus()
+              : pick(true)
+          }
+        >
           <Plus />
           Plant
         </button>
       </div>
       <div className="workspace">
-        <div className="map-panel">
+        {wide && (
+          <Picker
+            inline
+            plants={bed.plants}
+            metric={metric}
+            onChoose={choose}
+            onClose={() => map.current?.focus()}
+          />
+        )}
+        <div
+          className="map-panel"
+          ref={map}
+          role="group"
+          aria-label="Planting map. Use arrows to move and Enter to confirm."
+          tabIndex={0}
+          onKeyDown={keyboard}
+        >
           <Viewport
             w={w}
             h={h}
@@ -246,14 +323,14 @@ function Editor({ area, garden, metric }: { area: Area; garden: Garden; metric: 
               <Canvas
                 area={area}
                 markers={bed.markers}
-                layers={defaultLayers}
+                layers={layers}
                 metric={metric}
                 scale={scale}
                 selected={selected}
                 reticle={reticle}
                 preview={emptyPreview}
                 region={emptyRegion}
-                onSelect={select}
+                onSelect={draft ? () => {} : select}
               />
             )}
           </Viewport>
@@ -267,10 +344,57 @@ function Editor({ area, garden, metric }: { area: Area; garden: Garden; metric: 
               Snap {snapEnabled ? 'on' : 'off'}
             </button>
             <small>
-              {draft ? 'Tap soil to move the target' : bed.markers.length + ' plantings'}
+              {draft
+                ? 'Tap soil to move the target'
+                : bed.markers.length + (bed.markers.length === 1 ? ' planting' : ' plantings')}
             </small>
             <HistoryTools />
           </div>
+          <div className="row">
+            <button aria-pressed={list} onClick={() => showList(!list)}>
+              Planting list
+            </button>
+            <details>
+              <summary>Layers</summary>
+              <div className="row">
+                {(Object.keys(layers) as (keyof typeof layers)[]).map((k) => (
+                  <button
+                    key={k}
+                    aria-pressed={layers[k]}
+                    onClick={() => toggle({ ...layers, [k]: !layers[k] })}
+                  >
+                    {
+                      {
+                        sun: 'Sun',
+                        labels: 'Labels',
+                        companions: 'Companions',
+                        spacing: 'Spacing circles',
+                        ghost: 'Out of season',
+                      }[k]
+                    }
+                  </button>
+                ))}
+              </div>
+            </details>
+          </div>
+          {list && (
+            <section aria-label="Plantings" className="planting-list">
+              {!bed.markers.length && <p>No plantings yet.</p>}
+              {bed.markers.map((m) => (
+                <button
+                  key={m.row.id}
+                  onClick={() => {
+                    update(null);
+                    select(m.row.id);
+                  }}
+                >
+                  {m.plant.commonName} · {readout(m.point, metric)} · {statusText[m.conflict]}
+                  {bed.reports.get(m.row.id)?.rotationWarnings.length ? ' · Rotation warning' : ''}
+                  {m.ghost ? ' · Out of season' : ''}
+                </button>
+              ))}
+            </section>
+          )}
         </div>
         <div className="bed-details">
           {draft && report ? (
