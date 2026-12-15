@@ -104,3 +104,34 @@ test('touch zoom and viewport limits', async ({ page, browserName }) => {
   } else await svg.dispatchEvent('wheel', { deltaY: -4000, clientX: x, clientY: y });
   await expect(page.getByLabel('Reset view')).toContainText('8.0×');
 });
+
+async function choosePlant(page: Page, name: string) {
+  await page.getByRole('button', { name: 'Plant', exact: true }).click();
+  await page.getByLabel('Find a plant').fill(name);
+  await page
+    .getByRole('button', { name: 'Choose ' + name, exact: true })
+    .first()
+    .click();
+}
+async function datesForTest(page: Page) {
+  await page.getByLabel('Plant date', { exact: true }).fill('2026-05-01');
+  await page.getByLabel('Harvest end', { exact: true }).fill('2026-06-01');
+}
+test('three plants show live conflicts', async ({ page }) => {
+  await openBed(page);
+  for (const [name, status] of [
+    ['Cherokee Purple', 'Good'],
+    ['Minuet', 'Crowded'],
+    ['Fennel Bronze', 'Antagonist'],
+  ] as const) {
+    await choosePlant(page, name);
+    if (name === 'Cherokee Purple')
+      await expect(page.getByLabel('Plant date', { exact: true })).toHaveValue(/-04-01$/);
+    await datesForTest(page);
+    await expect(page.locator('.placement-feedback')).toContainText(status);
+    await page
+      .getByRole('button', { name: status === 'Good' ? 'Place here' : 'Place with warning' })
+      .click();
+  }
+  await expect(page.locator('.soil [data-plant]')).toHaveCount(3);
+});

@@ -1,0 +1,230 @@
+.garden-picker {
+  min-width: 0;
+  padding: 12px 14px;
+  border: 1px solid var(--shell-border);
+  background: var(--shell-surface);
+  color: var(--shell-text);
+}
+
+.picker-sheet {
+  position: fixed;
+  inset: auto 0 0;
+  width: min(100%, 576px);
+  max-width: none;
+  height: min(78dvh, 720px);
+  max-height: none;
+  margin: 0 auto;
+  padding-bottom: max(12px, env(safe-area-inset-bottom));
+  border-radius: 22px 22px 0 0;
+  box-shadow: 0 -16px 60px #0006;
+}
+
+.picker-sheet::backdrop {
+  background: #06110bc2;
+}
+
+.picker-sheet[open],
+.picker-inline {
+  display: grid;
+  grid-template-rows: auto auto auto minmax(0, 1fr);
+  gap: 9px;
+}
+
+.picker-inline {
+  height: min(72dvh, 690px);
+  border-radius: 18px;
+}
+
+.picker-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-inline-start: 3px;
+}
+
+.picker-heading h2 {
+  margin: 0;
+  font-size: 19px;
+}
+
+.garden-picker .picker-close,
+.garden-picker .picker-add {
+  display: grid;
+  min-width: 44px;
+  min-height: 44px;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+
+.garden-picker .picker-close:hover,
+.garden-picker .picker-add:hover {
+  background: var(--shell-raised);
+}
+
+.picker-search {
+  position: relative;
+}
+
+.picker-search > svg {
+  position: absolute;
+  top: 50%;
+  inset-inline-start: 12px;
+  color: var(--shell-muted);
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+
+.garden-picker .picker-search input {
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 12px 8px 38px;
+  border: 1px solid var(--shell-border);
+  border-radius: 11px;
+  background: var(--shell-raised);
+  color: inherit;
+  font: inherit;
+}
+
+.picker-search input::placeholder {
+  color: var(--shell-muted);
+}
+
+.picker-categories {
+  display: flex;
+  gap: 6px;
+  padding: 2px 2px 8px;
+  overflow-x: auto;
+}
+
+.picker-categories button,
+.garden-picker .picker-more {
+  flex: none;
+  min-height: 40px;
+  padding: 5px 12px;
+  border: 1px solid var(--shell-border);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--shell-muted);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.garden-picker .picker-categories [aria-pressed='true'],
+.picker-add span {
+  background: var(--shell-green);
+  color: #13291d;
+}
+
+.picker-results {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 5px 2px 8px;
+  border-top: 1px solid var(--shell-border);
+}
+
+.picker-results > p {
+  padding: 12px 4px;
+  color: var(--shell-muted);
+}
+
+.picker-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 9px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.picker-card {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 7px;
+  border: 1px solid var(--shell-border);
+  border-radius: 14px;
+  background: var(--shell-raised);
+}
+
+.picker-plant-icon {
+  display: grid;
+  min-height: 73px;
+  place-items: center;
+  border-radius: 10px;
+  background: radial-gradient(
+    ellipse,
+    color-mix(in srgb, var(--shell-green) 15%, transparent),
+    transparent 75%
+  );
+  font-size: 42px;
+  line-height: 1;
+}
+
+.picker-card-body {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  flex: 1;
+  padding-inline-start: 2px;
+}
+
+.picker-card-body > div {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.picker-card-body strong,
+.picker-card-body small {
+  display: block;
+}
+
+.picker-card-body strong {
+  font-size: 14px;
+  line-height: 1.25;
+}
+
+.picker-card-body small,
+.picker-yours {
+  color: var(--shell-muted);
+  font-size: 11px;
+}
+
+.picker-yours {
+  color: var(--shell-green);
+  font-weight: 750;
+}
+
+.picker-add span {
+  display: grid;
+  width: 31px;
+  height: 31px;
+  place-items: center;
+  border-radius: 50%;
+}
+
+.garden-picker .picker-edit {
+  display: flex;
+  min-height: 44px;
+  align-items: center;
+  justify-content: flex-start;
+  padding: 3px 2px;
+  border: 0;
+  background: transparent;
+  color: var(--shell-green);
+  font-size: 12px;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.garden-picker .picker-more {
+  display: block;
+  margin: 12px auto 0;
+  color: var(--shell-green);
+}

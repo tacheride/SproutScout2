@@ -14,3 +14,4 @@ export { circleFitsInArea, fillRegion, snapToGrid } from './geometry.js';
 export type { AreaShape, FillRegionOptions, Point, Polygon, RegionPattern } from './geometry.js';
 export * from './viewport.js';
 export * from './occupancy.js';
+export * from './placement.js';
