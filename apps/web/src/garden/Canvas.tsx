@@ -440,10 +440,12 @@ const Badges = memo(function Badges({
   markers,
   selected,
   cmPerPixel,
+  w,
 }: {
   markers: Marker[];
   selected: string | null;
   cmPerPixel: number;
+  w: number;
 }) {
   return (
     <g
@@ -462,18 +464,19 @@ const Badges = memo(function Badges({
         const size = markerRadius(radius, cmPerPixel);
         const active = row.id === selected;
         const phase = ghost ? 'Inactive' : dormant ? 'Dormant' : '';
+        const alignLeft = active && point.x > w / 2;
         return (
           <text
             key={row.id}
-            x={point.x + size * 0.84}
+            x={point.x + (alignLeft ? -1 : 1) * size * 0.84}
             y={point.y - size * 0.82}
             fill={status[conflict].color}
             opacity={ghost && !active ? 0.75 : 1}
-            textAnchor={active ? 'start' : 'middle'}
+            textAnchor={active ? (alignLeft ? 'end' : 'start') : 'middle'}
           >
             {active
               ? [status[conflict].symbol, conflict, phase].filter(Boolean).join(' ')
-              : phase === 'Dormant'
+              : phase === 'Dormant' && conflict === 'Good'
                 ? '❄'
                 : status[conflict].symbol}
           </text>
@@ -631,7 +634,7 @@ export const Canvas = memo(function Canvas({
         cmPerPixel={cmPerPixel}
         onSelect={onSelect}
       />
-      <Badges markers={visible} selected={selected} cmPerPixel={cmPerPixel} />
+      <Badges markers={visible} selected={selected} cmPerPixel={cmPerPixel} w={w} />
       {(reticle || preview.length > 0 || region.length > 0) && (
         <Placement reticle={reticle} preview={preview} region={region} cmPerPixel={cmPerPixel} />
       )}

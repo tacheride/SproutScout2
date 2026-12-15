@@ -169,3 +169,32 @@ test('hold and drag moves a planting', async ({ page, browserName }) => {
   }
   await expect(token).not.toHaveAttribute('transform', before!);
 });
+
+test('inspector snaps and persists planting edits', async ({ page, browserName }) => {
+  await addMinuet(page);
+  const sheet = page.locator('.bed-inspector');
+  await expect(sheet).toHaveAttribute('data-snap', 'peek');
+  if (browserName === 'chromium') {
+    const c = await page.context().newCDPSession(page);
+    const b = (await page.locator('.inspector-identity').boundingBox())!,
+      x = b.x + 24,
+      y = b.y + 20;
+    await c.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] });
+    for (const step of [25, 65])
+      await c.send('Input.dispatchTouchEvent', {
+        type: 'touchMove',
+        touchPoints: [{ x, y: y - step }],
+      });
+    await c.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+  } else await page.getByLabel('Expand inspector').click();
+  await expect(sheet).toHaveAttribute('data-snap', 'half');
+  await page.getByLabel('Expand inspector').click();
+  await expect(sheet).toHaveAttribute('data-snap', 'full');
+  await sheet.getByLabel('Notes').fill('Garden trial');
+  await sheet.getByLabel('Notes').press('Tab');
+  await expect(page.getByText('Planting edited', { exact: false }).first()).toBeVisible();
+  await page.reload();
+  await page.locator('.soil [data-plant]').tap();
+  await page.getByLabel('Expand inspector').click();
+  await expect(sheet.getByLabel('Notes')).toHaveValue('Garden trial');
+});

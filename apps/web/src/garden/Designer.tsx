@@ -1,3 +1,4 @@
+import { Inspector } from './Inspector.js';
 import { useState, useMemo } from 'react';
 import { Link } from '@tanstack/react-router';
 import type { Garden, Area, Planting } from '@sproutscout/shared';
@@ -194,6 +195,7 @@ function Editor({ area, garden, metric }: { area: Area; garden: Garden; metric: 
     } else {
       select(id);
       update(null);
+      window.scrollTo(0, 0);
     }
   }
   if (bed.failed)
@@ -277,12 +279,19 @@ function Editor({ area, garden, metric }: { area: Area; garden: Garden; metric: 
               cancel={() => update(null)}
             />
           ) : active ? (
-            <p>
-              {active.plant.commonName} · {statusText[active.conflict]}
-              <button onClick={() => startEdit(active.row.id)}>Move</button>
-              <button onClick={() => startEdit(active.row.id, true)}>Copy</button>
-              <button onClick={() => remove(active.row.id)}>Remove</button>
-            </p>
+            <Inspector
+              key={active.row.id}
+              marker={active}
+              feedback={bed.reports.get(active.row.id)!}
+              metric={metric}
+              onMove={() => startEdit(active.row.id)}
+              onCopy={() => startEdit(active.row.id, true)}
+              onRemove={() => remove(active.row.id)}
+              onClose={() => select(null)}
+              patch={(patch) =>
+                change('Planting edited', [{ table: 'plantings', id: active.row.id, patch }])
+              }
+            />
           ) : (
             <p className="muted">
               {bed.markers.length
