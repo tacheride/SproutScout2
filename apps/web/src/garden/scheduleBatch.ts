@@ -1,5 +1,5 @@
-import { generateTasks, type GenerateTasksInput } from '@sproutscout/core';
-import { db, newId, type Edit } from '@sproutscout/local-db';
+import { calendarToday, generateTasks, type GenerateTasksInput } from '@sproutscout/core';
+import { applyEdits, db, newId, type Edit } from '@sproutscout/local-db';
 import {
   lifeCycleSchema,
   plantingSchema,
@@ -24,6 +24,7 @@ export function scheduleFor(
   plant: CatalogPlant,
   planting: Planting,
   existingTasks: Task[],
+  inspectionYear?: number,
 ) {
   const start = planting.method === 'transplant' ? planting.transplantDate : planting.sowDate;
   const year = Number(
@@ -39,7 +40,18 @@ export function scheduleFor(
     sowIndoorWeeksBeforeFrost:
       typeof plant.sowIndoorWeeksBeforeFrost === 'number' ? plant.sowIndoorWeeksBeforeFrost : null,
   };
-  return generateTasks({ garden, plant: facts, planting, existingTasks, year });
+  const input = { garden, plant: facts, planting, existingTasks, year };
+  const diff = generateTasks(input);
+  if (
+    inspectionYear &&
+    inspectionYear > year &&
+    facts.lifeCycle === 'perennial' &&
+    (!planting.removeDate || Number(planting.removeDate.slice(0, 4)) >= inspectionYear)
+  ) {
+    const yearly = generateTasks({ ...input, year: inspectionYear });
+    diff.create.push(...yearly.create.filter((t) => t.type === 'inspect'));
+  }
+  return diff;
 }
 
 // Called once for the preview and again inside the write transaction. Recheck
@@ -109,4 +121,36 @@ export async function scheduleBatch(
     }
   }
   return { changes, lines, revision: snapshot.length ? JSON.stringify(snapshot) : null };
+}
+
+// Older plantings and newly supplied care values may unlock a missing rule.
+// Never move or remove existing tasks as a side effect of opening a screen.
+export async function addMissingTasks(
+  garden: Garden,
+  plants: Map<string, CatalogPlant>,
+  areaId?: string,
+) {
+  await applyEdits(async () => {
+    const areas = await db.areas.where('gardenId').equals(garden.id).toArray();
+    const ids = areas.filter((a) => !a.deletedAt && (!areaId || a.id === areaId)).map((a) => a.id);
+    const plantings = await db.plantings.where('areaId').anyOf(ids).toArray();
+    if (!plantings.length) return [];
+    const grouped = new Map<string, Task[]>();
+    for (const task of await db.tasks.where('gardenId').equals(garden.id).toArray()) {
+      if (!task.plantingId || task.deletedAt || task.source !== 'generated') continue;
+      const group = grouped.get(task.plantingId) ?? [];
+      group.push(task);
+      grouped.set(task.plantingId, group);
+    }
+    const edits: Edit[] = [];
+    const year = Number(calendarToday(garden.timezone).slice(0, 4));
+    for (const row of plantings) {
+      if (row.deletedAt || row.status === 'removed' || row.status === 'done') continue;
+      const plant = plants.get(row.plantId);
+      if (!plant) continue;
+      const diff = scheduleFor(garden, plant, row, grouped.get(row.id) ?? [], year);
+      for (const patch of diff.create) edits.push({ table: 'tasks', id: newId(), patch });
+    }
+    return edits;
+  });
 }

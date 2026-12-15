@@ -68,7 +68,7 @@ type Stored = SyncedRows[SyncedTable];
 
 // Read and write each table in bulk, retaining a validated row and a distinct
 // ordered outbox operation for every change. Also support repeated IDs in a batch.
-export async function mutateMany(edits: Mutation[]) {
+async function mutateMany(edits: Mutation[]) {
   const tables = [...new Set(edits.map((edit) => edit.table))];
   return db.transaction(
     'rw',
@@ -120,11 +120,15 @@ export async function mutateMany(edits: Mutation[]) {
   );
 }
 
-export async function mutate<T extends SyncedTable>(
+export function mutate(edits: Mutation[]): ReturnType<typeof mutateMany>;
+export function mutate<T extends SyncedTable>(
   table: T,
   rowId: string,
   patch: Partial<Omit<SyncedRows[T], 'id'>>,
-): Promise<SyncedRows[T]> {
-  const changes = await mutateMany([{ table, id: rowId, patch }]);
-  return changes[0]!.parsed as SyncedRows[T];
+): Promise<SyncedRows[T]>;
+export async function mutate(...args: [Mutation[]] | [SyncedTable, string, object]) {
+  if (args.length === 1) return mutateMany(args[0]);
+  const [table, id, patch] = args;
+  const changes = await mutateMany([{ table, id, patch }]);
+  return changes[0]!.parsed;
 }

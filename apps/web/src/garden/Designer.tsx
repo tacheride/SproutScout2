@@ -39,7 +39,7 @@ export default function Designer(props: Props) {
 }
 function Editor({ area, garden, metric }: { area: Area; garden: Garden; metric: boolean }) {
   const date = useGardenDate(garden);
-  const bed = useBed(area, date);
+  const bed = useBed(area, date, garden);
   const [selected, select] = useState<string | null>(() =>
     new URLSearchParams(window.location.search).get('planting'),
   );
@@ -302,6 +302,9 @@ function Editor({ area, garden, metric }: { area: Area; garden: Garden; metric: 
   return (
     <section className="studio designer" data-garden-date={date}>
       {dialog}
+      {bed.scheduleError && (
+        <p role="alert">Could not refresh missing tasks. Reopen this area to retry.</p>
+      )}
       <div className="bar bed-heading">
         <Link to="/garden">← Yard</Link>
         <div>
@@ -432,6 +435,9 @@ function Editor({ area, garden, metric }: { area: Area; garden: Garden; metric: 
                 >
                   {m.plant.commonName} · {readout(m.point, metric)} · {statusText[m.conflict]}
                   {bed.reports.get(m.row.id)?.rotationWarnings.length ? ' · Rotation warning' : ''}
+                  {m.hints.map((h) => (
+                    <small key={h}>? {h}</small>
+                  ))}
                   {m.ghost ? ' · Out of season' : ''}
                 </button>
               ))}

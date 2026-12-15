@@ -1,5 +1,5 @@
 import { db, type SyncedRows } from './database.js';
-import { mutateMany } from './mutate.js';
+import { mutate } from './mutate.js';
 
 type Target = 'areas' | 'plantings' | 'tasks' | 'journal_entries';
 export type Edit = {
@@ -18,7 +18,8 @@ export async function applyEdits(batch: Batch) {
     [db.areas, db.plantings, db.tasks, db.journal_entries, db.device_state, db.outbox],
     async () => {
       const edits = typeof batch === 'function' ? await batch() : batch;
-      const changes = await mutateMany(edits);
+      if (!edits.length) return [];
+      const changes = await mutate(edits);
       const inverse: Edit[] = [];
       for (const [index, edit] of edits.entries()) {
         const { prior } = changes[index]!;

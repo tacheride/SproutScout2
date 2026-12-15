@@ -199,7 +199,11 @@ export function PlacementPanel({
             </label>
           </div>
           {!dates ? (
-            <p>Choose a plant date and check the end date.</p>
+            <p>
+              {!plant.daysToMaturity
+                ? 'Enter a plant date and harvest end. Add days to maturity in plant care to estimate harvest.'
+                : 'Choose a plant date and check the end date.'}
+            </p>
           ) : (
             !plan.end && (
               <small>

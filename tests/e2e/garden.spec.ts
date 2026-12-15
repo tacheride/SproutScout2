@@ -316,3 +316,53 @@ test('bed timeline label sticks and a bar opens the planting', async ({ page }) 
   await page.locator('.plan-cal-bar').click();
   await expect(page.locator('.bed-inspector')).toContainText('Minuet');
 });
+
+test('missing maturity hint clears when plant care supplies the value', async ({ page }) => {
+  await openBed(page);
+  const areaURL = page.url();
+  await choosePlant(page, 'Lettuce (Valerianella locusta)');
+  await datesForTest(page);
+  await page.getByRole('button', { name: 'Place here' }).click();
+  await expect(page.locator('.schedule-hint')).toContainText('days to maturity');
+  await page.getByLabel('Expand inspector').click();
+  await page.getByRole('link', { name: 'Edit plant care' }).click();
+  await page.getByRole('button', { name: 'Add missing value' }).click();
+  await page.getByLabel('Your value').fill('35');
+  await page.getByRole('button', { name: 'Save as yours' }).click();
+  await expect(page.getByRole('button', { name: 'Add missing value' })).toHaveCount(0);
+  await page.goto(areaURL);
+  const marker = page.locator('.soil [data-plant]');
+  await marker.tap();
+  await expect(page.locator('.bed-inspector')).toBeVisible();
+  await expect(page.locator('.schedule-hint')).toHaveCount(0);
+  await page.getByLabel('Expand inspector').click();
+  await expect(page.locator('.inspector-tasks')).toContainText('Harvest Lettuce');
+});
+
+test('dragging a bed bar shifts the whole interval and its generated tasks', async ({ page }) => {
+  await page.clock.setFixedTime(new Date('2026-05-12T15:00:00Z'));
+  await addMinuet(page);
+  await page.getByRole('link', { name: 'Plan', exact: true }).click();
+  await page.setViewportSize({ width: 1200, height: 900 });
+  await page.getByRole('button', { name: 'Calendar', exact: true }).click();
+  await page.getByRole('button', { name: 'Bed timeline' }).click();
+  const bar = page.locator('.plan-cal-bar'),
+    track = page.locator('[data-bed-track]');
+  const rect = (await track.boundingBox())!;
+  const dt = await page.evaluateHandle(() => new DataTransfer());
+  const at = (day: number) => ({
+    dataTransfer: dt,
+    clientX: Math.round(rect.x + (rect.width * (day + 0.5)) / 365),
+  });
+  await bar.dispatchEvent('dragstart', at(125));
+  await track.dispatchEvent('dragover', at(132));
+  await track.dispatchEvent('drop', at(132));
+  const review = page.getByRole('dialog', { name: 'Review schedule changes' });
+  await expect(review).toContainText('2026-05-01 → 2026-05-08');
+  await expect(review).toContainText('2026-06-01 → 2026-06-08');
+  await review.getByText('Apply changes').click();
+  await expect(bar).toHaveAttribute('title', /May 8/);
+  await bar.click();
+  await page.getByLabel('Expand inspector').click();
+  await expect(page.locator('.inspector-tasks')).toContainText('May 8, 2026');
+});

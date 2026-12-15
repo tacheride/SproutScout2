@@ -262,6 +262,7 @@ function InspectorSheet({
         {ghost ? <span>Inactive</span> : dormant && <span>Dormant</span>}
         {feedback.rotationWarnings.length > 0 && <span>⚠ Rotation warning</span>}
       </div>
+      {marker.hints.length > 0 && <small className="schedule-hint">? {marker.hints[0]}</small>}
       <SunHint need={plant.sun} exposure={exposure} />
       <div className="inspector-actions" role="group" aria-label="Planting actions">
         <button type="button" onClick={onMove}>
@@ -339,6 +340,18 @@ function InspectorSheet({
                 />
               ))}
             </section>
+            {marker.hints.length > 0 && (
+              <section className="inspector-section">
+                <h3>Missing schedule details</h3>
+                {marker.hints.map((h) => (
+                  <p key={h}>{h}</p>
+                ))}
+                <Link to="/plants/$slug" params={{ slug: plant.slug }}>
+                  Edit plant care
+                </Link>
+                <Link to="/onboarding">Garden frost dates</Link>
+              </section>
+            )}
             <GeneratedTasks id={row.id} />
             {feedback.rotationWarnings.length > 0 && (
               <section className="inspector-section">

@@ -456,3 +456,11 @@ html:has(.garden-timeline) {
 .schedule-dialog ul {
   padding: 0;
 }
+
+.studio .schedule-hint {
+  color: var(--shell-text);
+  padding: 6px 9px;
+  background: var(--raised);
+  border-radius: 10px;
+  line-height: 1.3;
+}

@@ -53,7 +53,7 @@ test('300 plantings pan at 55 FPS on a throttled mobile viewport', async ({ page
       request.onsuccess = () => resolve(request.result);
       request.onerror = () => reject(request.error);
     });
-    const transaction = database.transaction('plantings', 'readwrite');
+    const transaction = database.transaction(['areas', 'plantings', 'tasks'], 'readwrite');
     const store = transaction.objectStore('plantings');
     const alphabet = '0123456789ABCDEFGHJKMNPQRSTVWXYZ';
     const encode = (value: number, length: number) => {
@@ -65,6 +65,32 @@ test('300 plantings pan at 55 FPS on a throttled mobile viewport', async ({ page
       return result;
     };
     const timestamp = new Date().toISOString();
+    const areaRequest = transaction.objectStore('areas').get(areaId);
+    areaRequest.onsuccess = () => {
+      const tasks = transaction.objectStore('tasks');
+      for (let index = 1; index <= 1000; index++)
+        tasks.put({
+          id: encode(1_797_264_000_001, 10) + encode(index, 16),
+          gardenId: areaRequest.result.gardenId,
+          areaId,
+          plantingId: encode(1_797_264_000_000, 10) + encode(1 + (index % 300), 16),
+          type: 'water',
+          title: 'Water ' + index,
+          notes: null,
+          dueDate: '2026-06-01',
+          completedAt: null,
+          completedByUserId: null,
+          snoozedUntil: null,
+          source: 'manual',
+          ruleKey: null,
+          userEdited: false,
+          recurrence: null,
+          assigneeUserId: null,
+          createdAt: timestamp,
+          updatedAt: timestamp,
+          deletedAt: null,
+        });
+    };
     const widthCm = 30 * 30.48;
     const heightCm = 40 * 30.48;
     for (let index = 1; index <= 300; index++) {

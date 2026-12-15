@@ -11,7 +11,7 @@
     "dev": "pnpm catalog:build && pnpm --parallel --filter @sproutscout/server --filter @sproutscout/web dev",
     "catalog:build": "pnpm exec tsc --build && pnpm --filter @sproutscout/catalog build-core-crops && pnpm --filter @sproutscout/catalog build-output",
     "build": "pnpm catalog:build && pnpm --filter @sproutscout/web build && pnpm --filter @sproutscout/server build",
-    "check": "pnpm --filter @sproutscout/catalog verify-source && pnpm lint && pnpm typecheck && pnpm test:coverage && pnpm build && node scripts/check-bundle.mjs && pnpm test:e2e",
+    "check": "pnpm --filter @sproutscout/catalog verify-source && pnpm lint && pnpm typecheck && pnpm test:coverage && pnpm build && node scripts/check-bundle.mjs && pnpm test:e2e --project=chromium-performance && pnpm test:e2e --project=chromium-mobile --project=webkit-mobile",
     "test": "vitest run",
     "test:coverage": "vitest run --coverage",
     "test:e2e": "playwright test",

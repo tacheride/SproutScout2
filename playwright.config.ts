@@ -1,5 +1,12 @@
 import { defineConfig, devices } from '@playwright/test';
 
+const mobileChromium = {
+  ...devices['Pixel 7'],
+  launchOptions: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE
+    ? { executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE }
+    : {},
+  viewport: { width: 390, height: 844 },
+};
 export default defineConfig({
   testDir: './tests/e2e',
   snapshotPathTemplate: '{testDir}/snapshots/{projectName}/{arg}{ext}',
@@ -14,14 +21,14 @@ export default defineConfig({
   },
   projects: [
     {
+      name: 'chromium-performance',
+      testMatch: /garden-performance\.spec\.ts$/,
+      use: mobileChromium,
+    },
+    {
       name: 'chromium-mobile',
-      use: {
-        ...devices['Pixel 7'],
-        launchOptions: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE
-          ? { executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE }
-          : {},
-        viewport: { width: 390, height: 844 },
-      },
+      testIgnore: /garden-performance\.spec\.ts$/,
+      use: mobileChromium,
     },
     {
       name: 'webkit-mobile',

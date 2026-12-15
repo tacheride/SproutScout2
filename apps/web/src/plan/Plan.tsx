@@ -45,7 +45,14 @@ function GardenPlan({ garden }: { garden: Garden }) {
     const timer = setInterval(refresh, 60000);
     return () => clearInterval(timer);
   }, [garden.timezone]);
-  const { lookup: plants, loading, failed, retry, rows } = useBed(undefined, today);
+  const {
+    lookup: plants,
+    loading,
+    failed,
+    retry,
+    rows,
+    scheduleError,
+  } = useBed(undefined, today, garden);
   const areaRows = useSyncedRows('areas'),
     taskRows = useSyncedRows('tasks');
   const areas = (areaRows ?? []).filter((a) => !a.deletedAt && a.gardenId === garden.id);
@@ -164,6 +171,7 @@ function GardenPlan({ garden }: { garden: Garden }) {
           <Download />
         </button>
       </div>
+      {scheduleError && <p role="alert">Could not refresh missing tasks. Reload to retry.</p>}
       {error && <p role="alert">{error}</p>}
       {calendar ? (
         <Calendar {...common} onOpenPlanting={openPlanting} onReschedule={reschedule} />

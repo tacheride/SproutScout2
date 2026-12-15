@@ -122,7 +122,7 @@ export function Picker({
                         <span className="picker-yours">Yours</span>
                       )}
                     </div>
-                    {missing.length === 0 && (
+                    {!missing.includes('spacingCm') && (
                       <button
                         type="button"
                         className="picker-add"

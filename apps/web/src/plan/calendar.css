@@ -455,3 +455,9 @@
     gap: 3px 6px;
   }
 }
+
+[data-theme='light'] .plan-cal {
+  --cal-task: #69459b;
+  --cal-harvest: #895400;
+  --cal-frost: #226487;
+}

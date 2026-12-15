@@ -1,3 +1,4 @@
+import { scheduleFor, addMissingTasks } from './scheduleBatch.js';
 import {
   checkPlacement,
   indexRelations,
@@ -5,7 +6,7 @@ import {
   type Neighbor,
   type Placement,
 } from '@sproutscout/core';
-import type { Area } from '@sproutscout/shared';
+import type { Area, Garden } from '@sproutscout/shared';
 import { shapeOf } from './scene.js';
 import { useState, useMemo, useEffect } from 'react';
 import { useHouseholdOverrides, useSyncedRows } from '@sproutscout/local-db';
@@ -13,7 +14,7 @@ import { seasonState } from '@sproutscout/core';
 import { prepareCatalog, resolvePlants } from '../catalog-client.js';
 import type { Marker } from './scene.js';
 
-export function useBed(area: Area | undefined, date: string) {
+export function useBed(area: Area | undefined, date: string, garden?: Garden) {
   const [catalog, setCatalog] = useState<Awaited<ReturnType<typeof prepareCatalog>>>();
   const [failed, setFailed] = useState(false);
   const [attempt, retry] = useState(0);
@@ -38,6 +39,12 @@ export function useBed(area: Area | undefined, date: string) {
     [catalog, overrides],
   );
   const lookup = useMemo(() => new Map(plants.map((p) => [p.slug, p])), [plants]);
+  const [scheduleError, reportError] = useState(false);
+  useEffect(() => {
+    if (!garden || !catalog || !overrides || (area && !overrides.length)) return;
+    reportError(false);
+    void addMissingTasks(garden, lookup, area?.id).catch(() => reportError(true));
+  }, [garden, catalog, lookup, area, overrides]);
   const relations = useMemo(() => indexRelations(catalog?.relations ?? []), [catalog]);
   const data = useMemo(() => {
     const neighbors: Neighbor[] = [];
@@ -66,6 +73,9 @@ export function useBed(area: Area | undefined, date: string) {
           dormant: false,
           conflict: 'Unknown',
           friend: false,
+          hints: garden
+            ? scheduleFor(garden, plant, row, []).missingData.map((h) => h.message)
+            : [],
         });
       }
       for (const [i, candidate] of neighbors.entries()) {
@@ -84,7 +94,7 @@ export function useBed(area: Area | undefined, date: string) {
       }
     }
     return { neighbors, reports, entries };
-  }, [area, rows, lookup, relations]);
+  }, [area, rows, lookup, relations, garden]);
   const markers = useMemo(
     () =>
       data.entries.map((marker) => ({
@@ -95,6 +105,7 @@ export function useBed(area: Area | undefined, date: string) {
   );
 
   return {
+    scheduleError,
     rows,
     lookup,
     markers,

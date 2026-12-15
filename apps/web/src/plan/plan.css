@@ -29,3 +29,8 @@
     width: 100%;
   }
 }
+
+/* Switch text and background together to preserve contrast throughout selection. */
+.studio.plan button {
+  transition-property: border-color;
+}

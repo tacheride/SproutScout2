@@ -377,6 +377,7 @@ const Plants = memo(function Plants({
           name,
           ghost ? 'Inactive' : dormant ? 'Dormant' : '',
           conflict,
+          ...marker.hints,
           friend && companions ? 'Companion nearby' : '',
         ]
           .filter(Boolean)
@@ -413,6 +414,21 @@ const Plants = memo(function Plants({
               opacity={ghost ? 0.42 : dormant ? 0.64 : 1}
               pointerEvents="none"
             />
+            {marker.hints.length > 0 && (
+              <g transform={`translate(${-size} ${-size})`} pointerEvents="none">
+                <title>{marker.hints.join(' ')}</title>
+                <circle r={7 * cmPerPixel} fill="#ffdc94" />
+                <text
+                  textAnchor="middle"
+                  y={3.5 * cmPerPixel}
+                  fill="#382509"
+                  fontWeight="700"
+                  fontSize={10 * cmPerPixel}
+                >
+                  ?
+                </text>
+              </g>
+            )}
             {labels && (
               <text
                 y={size + 9 * cmPerPixel}

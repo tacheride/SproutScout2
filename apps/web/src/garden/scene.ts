@@ -10,6 +10,7 @@ export interface Marker {
   dormant: boolean;
   conflict: 'Crowded' | 'Antagonist' | 'Outside' | 'Good' | 'Unknown';
   friend: boolean;
+  hints: string[];
 }
 export function shapeOf(a: Area): AreaShape {
   if (a.shape === 'circle') return { type: 'circle', diameterCm: a.diameterCm! };

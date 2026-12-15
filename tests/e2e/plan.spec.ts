@@ -1,3 +1,4 @@
+import AxeBuilder from '@axe-core/playwright';
 import { test, expect, type Page } from '@playwright/test';
 import { setup } from './setupGarden.js';
 const button = (page: Page, name: string) => page.getByRole('button', { name, exact: true });
@@ -87,4 +88,62 @@ test('desktop drag reviews a task change before writing it', async ({ page }) =>
   }
   await button(page, 'Tasks').click();
   await expect(page.locator('.plan-task-meta time')).toHaveAttribute('datetime', '2026-05-15');
+});
+
+test('harvest weight is stored with completion and undone together', async ({ page }) => {
+  await start(page);
+  await button(page, 'Add task').click();
+  const sheet = page.getByRole('dialog', { name: 'Add task' });
+  await sheet.getByLabel('Title').fill('Pick beans');
+  await sheet.getByLabel('Task type').selectOption('harvest');
+  await button(page, 'Save task').click();
+  await button(page, 'Complete Pick beans').click();
+  await page.getByLabel(/Harvest weight/).fill('2');
+  await button(page, 'Complete harvest').click();
+  await expect(page.locator('.plan-task-done')).toContainText('Pick beans');
+  const weights = () =>
+    page.evaluate(async () => {
+      const db = await new Promise<IDBDatabase>((resolve, reject) => {
+        const req = indexedDB.open('sproutscout');
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+      try {
+        return await new Promise<number[]>((resolve, reject) => {
+          const query = db.transaction('journal_entries').objectStore('journal_entries').getAll();
+          query.onsuccess = () =>
+            resolve(query.result.filter((row) => !row.deletedAt).map((row) => row.harvestWeightG));
+          query.onerror = () => reject(query.error);
+        });
+      } finally {
+        db.close();
+      }
+    });
+  expect((await weights())[0]).toBeCloseTo(56.699, 2);
+  await button(page, 'Undo last edit').click();
+  await expect(button(page, 'Complete Pick beans')).toBeVisible();
+  expect(await weights()).toEqual([]);
+});
+
+test('plan tasks and calendar have no serious accessibility violations', async ({ page }) => {
+  await start(page);
+  await add(page, 'Water mint');
+  for (const view of ['Tasks', 'Calendar']) {
+    await button(page, view).click();
+    for (const theme of ['dark', 'light']) {
+      await page
+        .locator('.garden-app-shell')
+        .evaluate((el, theme) => el.setAttribute('data-theme', theme), theme);
+      const scan = await new AxeBuilder({ page })
+        .include('.plan')
+        .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
+        .analyze();
+      expect(
+        scan.violations
+          .filter((v) => v.impact === 'serious' || v.impact === 'critical')
+          .map((v) => [v.id, v.nodes.map((n) => [n.target, n.failureSummary])]),
+        view + theme,
+      ).toEqual([]);
+    }
+  }
 });
