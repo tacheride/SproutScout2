@@ -24,3 +24,4 @@ export * from './tasks.js';
 export * from './recurrence.js';
 export * from './calendar.js';
 export * from './ical.js';
+export * from './succession.js';

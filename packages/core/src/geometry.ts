@@ -104,7 +104,12 @@ export function circleFitsInArea(area: AreaShape, center: Point, radiusCm: numbe
   }
 }
 
-function bounds(area: AreaShape): { minX: number; minY: number; maxX: number; maxY: number } {
+export function bounds(area: AreaShape): {
+  minX: number;
+  minY: number;
+  maxX: number;
+  maxY: number;
+} {
   if (area.type === 'rect') return { minX: 0, minY: 0, maxX: area.widthCm, maxY: area.heightCm };
   if (area.type === 'circle')
     return { minX: 0, minY: 0, maxX: area.diameterCm, maxY: area.diameterCm };
