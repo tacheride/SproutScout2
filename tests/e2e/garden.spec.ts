@@ -227,3 +227,19 @@ test('keyboard placement and move with grayscale list', async ({ page }, info) =
   await plant.press('Delete');
   await expect(plant).toHaveCount(0);
 });
+
+test('grid fills a 4 by 8 bed as one edit', async ({ page }) => {
+  await openBed(page);
+  await choosePlant(page, 'Koji');
+  await datesForTest(page);
+  await page.getByRole('button', { name: 'Fill region' }).click();
+  await expect(page.getByText(/32 available · 0 blocked/)).toBeVisible();
+  await page.getByRole('button', { name: 'Apply 32 plants' }).click();
+  const plants = page.locator('.soil [data-plant]');
+  await expect(plants).toHaveCount(32);
+  await expect(page.locator('.soil [data-plant][aria-label*="Crowded"]')).toHaveCount(0);
+  await page.getByLabel('Undo last edit').click();
+  await expect(plants).toHaveCount(0);
+  await page.getByLabel('Redo last edit').click();
+  await expect(plants).toHaveCount(32);
+});

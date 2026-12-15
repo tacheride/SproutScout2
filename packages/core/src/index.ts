@@ -15,3 +15,5 @@ export type { AreaShape, FillRegionOptions, Point, Polygon, RegionPattern } from
 export * from './viewport.js';
 export * from './occupancy.js';
 export * from './placement.js';
+
+export { bedFill } from './bed-fill.js';

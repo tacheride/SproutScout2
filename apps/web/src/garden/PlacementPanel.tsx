@@ -13,6 +13,7 @@ export interface Draft {
   point: Point;
   plan: Schedule;
   move?: Marker;
+  fill?: { pattern: 'grid' | 'staggered'; region: Point[] } | null;
   copy?: Planting;
 }
 export const statusText = {
@@ -28,6 +29,7 @@ export function readout(point: Point, metric: boolean) {
 }
 interface Props {
   draft: Draft;
+  fillStats: { count: number; skipped: number; error: string };
   update: (next: Draft) => void;
   report: Placement;
   metric: boolean;
@@ -40,6 +42,7 @@ interface Props {
 }
 export function PlacementPanel({
   draft,
+  fillStats,
   update,
   report,
   metric,
@@ -52,7 +55,12 @@ export function PlacementPanel({
   const [busy, setBusy] = useState(false);
   const { plant, point, plan } = draft;
   const dates = planDates(plan, plant);
-  const blocked = report.outOfBounds || (!draft.move && !dates) || busy || !plant.spacingCm;
+  const fill = draft.fill;
+  const blocked =
+    (fill ? !fillStats.count : report.outOfBounds) ||
+    (!draft.move && !dates) ||
+    busy ||
+    !plant.spacingCm;
   const state = condition(report);
   async function submit(repeat: boolean) {
     setBusy(true);
@@ -72,28 +80,68 @@ export function PlacementPanel({
           <X />
         </button>
       </div>
-      <div role="status" className="placement-feedback">
-        <strong>{statusText[state]}</strong>
-        {report.antagonists.map((m) => (
-          <p key={m.id}>
-            {m.name} · {m.reason ?? 'Antagonist'}
+      {!draft.move && !draft.copy && (
+        <button
+          aria-pressed={!!fill}
+          onClick={() => update({ ...draft, fill: fill ? null : { pattern: 'grid', region: [] } })}
+        >
+          Fill region
+        </button>
+      )}
+      {fill ? (
+        <>
+          <div className="row">
+            {(['grid', 'staggered'] as const).map((pattern) => (
+              <button
+                key={pattern}
+                aria-pressed={pattern === fill.pattern}
+                onClick={() => update({ ...draft, fill: { ...fill, pattern } })}
+              >
+                {pattern === 'grid' ? 'Grid' : 'Staggered'}
+              </button>
+            ))}
+            <button onClick={() => update({ ...draft, fill: { ...fill, region: [] } })}>
+              Whole bed
+            </button>
+          </div>
+          <p>
+            Tap two corners for a rectangle or keep adding corners for a polygon. You can also nudge
+            and add each corner.
           </p>
-        ))}
-        {!!report.spacingOverlaps.length && (
-          <p>⚠ Spacing overlaps {report.spacingOverlaps.length} nearby.</p>
-        )}
-        {report.companions.map((m) => (
-          <p key={m.id}>
-            ✓ {m.name} · {m.reason ?? 'Companion'}
+          <button
+            onClick={() => update({ ...draft, fill: { ...fill, region: [...fill.region, point] } })}
+          >
+            Add corner
+          </button>
+          <p role="status">
+            {fill.region.length ? fill.region.length + ' corners' : 'Whole bed'} ·{' '}
+            {fillStats.error || fillStats.count + ' available · ' + fillStats.skipped + ' blocked'}
           </p>
-        ))}
-        {!!report.rotationWarnings.length && (
-          <p>Rotation · Same family in this bed within three years.</p>
-        )}
-        {report.missingData.includes('neighborDates') && (
-          <p>Nearby dates missing. Assuming overlap.</p>
-        )}
-      </div>
+        </>
+      ) : (
+        <div role="status" className="placement-feedback">
+          <strong>{statusText[state]}</strong>
+          {report.antagonists.map((m) => (
+            <p key={m.id}>
+              {m.name} · {m.reason ?? 'Antagonist'}
+            </p>
+          ))}
+          {!!report.spacingOverlaps.length && (
+            <p>⚠ Spacing overlaps {report.spacingOverlaps.length} nearby.</p>
+          )}
+          {report.companions.map((m) => (
+            <p key={m.id}>
+              ✓ {m.name} · {m.reason ?? 'Companion'}
+            </p>
+          ))}
+          {!!report.rotationWarnings.length && (
+            <p>Rotation · Same family in this bed within three years.</p>
+          )}
+          {report.missingData.includes('neighborDates') && (
+            <p>Nearby dates missing. Assuming overlap.</p>
+          )}
+        </div>
+      )}
       <div className="bar">
         <Arrows move={nudge} />
         <small>Step {metric ? '7.62 cm' : '3 in'}</small>
@@ -161,9 +209,15 @@ export function PlacementPanel({
       )}
       <div className="row">
         <button className="primary" disabled={blocked} onClick={() => void submit(false)}>
-          {draft.move ? 'Save move' : report.valid ? 'Place here' : 'Place with warning'}
+          {fill
+            ? 'Apply ' + fillStats.count + ' plants'
+            : draft.move
+              ? 'Save move'
+              : report.valid
+                ? 'Place here'
+                : 'Place with warning'}
         </button>
-        {!draft.move && (
+        {!draft.move && !fill && (
           <button disabled={blocked} onClick={() => void submit(true)}>
             Place another
           </button>

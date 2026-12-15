@@ -1,3 +1,4 @@
+import { bedFill } from '@sproutscout/core';
 import { Inspector } from './Inspector.js';
 import { useEffect, useRef, useState, useMemo } from 'react';
 import { Link } from '@tanstack/react-router';
@@ -115,9 +116,22 @@ function Editor({ area, garden, metric }: { area: Area; garden: Garden; metric: 
       others,
       relations: bed.relations,
     });
+  const region = draft?.fill?.region ?? emptyRegion;
+  const result = draft?.fill
+    ? bedFill(shape, region, draft.plant.spacingCm ?? 0, draft.fill.pattern)
+    : null;
+  const preview = result?.ok
+    ? result.value.map((point) => ({ point, valid: check(point).valid }))
+    : emptyPreview;
+  const available = preview.filter((p) => p.valid);
+  const fillStats = {
+    count: available.length,
+    skipped: preview.length - available.length,
+    error: result && !result.ok ? result.error : '',
+  };
   const report = draft ? check(draft.point) : null;
   const reticle =
-    draft && report
+    draft && report && !draft.fill
       ? {
           point: draft.point,
           radius: (draft.plant.spacingCm ?? 0) / 2,
@@ -135,7 +149,13 @@ function Editor({ area, garden, metric }: { area: Area; garden: Garden; metric: 
       update({ ...draft, point: { x: draft.point.x + dx * 7.62, y: draft.point.y + dy * 7.62 } });
   }
   function tap(point: Point, id?: string) {
-    if (draft) update({ ...draft, point: position(point) });
+    if (draft?.fill)
+      update({
+        ...draft,
+        point: position(point),
+        fill: { ...draft.fill, region: [...region, position(point)] },
+      });
+    else if (draft) update({ ...draft, point: position(point) });
     else select(id ?? null);
   }
   function createRow(
@@ -173,6 +193,21 @@ function Editor({ area, garden, metric }: { area: Area; garden: Garden; metric: 
       return;
     }
     const scheduled = draft && planDates(draft.plan, draft.plant);
+    if (draft?.fill && scheduled) {
+      if (!available.length) return;
+      await change(
+        'Filled ' + available.length + ' spots',
+        available.map(({ point }) => ({
+          table: 'plantings',
+          id: newId(),
+          patch: createRow(draft, point, scheduled),
+        })),
+      );
+      setGardenDate(scheduled.start);
+      update(null);
+      window.scrollTo(0, 0);
+      return;
+    }
     if (!draft || !scheduled || !report || report.outOfBounds || !draft.plant.spacingCm) return;
     const id = newId();
     await change(draft.copy ? 'Plant copied' : 'Plant added', [
@@ -328,8 +363,8 @@ function Editor({ area, garden, metric }: { area: Area; garden: Garden; metric: 
                 scale={scale}
                 selected={selected}
                 reticle={reticle}
-                preview={emptyPreview}
-                region={emptyRegion}
+                preview={preview}
+                region={region}
                 onSelect={draft ? () => {} : select}
               />
             )}
@@ -345,7 +380,9 @@ function Editor({ area, garden, metric }: { area: Area; garden: Garden; metric: 
             </button>
             <small>
               {draft
-                ? 'Tap soil to move the target'
+                ? draft.fill
+                  ? 'Tap soil to add corners'
+                  : 'Tap soil to move the target'
                 : bed.markers.length + (bed.markers.length === 1 ? ' planting' : ' plantings')}
             </small>
             <HistoryTools />
@@ -399,7 +436,7 @@ function Editor({ area, garden, metric }: { area: Area; garden: Garden; metric: 
         <div className="bed-details">
           {draft && report ? (
             <PlacementPanel
-              {...{ draft, update, report, metric, date, garden, area, nudge, place }}
+              {...{ draft, update, report, fillStats, metric, date, garden, area, nudge, place }}
               cancel={() => update(null)}
             />
           ) : active ? (
