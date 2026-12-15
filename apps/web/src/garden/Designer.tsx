@@ -1,3 +1,4 @@
+import { useGardenDate } from './Timeline.js';
 import { useState } from 'react';
 import { Link } from '@tanstack/react-router';
 import type { Garden } from '@sproutscout/shared';
@@ -23,7 +24,7 @@ export default function Designer({
 }) {
   const areas = useSyncedRows('areas');
   const area = areas?.find((a) => a.id === id && !a.deletedAt && a.gardenId === garden.id);
-  const date = new Intl.DateTimeFormat('sv-SE', { timeZone: garden.timezone }).format(new Date());
+  const date = useGardenDate(garden);
   const bed = useBed(id, date);
   const [selected, select] = useState<string | null>(null);
   if (bed.failed)
@@ -43,7 +44,7 @@ export default function Designer({
     );
   const { w, h } = dimensions(area);
   return (
-    <section className="studio designer">
+    <section className="studio designer" data-garden-date={date}>
       <div className="bar">
         <Link to="/garden">← Yard</Link>
         <div>

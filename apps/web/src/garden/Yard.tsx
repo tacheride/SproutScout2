@@ -1,3 +1,5 @@
+import { useGardenDate } from './Timeline.js';
+import { occupancy } from '@sproutscout/core';
 import { Link } from '@tanstack/react-router';
 import { useState, useRef } from 'react';
 import {
@@ -53,7 +55,11 @@ export function Arrows({ move }: { move: (dx: number, dy: number) => void }) {
 }
 export function Yard({ garden, metric }: { garden: Garden; metric: boolean }) {
   const rows = useSyncedRows('areas');
-  const plants = useSyncedRows('plantings');
+  const date = useGardenDate(garden);
+  const plants = useSyncedRows('plantings')?.filter((row) => {
+    const interval = occupancy(row);
+    return !interval || (date >= interval.start && date <= interval.end);
+  });
   const areas = rows?.filter((a) => a.gardenId === garden.id && !a.deletedAt) ?? [];
   const [selected, setSelected] = useState('');
   const [form, setForm] = useState<'add' | 'edit' | null>(null);

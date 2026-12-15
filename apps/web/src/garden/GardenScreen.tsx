@@ -1,3 +1,4 @@
+import { Timeline } from './Timeline.js';
 import { Yard } from './Yard.js';
 import { lazy, useState } from 'react';
 import { Link, useLocation, useNavigate } from '@tanstack/react-router';
@@ -20,16 +21,22 @@ export default function GardenScreen() {
   if (profile === undefined || !gardens) return <p role="status">Loading garden…</p>;
   const garden = gardens.find((g) => !g.deletedAt);
   if (path === '/onboarding') return <Setup profile={profile} garden={garden} />;
-  if (garden && profile && path.startsWith('/garden/area/'))
+  if (garden && profile)
     return (
-      <Designer
-        key={path}
-        id={path.split('/').at(-1)!}
-        garden={garden}
-        metric={profile.units === 'metric'}
-      />
+      <>
+        {path.startsWith('/garden/area/') ? (
+          <Designer
+            key={path}
+            id={path.split('/').at(-1)!}
+            garden={garden}
+            metric={profile.units === 'metric'}
+          />
+        ) : (
+          <Yard garden={garden} metric={profile.units === 'metric'} />
+        )}
+        <Timeline garden={garden} />
+      </>
     );
-  if (garden && profile) return <Yard garden={garden} metric={profile.units === 'metric'} />;
   return (
     <section className="studio welcome">
       <div className="welcome-art" aria-hidden="true">
