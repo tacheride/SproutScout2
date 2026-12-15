@@ -1,5 +1,6 @@
+import { createPlantSearchIndex } from './plantSearch.js';
 import { describe, expect, it } from 'vitest';
-import { createPlantSearchIndex, fitsUsdaZone, type CatalogPlant } from './catalog-client.js';
+import { fitsUsdaZone, type CatalogPlant } from './catalog-client.js';
 
 const plants: CatalogPlant[] = [
   {

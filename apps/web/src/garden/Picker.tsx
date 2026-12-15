@@ -1,12 +1,8 @@
+import { createPlantSearchIndex } from '../plantSearch.js';
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { Link } from '@tanstack/react-router';
 import { Plus, Search, X } from 'lucide-react';
-import {
-  categoryLabel,
-  createPlantSearchIndex,
-  missingPlacement,
-  type CatalogPlant,
-} from '../catalog-client.js';
+import { categoryLabel, missingPlacement, type CatalogPlant } from '../catalog-client.js';
 import { iconFor } from './scene.js';
 import './picker.css';
 

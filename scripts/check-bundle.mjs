@@ -13,6 +13,7 @@ function visit(key) {
 visit('index.html');
 visit('apps/web/src/garden/GardenScreen.tsx');
 visit('apps/web/src/main.tsx');
+visit('apps/web/src/plan/startup.ts');
 const bytes = [...files].reduce(
   (sum, file) => sum + gzipSync(readFileSync(root + file)).byteLength,
   0,
