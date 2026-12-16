@@ -5,6 +5,10 @@ SproutScout is a mobile-first home garden planner. The app includes an offline p
 
 ## Map first
 
+Use **Add area → Bed style** to choose a raised or ground bed. The first bed in setup and existing beds default to raised. To change a bed, select it and use **Edit layout → Edit**. Raised beds have timber frames and ground beds have dotted soil edges. Both use the same planting and spacing rules.
+
+The yard shows crops at their planting positions. Faded plants are outside the selected date's growing window. Select an area to see its name and crops below or beside the map. **Add area** offers one-tap placement for a tree, path, structure or pot. Drag the object to move it, drag its corner to resize, or use the size controls. Use **Edit** for precise measurements.
+
 Select an area in **Garden** and use **Open bed** or **Open area** below the map. The date button expands the shared yard and bed timeline. **Edit layout** unlocks dragging, step controls, rotation and area editing. **Today** shows up to three due or overdue items. Matching tasks for the same crop, area and date show a remaining count. Tap the circle to complete one task, or tap its title to review it in Plan.
 
 Use **Plants** to search the catalog. The result count shows how many entries match. Remove the zone chip or choose **Show all** to broaden results. Select a planting location from a plant with spacing and maturity data. The bed editor opens with that plant selected.

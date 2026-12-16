@@ -266,18 +266,82 @@ html:has([data-theme='light'].garden-app-shell) body {
 .yard .bar > button {
   flex: none;
 }
-.yard-map {
+.yard-frame {
+  overflow: hidden;
+  position: relative;
+  border-radius: 21px;
+  background: radial-gradient(ellipse at 52% 33%, #456947, #284934);
+  box-shadow: inset 0 0 24px #0d1d18aa;
+}
+.garden-edge {
   width: 100%;
+  height: clamp(19px, 6vw, 39px);
+  position: absolute;
+  inset: 0 0 auto;
+  pointer-events: none;
+}
+.garden-edge.bottom {
+  inset: auto 0 0;
+  transform: rotate(180deg);
+}
+.yard-map {
+  display: block;
+  width: 94%;
+  margin-inline: auto;
+  padding-block: 22px;
   height: clamp(205px, 32dvh, 340px);
   touch-action: pan-y;
-  background: radial-gradient(ellipse at 52% 33%, #456947, #284934);
-  border-radius: 21px;
-  box-shadow: inset 0 0 24px #0d1d18aa;
+  box-sizing: border-box;
   user-select: none;
 }
 .yard-map g[role] {
   cursor: pointer;
   filter: drop-shadow(0 4px 2px #0b141d66);
+}
+.yard-selected {
+  filter: drop-shadow(2px 0 #9dffd6) drop-shadow(-2px 0 #9dffd6) drop-shadow(0 2px #9dffd6)
+    drop-shadow(0 -2px #9dffd6);
+}
+.yard-map .resize-handle {
+  cursor: nwse-resize;
+  touch-action: none;
+}
+.yard-crops {
+  display: flex;
+  align-items: center;
+  overflow-x: auto;
+  gap: 12px;
+  min-width: 0;
+}
+.yard-crops span {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 13px;
+  flex: none;
+}
+.area-summary small svg {
+  vertical-align: middle;
+}
+.quick-landscape > div {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+  margin-block: 10px 6px;
+}
+.studio .quick-landscape button {
+  flex-direction: column;
+  gap: 5px;
+  font-size: 13px;
+  padding: 12px 0;
+}
+.quick-landscape h2:last-child {
+  margin-block: 20px 10px;
+}
+@media (max-width: 360px) {
+  .quick-landscape > div {
+    grid-template-columns: repeat(2, 1fr);
+  }
 }
 .garden-toast {
   position: fixed;

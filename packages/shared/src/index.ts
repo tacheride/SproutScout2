@@ -25,6 +25,7 @@ export type Brand<Value, Name extends string> = Value & { readonly __brand: Name
 
 export const roleSchema = z.enum(['owner', 'member']);
 export const areaKindSchema = z.enum(['bed', 'pot', 'path', 'structure', 'tree']);
+export const bedTypeSchema = z.enum(['raised', 'ground']);
 export const areaShapeKindSchema = z.enum(['rect', 'circle', 'polygon']);
 export const sunSchema = z.enum(['full', 'part_sun', 'part_shade', 'shade', 'unknown']);
 export const plantKindSchema = z.enum(['species', 'variety']);
@@ -140,6 +141,7 @@ export const areaSchema = syncedBaseSchema
   .extend({
     gardenId: ulidSchema,
     kind: areaKindSchema,
+    bedType: bedTypeSchema.nullish(),
     name: z.string().min(1),
     shape: areaShapeKindSchema,
     widthCm: nullableNumber,

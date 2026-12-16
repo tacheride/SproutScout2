@@ -1,12 +1,29 @@
 import { completionEdits, HarvestSheet } from '../plan/Completion.js';
 import { useGardenDate } from './Timeline.js';
-import { PlantArt, PlantSymbols, plantKind } from '../PlantArt.js';
-import { prepareCatalog, type CatalogPlant } from '../catalog-client.js';
-import { calendarToday, occupancy } from '@sproutscout/core';
+import { GardenEdge, YardDefs } from './YardArt.js';
+import {
+  dimensions,
+  bounds,
+  openSpot,
+  resized,
+  landscape,
+  nextName,
+  presets,
+  type Preset,
+} from './landscape.js';
+import { PlantArt, plantKind } from '../PlantArt.js';
+import { prepareCatalog, resolvePlants, type CatalogPlant } from '../catalog-client.js';
+import { calendarToday, seasonState } from '@sproutscout/core';
 import { Link } from '@tanstack/react-router';
-import { useState, useRef, useEffect } from 'react';
+import { useState, useRef, useEffect, useMemo } from 'react';
 import {
   Plus,
+  Minus,
+  Trees,
+  Footprints,
+  House,
+  Flower2 as Pot,
+  Sun,
   ArrowRight,
   ChevronRight,
   SlidersHorizontal,
@@ -21,22 +38,23 @@ import {
   MoveDown,
 } from 'lucide-react';
 import type { Area, Garden, Task } from '@sproutscout/shared';
-import { newId, useSyncedRows, type AreaDraft } from '@sproutscout/local-db';
+import { useHouseholdOverrides, newId, useSyncedRows, type AreaDraft } from '@sproutscout/local-db';
 import { formatLength } from '@sproutscout/core';
 import { AreaForm, sunlight } from './AreaForm.js';
 import { HistoryTools, change } from './history.js';
 
-export function dimensions(a: Area) {
-  return {
-    w: a.widthCm ?? a.diameterCm ?? Math.max(...(a.pointsCm ?? []).map((p) => p.x)),
-    h: a.heightCm ?? a.diameterCm ?? Math.max(...(a.pointsCm ?? []).map((p) => p.y)),
-  };
-}
+export { dimensions };
 export function describe(a: Area, metric: boolean) {
   const { w, h } = dimensions(a);
   const fmt = (v: number) =>
     metric ? +v.toFixed(1) + ' cm' : formatLength(v).replace(' ft 0 in', ' ft');
-  return (a.shape === 'circle' ? 'Ø ' + fmt(w) : fmt(w) + ' × ' + fmt(h)) + ' · ' + sunlight[a.sun];
+  const style =
+    a.kind === 'bed' ? (a.bedType === 'ground' ? 'Ground bed · ' : 'Raised bed · ') : '';
+  return (
+    style +
+    (a.shape === 'circle' ? 'Ø ' + fmt(w) : fmt(w) + ' × ' + fmt(h)) +
+    (a.sun === 'unknown' ? '' : ' · ' + sunlight[a.sun])
+  );
 }
 export function Arrows({ move }: { move: (dx: number, dy: number) => void }) {
   return (
@@ -64,19 +82,58 @@ export function Arrows({ move }: { move: (dx: number, dy: number) => void }) {
 export function Yard({ garden, metric }: { garden: Garden; metric: boolean }) {
   const rows = useSyncedRows('areas');
   const date = useGardenDate(garden);
-  const plants = useSyncedRows('plantings')?.filter((row) => {
-    const interval = occupancy(row);
-    return !interval || (date >= interval.start && date <= interval.end);
-  });
+  const plants = useSyncedRows('plantings');
+  const overrides = useHouseholdOverrides();
   const areas = rows?.filter((a) => a.gardenId === garden.id && !a.deletedAt) ?? [];
   const [selected, setSelected] = useState(
     () => sessionStorage.getItem('yard-area-' + garden.id) ?? '',
   );
   const [editing, setEditing] = useState(false);
-  const [catalog, setCatalog] = useState(new Map<string, CatalogPlant>());
+  const [data, setData] = useState<CatalogPlant[]>([]);
+  const catalog = useMemo(
+    () => new Map(resolvePlants(data, overrides).map((p) => [p.slug, p])),
+    [data, overrides],
+  );
+  const crops = useMemo(() => {
+    const byArea = new Map<
+      string,
+      Array<{
+        id: string;
+        name: string;
+        botanical: string;
+        kind: string;
+        x: number;
+        y: number;
+        size: number;
+        ghost: boolean;
+        dormant: boolean;
+      }>
+    >();
+    for (const p of plants ?? []) {
+      if (p.deletedAt || p.xCm === null || p.yCm === null) continue;
+      const plant = catalog.get(p.plantId);
+      const name = plant?.commonName ?? p.plantId;
+      const list = byArea.get(p.areaId) ?? [];
+      list.push({
+        id: p.id,
+        name,
+        botanical: plant?.botanicalName ?? '',
+        kind: plantKind(name + ' ' + (plant?.botanicalName ?? '')),
+        x: p.xCm,
+        y: p.yCm,
+        size: p.spacingCmOverride ?? plant?.spacingCm ?? 22,
+        ...seasonState(p, plant?.lifeCycle === 'perennial', date),
+      });
+      byArea.set(p.areaId, list);
+    }
+    for (const list of byArea.values()) list.sort((a, b) => Number(b.ghost) - Number(a.ghost));
+    return byArea;
+  }, [plants, catalog, date]);
+  const [adding, add] = useState(false);
+  const [failedAdd, failAdd] = useState(false);
   useEffect(() => {
     void prepareCatalog()
-      .then((data) => setCatalog(new Map(data.plants.map((p) => [p.slug, p]))))
+      .then((snapshot) => setData(snapshot.plants))
       .catch(() => {
         /* The map remains usable without catalog artwork. */
       });
@@ -87,7 +144,11 @@ export function Yard({ garden, metric }: { garden: Garden; metric: boolean }) {
   const [form, setForm] = useState<'add' | 'edit' | null>(null);
   const [preview, setPreview] = useState<{ id: string; x: number; y: number } | null>(null);
   const origin = useRef<{ x: number; y: number; scale: number } | null>(null);
+  const [resize, setResize] = useState<Partial<Area> | null>(null);
+  const drag = useRef<{ x: number; y: number; scale: number; area: Area } | null>(null);
   const active = areas.find((a) => a.id === selected) ?? areas[0];
+  const selectedCrops = active ? (crops.get(active.id) ?? []) : [];
+  const shown = active && resize ? { ...active, ...resize } : active;
   if (!rows) return <p>Loading areas…</p>;
   const save = async (patch: AreaDraft) => {
     const id = form === 'edit' && active ? active.id : newId();
@@ -97,22 +158,68 @@ export function Yard({ garden, metric }: { garden: Garden; metric: boolean }) {
       delete fields.xCm;
       delete fields.yCm;
     }
-    const x = areas.reduce((max, a) => Math.max(max, a.xCm + dimensions(a).w + 45), 0);
     await change(form === 'edit' ? 'Area updated' : 'Area added', [
       {
         table: 'areas',
         id,
-        patch: { ...fields, gardenId: garden.id, ...(form === 'add' ? { xCm: x } : {}) },
+        patch: {
+          ...fields,
+          gardenId: garden.id,
+          ...(form === 'add' ? openSpot(areas, patch) : {}),
+        },
       },
     ]);
     setSelected(id);
     setForm(null);
   };
+  async function quickAdd(kind: Preset) {
+    if (adding) return;
+    add(true);
+    failAdd(false);
+    try {
+      await save(landscape(kind, areas));
+      setEditing(true);
+    } catch {
+      failAdd(true);
+    } finally {
+      add(false);
+    }
+  }
   if (form)
     return (
       <section className="studio setup">
         <h1>{form === 'edit' ? 'Edit area' : 'Add to yard'}</h1>
+        {form === 'add' && (
+          <section className="quick-landscape">
+            <h2>Place on map</h2>
+            <div>
+              {(
+                [
+                  ['tree', Trees],
+                  ['path', Footprints],
+                  ['structure', House],
+                  ['pot', Pot],
+                ] as const
+              ).map(([kind, Icon]) => (
+                <button
+                  key={kind}
+                  disabled={adding}
+                  onClick={() => void quickAdd(kind)}
+                  aria-label={'Place ' + kind}
+                >
+                  <Icon />
+                  {presets[kind].name}
+                </button>
+              ))}
+            </div>
+            <small>Move or resize after placing.</small>
+            {failedAdd && <p role="alert">Could not place this object. Try again.</p>}
+            <h2>Custom area</h2>
+          </section>
+        )}
         <AreaForm
+          allowBedStyle
+          defaultName={(kind) => nextName(kind, areas)}
           {...(form === 'edit' && active ? { initial: active } : {})}
           metric={metric}
           save={save}
@@ -123,15 +230,21 @@ export function Yard({ garden, metric }: { garden: Garden; metric: boolean }) {
   function edit(area: Area, patch: Partial<Area>, label = 'Area moved') {
     void change(label, [{ table: 'areas', id: area.id, patch }]);
   }
-  const boxes = areas.map((a) => {
-    const { w, h } = dimensions(a),
-      r = Math.hypot(w, h) / 2;
-    return { x: a.xCm + w / 2, y: a.yCm + h / 2, r };
-  });
-  const left = Math.min(...boxes.map((b) => b.x - b.r)) - 40,
-    top = Math.min(...boxes.map((b) => b.y - b.r)) - 40;
-  const width = Math.max(330, ...boxes.map((b) => b.x + b.r + 40 - left)),
-    height = Math.max(340, ...boxes.map((b) => b.y + b.r + 40 - top));
+  const boxes = areas.map(bounds);
+  const x0 = Math.min(...boxes.map((b) => b.left)),
+    x1 = Math.max(...boxes.map((b) => b.right));
+  const y0 = Math.min(...boxes.map((b) => b.top)),
+    y1 = Math.max(...boxes.map((b) => b.bottom));
+  const pad = Math.max(8, Math.max(x1 - x0, y1 - y0) * (editing ? 0.17 : 0.045));
+  const left = x0 - pad,
+    top = y0 - pad,
+    width = x1 - x0 + 2 * pad,
+    height = y1 - y0 + 2 * pad;
+  const resizeArea = (factor: number) => {
+    if (!active) return;
+    const { w, h } = dimensions(active);
+    edit(active, resized(active, w * factor, h * factor), 'Object resized');
+  };
   return (
     <section className="studio yard" data-editing={editing}>
       <div className="bar">
@@ -151,168 +264,231 @@ export function Yard({ garden, metric }: { garden: Garden; metric: boolean }) {
         {areas.length === 0 ? (
           <p>Add your first bed, pot, tree or path to start mapping.</p>
         ) : (
-          <svg
-            className="yard-map"
-            aria-label="Yard map"
-            viewBox={[left, top, width, height].join(' ')}
-          >
-            <defs>
-              <pattern id="lawn" width="30.48" height="30.48" patternUnits="userSpaceOnUse">
-                <path
-                  d="M4 9l-2 -4m2 4 2-3m15 16-3-4m3 4 1-3"
-                  stroke="#a3d788"
-                  opacity=".28"
-                  strokeWidth="1.4"
-                />
-              </pattern>
-              <pattern id="earth" width="24" height="25" patternUnits="userSpaceOnUse">
-                <rect width="24" height="25" fill="#4b3326" />
-                <path
-                  d="M3 7l4 -1M14 18l3 2M19 4l1 1"
-                  stroke="#987051"
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                />
-              </pattern>
-              <PlantSymbols id="yard-crop" />
-              <radialGradient id="canopy">
-                <stop stopColor="#98bc4d" />
-                <stop offset="1" stopColor="#255336" />
-              </radialGradient>
-            </defs>
-            <rect x={left} y={top} width={width} height={height} fill="url(#lawn)" />
-            {areas.map((a) => {
-              const { w, h } = dimensions(a);
-              const x = a.id === preview?.id ? preview.x : a.xCm,
-                y = a.id === preview?.id ? preview.y : a.yCm;
-              const fill = {
-                tree: 'url(#canopy)',
-                bed: 'url(#earth)',
-                pot: 'url(#earth)',
-                structure: '#876443',
-                path: '#858478',
-              }[a.kind];
-              return (
-                <g
-                  key={a.id}
-                  transform={'translate(' + x + ' ' + y + ')'}
-                  role="button"
-                  tabIndex={0}
-                  aria-label={'Select ' + a.name}
-                  aria-pressed={active?.id === a.id}
-                  onKeyDown={(e) => {
-                    if (e.key === 'Enter' || e.key === ' ') {
-                      e.preventDefault();
+          <div className="yard-frame">
+            <svg
+              className="yard-map"
+              aria-label="Yard map"
+              viewBox={[left, top, width, height].join(' ')}
+            >
+              <YardDefs />
+              <rect
+                x={left - width * 3}
+                y={top - height * 3}
+                width={width * 7}
+                height={height * 7}
+                fill="url(#lawn)"
+              />
+              {areas.map((item) => {
+                const ground = item.kind === 'bed' && item.bedType === 'ground';
+                const a = shown?.id === item.id ? shown : item;
+                const { w, h } = dimensions(a);
+                const x = a.id === preview?.id ? preview.x : a.xCm,
+                  y = a.id === preview?.id ? preview.y : a.yCm;
+                const fill = {
+                  tree: 'url(#canopy)',
+                  bed: 'url(#earth)',
+                  pot: 'url(#earth)',
+                  structure: 'url(#shingles)',
+                  path: 'url(#pavers)',
+                }[a.kind];
+                return (
+                  <g
+                    key={a.id}
+                    transform={'translate(' + x + ' ' + y + ')'}
+                    role="button"
+                    tabIndex={0}
+                    aria-label={'Select ' + a.name}
+                    data-bed={a.kind === 'bed' ? (a.bedType ?? 'raised') : undefined}
+                    aria-pressed={active?.id === a.id}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        setSelected(a.id);
+                      }
+                    }}
+                    onClick={() => setSelected(a.id)}
+                    onPointerDown={(e) => {
+                      if (!editing) return;
+                      e.currentTarget.setPointerCapture(e.pointerId);
                       setSelected(a.id);
-                    }
-                  }}
-                  onClick={() => setSelected(a.id)}
-                  onPointerDown={(e) => {
-                    if (!editing) return;
-                    e.currentTarget.setPointerCapture(e.pointerId);
-                    setSelected(a.id);
-                    origin.current = {
-                      x: e.clientX,
-                      y: e.clientY,
-                      scale: e.currentTarget.getScreenCTM()?.a ?? 1,
-                    };
-                  }}
-                  onPointerMove={(e) => {
-                    const o = origin.current;
-                    if (o && e.currentTarget.hasPointerCapture(e.pointerId))
-                      setPreview({
-                        id: a.id,
-                        x: a.xCm + (e.clientX - o.x) / o.scale,
-                        y: a.yCm + (e.clientY - o.y) / o.scale,
-                      });
-                  }}
-                  onPointerCancel={() => {
-                    setPreview(null);
-                    origin.current = null;
-                  }}
-                  onPointerUp={() => {
-                    if (preview?.id === a.id && Math.hypot(x - a.xCm, y - a.yCm) > 1)
-                      edit(a, { xCm: x, yCm: y });
-                    setPreview(null);
-                    origin.current = null;
-                  }}
-                >
-                  <g
-                    transform={'rotate(' + a.rotationDeg + ' ' + w / 2 + ' ' + h / 2 + ')'}
-                    fill={fill}
-                    stroke={active?.id === a.id ? '#93f5cd' : '#c28b57'}
-                    strokeWidth="6"
-                    strokeLinejoin="round"
+                      origin.current = {
+                        x: e.clientX,
+                        y: e.clientY,
+                        scale: e.currentTarget.getScreenCTM()?.a ?? 1,
+                      };
+                    }}
+                    onPointerMove={(e) => {
+                      const o = origin.current;
+                      if (o && e.currentTarget.hasPointerCapture(e.pointerId))
+                        setPreview({
+                          id: a.id,
+                          x: a.xCm + (e.clientX - o.x) / o.scale,
+                          y: a.yCm + (e.clientY - o.y) / o.scale,
+                        });
+                    }}
+                    onPointerCancel={() => {
+                      setPreview(null);
+                      origin.current = null;
+                    }}
+                    onPointerUp={() => {
+                      if (preview?.id === a.id && Math.hypot(x - a.xCm, y - a.yCm) > 1)
+                        edit(a, { xCm: x, yCm: y });
+                      setPreview(null);
+                      origin.current = null;
+                    }}
                   >
-                    {a.shape === 'circle' ? (
-                      <circle r={w / 2} cx={w / 2} cy={h / 2} />
-                    ) : a.shape === 'polygon' ? (
-                      <polygon points={a.pointsCm?.map((p) => p.x + ',' + p.y).join(' ')} />
-                    ) : (
-                      <rect width={w} height={h} rx="7" />
-                    )}
-                    {plants
-                      ?.filter((p) => p.areaId === a.id && !p.deletedAt)
-                      .map((p) => {
-                        const plant = catalog.get(p.plantId);
-                        const size = Math.min(
-                          w,
-                          h,
-                          Math.max(12, Math.min(p.spacingCmOverride ?? plant?.spacingCm ?? 22, 46)),
-                        );
-                        return (
-                          <use
-                            key={p.id}
-                            href={
-                              '#yard-crop-' +
-                              plantKind(
-                                plant ? plant.commonName + ' ' + plant.botanicalName : p.plantId,
-                              )
-                            }
-                            x={(p.xCm ?? 0) - size / 2}
-                            y={(p.yCm ?? 0) - size / 2}
-                            width={size}
-                            height={size}
-                          />
-                        );
-                      })}
-                  </g>
-                  <g
-                    transform={
-                      'translate(' +
-                      w / 2 +
-                      ' ' +
-                      h / 2 +
-                      ') scale(' +
-                      Math.max(width, height) / 360 +
-                      ')'
-                    }
-                    pointerEvents="none"
-                  >
-                    <rect
-                      x={-Math.min(125, a.name.length * 3.65 + 11)}
-                      y={-14}
-                      width={Math.min(250, a.name.length * 7.3 + 22)}
-                      height={28}
-                      rx={13}
-                      fill={active?.id === a.id ? '#acf6cd' : '#13231d'}
-                    />
-                    <text
-                      x={0}
-                      y={0}
-                      textAnchor="middle"
-                      dominantBaseline="central"
-                      fontWeight="700"
-                      fontSize="12"
-                      fill={active?.id === a.id ? '#0d3427' : '#f6fff6'}
+                    <g
+                      transform={'rotate(' + a.rotationDeg + ' ' + w / 2 + ' ' + h / 2 + ')'}
+                      fill={fill}
+                      stroke={
+                        a.kind === 'path'
+                          ? '#a18a60'
+                          : a.kind === 'tree'
+                            ? '#39643a'
+                            : a.kind === 'pot'
+                              ? '#db8057'
+                              : a.kind === 'structure'
+                                ? '#894c39'
+                                : '#b57b52'
+                      }
+                      className={active?.id === a.id ? 'yard-selected' : undefined}
+                      strokeWidth={ground ? 3 : 6}
+                      strokeDasharray={ground ? '4 3' : undefined}
+                      strokeLinejoin="round"
                     >
-                      {a.name.length > 28 ? a.name.slice(0, 27) + '…' : a.name}
-                    </text>
+                      {a.shape === 'circle' ? (
+                        <circle id={'yard-outline-' + a.id} r={w / 2} cx={w / 2} cy={h / 2} />
+                      ) : a.shape === 'polygon' ? (
+                        <polygon
+                          id={'yard-outline-' + a.id}
+                          points={a.pointsCm?.map((p) => p.x + ',' + p.y).join(' ')}
+                        />
+                      ) : (
+                        <rect id={'yard-outline-' + a.id} width={w} height={h} rx="7" />
+                      )}
+                      {a.kind === 'tree' && (
+                        <use
+                          stroke="none"
+                          href="#tree-crown"
+                          width={w}
+                          height={h}
+                          pointerEvents="none"
+                        />
+                      )}
+                      {!ground &&
+                        a.shape === 'rect' &&
+                        a.kind === 'bed' &&
+                        [0, 1, 2, 3].map((i) => (
+                          <rect
+                            key={i}
+                            x={i % 2 ? w - 4 : 1}
+                            y={i < 2 ? 1 : h - 4}
+                            width="3"
+                            height="3"
+                            rx="1"
+                            fill="#f8c996"
+                            stroke="none"
+                          />
+                        ))}
+                      {a.kind === 'structure' && a.shape === 'rect' && (
+                        <path d={`M2 ${h / 2}H${w - 2}`} stroke="#ffba82" strokeWidth="5" />
+                      )}
+                      <clipPath id={'yard-clip-' + a.id}>
+                        <use href={'#yard-outline-' + a.id} />
+                      </clipPath>
+                      <g clipPath={'url(#yard-clip-' + a.id + ')'}>
+                        {(crops.get(a.id) ?? []).map((p, i) => {
+                          const size = Math.min(w, h, Math.max(5, p.size * 0.98));
+                          return (
+                            <use
+                              key={p.id}
+                              data-crop={p.name}
+                              data-ghost={p.ghost}
+                              href={'#yard-crop-' + p.kind}
+                              transform={`translate(${p.x} ${p.y}) rotate(${(i * 29) % 360})`}
+                              x={-size / 2}
+                              y={-size / 2}
+                              width={size}
+                              height={size}
+                              opacity={p.ghost ? 0.35 : p.dormant ? 0.62 : 1}
+                              pointerEvents="none"
+                            />
+                          );
+                        })}
+                      </g>
+                    </g>
+                    {editing && active?.id === a.id && a.kind !== 'bed' && (
+                      <g
+                        className="resize-handle"
+                        aria-hidden="true"
+                        transform={`rotate(${a.rotationDeg} ${w / 2} ${h / 2}) translate(${a.shape === 'circle' ? w * 0.854 : w} ${a.shape === 'circle' ? h * 0.854 : h}) scale(${Math.max(width, height) / 335})`}
+                        onPointerDown={(e) => {
+                          e.stopPropagation();
+                          if (!e.isPrimary) return;
+                          e.currentTarget.setPointerCapture(e.pointerId);
+                          drag.current = {
+                            x: e.clientX,
+                            y: e.clientY,
+                            scale: e.currentTarget.ownerSVGElement?.getScreenCTM()?.a ?? 1,
+                            area: item,
+                          };
+                        }}
+                        onPointerMove={(e) => {
+                          e.stopPropagation();
+                          const start = drag.current;
+                          if (!start || !e.currentTarget.hasPointerCapture(e.pointerId)) return;
+                          const { w, h } = dimensions(start.area);
+                          const dx = (e.clientX - start.x) / start.scale,
+                            dy = (e.clientY - start.y) / start.scale;
+                          const angle = (start.area.rotationDeg * Math.PI) / 180;
+                          const u = dx * Math.cos(angle) + dy * Math.sin(angle),
+                            v = dy * Math.cos(angle) - dx * Math.sin(angle);
+                          setResize(
+                            resized(
+                              start.area,
+                              w + (a.shape === 'circle' ? Math.SQRT2 * (u + v) : 2 * u),
+                              h + 2 * v,
+                            ),
+                          );
+                        }}
+                        onPointerCancel={(e) => {
+                          e.stopPropagation();
+                          drag.current = null;
+                          setResize(null);
+                        }}
+                        onPointerUp={(e) => {
+                          e.stopPropagation();
+                          if (resize && drag.current) edit(item, resize, 'Object resized');
+                          drag.current = null;
+                          setResize(null);
+                        }}
+                      >
+                        <rect x="-22" y="-22" width="44" height="44" fill="transparent" />
+                        <rect
+                          x="-12"
+                          y="-12"
+                          width="24"
+                          height="24"
+                          rx="9"
+                          fill="#9bffcf"
+                          stroke="#154732"
+                          strokeWidth="2"
+                        />
+                        <path
+                          d="M-5 1V-5H1M5 -1V5H-1M-4-4L4 4"
+                          stroke="#163928"
+                          strokeWidth="2"
+                          fill="none"
+                        />
+                      </g>
+                    )}
                   </g>
-                </g>
-              );
-            })}
-          </svg>
+                );
+              })}
+            </svg>
+            <GardenEdge />
+            <GardenEdge bottom />
+          </div>
         )}
         <div className="yard-side">
           {active && (
@@ -339,16 +515,54 @@ export function Yard({ garden, metric }: { garden: Garden; metric: boolean }) {
                 </button>
               </div>
               <small>
-                {describe(active, metric)}
+                {active.sun === 'full' && <Sun size={15} aria-hidden="true" />}{' '}
+                {describe(shown ?? active, metric)}
                 {editing ? ' · ' + active.rotationDeg + '°' : ''}
               </small>
-              <Link className="primary" to="/garden/area/$id" params={{ id: active.id }}>
-                {active.kind === 'bed' ? 'Open bed' : 'Open area'}
-                <ArrowRight />
-              </Link>
+              {selectedCrops.length > 0 && (
+                <div className="yard-crops" aria-label="Plantings in selected area">
+                  {[...new Set(selectedCrops.map((c) => c.name))].map((name) => {
+                    const group = selectedCrops.filter((c) => c.name === name);
+                    const count = group.filter((c) => !c.ghost).length;
+                    return (
+                      <span key={name}>
+                        <PlantArt plant={name + ' ' + group[0]?.botanical} size={25} />
+                        {name} × {count || group.length}
+                        {!count ? ' · Out of season' : ''}
+                      </span>
+                    );
+                  })}
+                </div>
+              )}
+              {(selectedCrops.length > 0 ||
+                (active.kind !== 'structure' && active.kind !== 'path')) && (
+                <Link className="primary" to="/garden/area/$id" params={{ id: active.id }}>
+                  {active.kind === 'bed' ? 'Open bed' : 'Open area'}
+                  <ArrowRight />
+                </Link>
+              )}
               {editing && (
                 <div className="layout-tools">
-                  <small>Drag an area or move it one foot at a time.</small>
+                  {active.kind !== 'bed' && (
+                    <div className="row">
+                      <button
+                        className="icon"
+                        aria-label="Shrink object"
+                        onClick={() => resizeArea(0.8)}
+                      >
+                        <Minus />
+                      </button>
+                      <button
+                        className="icon"
+                        aria-label="Enlarge object"
+                        onClick={() => resizeArea(1.25)}
+                      >
+                        <Plus />
+                      </button>
+                      <small>Drag the corner to resize</small>
+                    </div>
+                  )}
+                  <small>Drag to move or use the arrows.</small>
                   <div className="row">
                     <Arrows
                       move={(dx, dy) =>

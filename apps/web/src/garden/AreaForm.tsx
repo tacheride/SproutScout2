@@ -1,6 +1,7 @@
+import { presets, type Preset } from './landscape.js';
 import { useState } from 'react';
 import { inchesToCm, cmToInches } from '@sproutscout/core';
-import { areaKindSchema, areaShapeKindSchema, sunSchema } from '@sproutscout/shared';
+import { areaKindSchema, areaShapeKindSchema, bedTypeSchema, sunSchema } from '@sproutscout/shared';
 import type { AreaDraft } from '@sproutscout/local-db';
 
 export const sunlight = {
@@ -12,27 +13,36 @@ export const sunlight = {
 };
 export function AreaForm({
   initial,
+  defaultName,
+  allowBedStyle = false,
   metric,
   save,
   back,
   submit = 'Save area',
 }: {
   initial?: AreaDraft;
+  defaultName?: (kind: Preset) => string;
+  allowBedStyle?: boolean;
   metric: boolean;
   save: (area: AreaDraft) => Promise<void>;
   back: () => void;
   submit?: string;
 }) {
+  const [kind, setKind] = useState(initial?.kind ?? 'bed');
+  const preset = defaultName && !initial && kind !== 'bed' ? presets[kind] : undefined;
   const [shape, setShape] = useState(initial?.shape ?? 'rect');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const unit = metric ? 'cm' : 'ft';
   const width =
+    preset?.width ??
     initial?.widthCm ??
     initial?.diameterCm ??
     Math.max(...(initial?.pointsCm ?? []).map((p) => p.x), 121.92);
   const height =
-    initial?.heightCm ?? Math.max(...(initial?.pointsCm ?? []).map((p) => p.y), 243.84);
+    preset?.height ??
+    initial?.heightCm ??
+    Math.max(...(initial?.pointsCm ?? []).map((p) => p.y), 243.84);
   const display = (n: number) => +(metric ? n : cmToInches(n) / 12).toFixed(4);
   return (
     <form
@@ -42,18 +52,32 @@ export function AreaForm({
         const data = new FormData(e.currentTarget);
         const text = (key: string) => String(data.get(key) ?? '').trim();
         const cm = (key: string) =>
-          metric ? Number(text(key)) : inchesToCm(Number(text(key)) * 12);
+          !text(key) && preset
+            ? key === 'width'
+              ? preset.width
+              : preset.height
+            : metric
+              ? Number(text(key))
+              : inchesToCm(Number(text(key)) * 12);
         const w = cm('width'),
           h = cm('height');
-        if (!text('name')) {
+        const name =
+          text('name') || (preset && kind !== 'bed' ? (defaultName?.(kind) ?? preset.name) : '');
+        if (!name) {
           setError('Name this area.');
           return;
         }
         setBusy(true);
         try {
           await save({
-            name: text('name'),
+            name,
             kind: areaKindSchema.parse(text('kind')),
+            bedType:
+              kind === 'bed'
+                ? allowBedStyle
+                  ? bedTypeSchema.parse(text('bedType'))
+                  : 'raised'
+                : null,
             shape,
             sun: sunSchema.parse(text('sun')),
             widthCm: shape === 'rect' ? w : null,
@@ -90,16 +114,24 @@ export function AreaForm({
         Area name
         <input
           name="name"
-          required
+          required={!preset}
           maxLength={60}
-          placeholder="Sunny bed"
+          placeholder={preset?.name ?? 'Sunny bed'}
           defaultValue={initial?.name}
         />
       </label>
       <div className="pair">
         <label>
           Type
-          <select name="kind" defaultValue={initial?.kind}>
+          <select
+            name="kind"
+            value={kind}
+            onChange={(e) => {
+              const next = areaKindSchema.parse(e.target.value);
+              setKind(next);
+              if (defaultName && !initial) setShape(next === 'bed' ? 'rect' : presets[next].shape);
+            }}
+          >
             {areaKindSchema.options.map((k) => (
               <option value={k} key={k}>
                 {k[0]?.toUpperCase() + k.slice(1)}
@@ -119,11 +151,20 @@ export function AreaForm({
           </select>
         </label>
       </div>
-      <div className="pair">
+      {allowBedStyle && kind === 'bed' && (
+        <label>
+          Bed style
+          <select name="bedType" defaultValue={initial?.bedType ?? 'raised'}>
+            <option value="raised">Raised bed</option>
+            <option value="ground">Ground bed</option>
+          </select>
+        </label>
+      )}
+      <div className="pair" key={defaultName && !initial ? kind : 'fixed'}>
         <label>
           {shape === 'circle' ? 'Diameter' : 'Width'} ({unit})
           <input
-            required
+            required={!preset}
             type="number"
             min="0.01"
             step="any"
@@ -135,7 +176,7 @@ export function AreaForm({
           <label>
             Length ({unit})
             <input
-              required
+              required={!preset}
               type="number"
               min="0.01"
               step="any"

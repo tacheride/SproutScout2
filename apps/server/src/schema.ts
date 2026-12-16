@@ -42,6 +42,7 @@ export const areas = sqliteTable('areas', {
   ...baseColumns(),
   gardenId: text('garden_id').notNull(),
   kind: text('kind').notNull(),
+  bedType: text('bed_type', { enum: ['raised', 'ground'] }),
   name: text('name').notNull(),
   shape: text('shape').notNull(),
   widthCm: real('width_cm'),

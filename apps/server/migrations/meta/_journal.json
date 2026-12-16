@@ -15,6 +15,13 @@
       "when": 1797281117514,
       "tag": "0001_generated_task_rule",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "6",
+      "when": 1797387707215,
+      "tag": "0002_bed_type",
+      "breakpoints": true
     }
   ]
 }

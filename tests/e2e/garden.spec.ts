@@ -69,6 +69,65 @@ test('five areas persist with shapes, movement, rotation, rename and undo', asyn
   await expect(page.getByRole('button', { name: 'Select Deck' })).toBeVisible();
 });
 
+test('landscape presets can be placed, resized, undone and restored without a form', async ({
+  page,
+}) => {
+  await setup(page);
+  const click = (name: string) => page.getByRole('button', { name, exact: true }).click();
+  await click('Add area');
+  await click('Place tree');
+  const tree = page.getByRole('button', { name: 'Select Tree 1' });
+  const crown = tree.locator('circle');
+  await expect(crown).toHaveAttribute('r', '76.2');
+  await expect(page.locator('.yard-map text')).toHaveCount(0);
+  const handle = tree.locator('.resize-handle');
+  const box = (await handle.boundingBox())!;
+  const x = box.x + box.width / 2,
+    y = box.y + box.height / 2;
+  await page.mouse.move(x, y);
+  await page.mouse.down();
+  await page.mouse.move(x + 14, y + 12, { steps: 4 });
+  await page.mouse.up();
+  await expect.poll(async () => Number(await crown.getAttribute('r'))).toBeGreaterThan(76.2);
+  await click('Undo last edit');
+  await expect(crown).toHaveAttribute('r', '76.2');
+  await click('Enlarge object');
+  await expect(crown).toHaveAttribute('r', '95.25');
+  for (const kind of ['tree', 'structure', 'path', 'pot']) {
+    await click('Add area');
+    await click('Place ' + kind);
+  }
+  await expect(page.getByRole('button', { name: 'Select Pot 1' })).toBeVisible();
+  await page.reload();
+  await expect(crown).toHaveAttribute('r', '95.25');
+  await expect(page.getByRole('button', { name: 'Select Tree 2' })).toBeVisible();
+  await expect(page.locator('.yard-map g[role]')).toHaveCount(6);
+});
+
+test('bed style persists and can change without replacing the bed', async ({ page }) => {
+  await setup(page);
+  await page.getByRole('button', { name: 'Add area' }).click();
+  await page.getByLabel('Area name').fill('Herbs');
+  await page.getByLabel('Bed style').selectOption('ground');
+  await page.getByRole('button', { name: 'Save area' }).click();
+  await expect(page.getByRole('button', { name: 'Select Herbs' })).toHaveAttribute(
+    'data-bed',
+    'ground',
+  );
+  const target = page.getByRole('button', { name: 'Select Sunny bed' });
+  await expect(target).toHaveAttribute('data-bed', 'raised');
+  await target.click();
+  await page.getByRole('button', { name: 'Edit layout' }).click();
+  await page.getByRole('button', { name: 'Edit', exact: true }).click();
+  await page.getByLabel('Bed style').selectOption('ground');
+  await page.getByRole('button', { name: 'Save area' }).click();
+  await expect(target).toHaveAttribute('data-bed', 'ground');
+  await page.reload();
+  await expect(target).toHaveAttribute('data-bed', 'ground');
+  await page.getByRole('link', { name: 'Open bed' }).click();
+  await expect(page.getByText(/Ground bed · 4 ft × 8 ft/)).toBeVisible();
+});
+
 async function openBed(page: Page) {
   await setup(page);
   await page.getByRole('link', { name: 'Open bed' }).click();
@@ -274,6 +333,8 @@ test('grid fills a 4 by 8 bed as one edit', async ({ page }) => {
   await expect(plants).toHaveCount(32, { timeout: 15000 });
   await history.getByRole('button', { name: 'Close' }).click();
   await page.getByRole('link', { name: 'Back to yard' }).click();
+  await expect(page.locator('.yard-map [data-crop="Koji"][data-ghost="false"]')).toHaveCount(32);
+  await expect(page.locator('.yard-crops')).toContainText('Koji × 32');
   const first = page.locator('.today-item').first();
   await expect(first).toContainText('32 left');
   await first.getByRole('button', { name: /Complete one of 32 tasks/ }).click();

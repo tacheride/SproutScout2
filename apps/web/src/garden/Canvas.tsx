@@ -32,9 +32,10 @@ const status = {
 const Surface = memo(function Surface({ area, id }: { area: Area; id: string }) {
   const { w, h } = dimensions(area);
   const shape = shapeOf(area);
-  const frame = Math.min(5, Math.min(w, h) / 9);
+  const ground = area.kind === 'bed' && area.bedType === 'ground';
+  const frame = ground ? 0 : Math.min(5, Math.min(w, h) / 9);
   const material = {
-    bed: ['#d29a63', '#8a5035', '#483023'],
+    bed: ['#d29a63', '#8a5035', ground ? '#60432d' : '#483023'],
     pot: ['#dc9a7e', '#925848', '#483023'],
     path: ['#8d9a83', '#536557', '#4e5447'],
     structure: ['#d3a582', '#8b5d43', '#514439'],

@@ -38,6 +38,11 @@ describe('server setup', () => {
     const second = openDatabase(config);
     expect(
       second.client
+        .prepare("SELECT name FROM pragma_table_info('areas') WHERE name='bed_type'")
+        .get(),
+    ).toEqual({ name: 'bed_type' });
+    expect(
+      second.client
         .prepare("SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%'")
         .all(),
     ).toHaveLength(15);
