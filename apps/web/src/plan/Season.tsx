@@ -1,9 +1,9 @@
-import { useMemo, useState } from 'react';
-import { Check, ChevronLeft, ChevronRight, ChevronDown, CalendarCheck2 } from 'lucide-react';
+import { useMemo } from 'react';
+import { Check, ChevronLeft, ChevronRight, ChevronDown } from 'lucide-react';
 import type { Planting, Task } from '@sproutscout/shared';
 import { calendarToday, shiftCalendarDay } from '@sproutscout/core';
 import type { CalendarProps } from './Calendar.js';
-import { iconFor } from '../garden/scene.js';
+import { PlantArt } from '../PlantArt.js';
 import { taskTypeLabels } from './TaskAddSheet.js';
 
 type Dated = { task: Task; day: string };
@@ -16,6 +16,10 @@ function month(day: string, offset: number) {
   return date.toISOString().slice(0, 10);
 }
 type Phase = { name: 'Start' | 'Grow' | 'Harvest'; start: string; end: string };
+const phaseLabel = { Start: 'Start indoors', Grow: 'Growing', Harvest: 'Harvest' };
+const plantingDay = (row: Planting) => row.transplantDate ?? row.sowDate ?? row.sowIndoorDate;
+const phaseDates = (phase: Phase) =>
+  short(phase.start) + (phase.end === phase.start ? '' : ' – ' + short(phase.end));
 function phases(row: Planting, tasks: Dated[]) {
   const list: Phase[] = [];
   const dateFor = (type: Task['type']) =>
@@ -79,12 +83,19 @@ export default function Season({
   today,
   onOpenPlanting,
   onOpenTask,
-}: CalendarProps) {
-  const [choice, filter] = useState<Task['type'] | null>(null);
-  const [offset, move] = useState(-1);
-  const months = Array.from({ length: 4 }, (_, i) => month(today, offset + i));
-  const start = months[0]!,
-    until = month(start, 4);
+  start: windowStart,
+  type: selected,
+  onStart: move,
+  onType: filter,
+}: CalendarProps & {
+  start: string | undefined;
+  type: Task['type'] | undefined;
+  onStart: (date: string | undefined) => void;
+  onType: (type: Task['type'] | undefined) => void;
+}) {
+  const start = windowStart ? month(windowStart, 0) : month(today, -1);
+  const months = Array.from({ length: 4 }, (_, i) => month(start, i));
+  const until = month(start, 4);
   const inRange = (day: string) => day >= start && day < until;
   const areaNames = new Map<string, string>(areas.map((a) => [a.id, a.name]));
   const dated = useMemo(
@@ -100,10 +111,12 @@ export default function Season({
         .sort((a, b) => a.day.localeCompare(b.day) || a.task.title.localeCompare(b.task.title)),
     [tasks, garden.timezone],
   );
-  const types = [...new Set(dated.filter((e) => inRange(e.day)).map((e) => e.task.type))].sort(
-    (a, b) => taskTypeLabels[a].localeCompare(taskTypeLabels[b]),
-  );
-  const selected = choice && types.includes(choice) ? choice : null;
+  const types = [
+    ...new Set([
+      ...dated.filter((e) => inRange(e.day)).map((e) => e.task.type),
+      ...(selected ? [selected] : []),
+    ]),
+  ].sort((a, b) => taskTypeLabels[a].localeCompare(taskTypeLabels[b]));
   const matches = (e: Dated) => inRange(e.day) && (!selected || selected === e.task.type);
   const grouped = new Map<string, Dated[]>();
   const standalone: Dated[] = [];
@@ -116,22 +129,37 @@ export default function Season({
       grouped.set(id, list);
     } else if (matches(entry)) standalone.push(entry);
   }
-  const rows = plantings
-    .flatMap((row) => {
-      const linked = grouped.get(row.id) ?? [];
-      const spans = phases(row, linked).filter((p) => p.start < until && p.end >= start);
-      const events = linked.filter(matches);
-      if (!events.length && (selected || !spans.length)) return [];
-      const plant = plants.get(row.plantId);
-      const next = events.find((e) => !e.task.completedAt) ?? events[0];
-      return [{ row, spans, events, plant, next }];
+  const groups = new Map<string, Planting[]>();
+  for (const row of plantings) {
+    const key = row.successionGroupId ?? row.id;
+    const list = groups.get(key) ?? [];
+    list.push(row);
+    groups.set(key, list);
+  }
+  const cards = [...groups.entries()]
+    .flatMap(([key, series]) => {
+      series.sort(
+        (a, b) =>
+          (plantingDay(a) ?? '').localeCompare(plantingDay(b) ?? '') || a.id.localeCompare(b.id),
+      );
+      const rounds = series.flatMap((row, index) => {
+        const linked = grouped.get(row.id) ?? [];
+        const dates = phases(row, linked);
+        const spans = dates.filter((p) => p.start < until && p.end >= start);
+        const events = linked.filter(matches);
+        if (!events.length && (selected || !spans.length)) return [];
+        return [{ row, dates, spans, events, number: index + 1, plantOn: plantingDay(row) }];
+      });
+      if (!rounds.length) return [];
+      const row = series[0]!;
+      const name = row.label || plants.get(row.plantId)?.commonName || row.plantId;
+      return [
+        { key, name, row, rounds, count: series.length, sort: plantingDay(rounds[0]!.row) ?? '' },
+      ];
     })
-    .sort((a, b) =>
-      (a.next?.day ?? a.spans[0]?.start ?? '').localeCompare(
-        b.next?.day ?? b.spans[0]?.start ?? '',
-      ),
-    );
+    .sort((a, b) => a.sort.localeCompare(b.sort) || a.name.localeCompare(b.name));
   const upcoming = dated.find((e) => matches(e) && !e.task.completedAt && e.day >= today);
+  const remaining = standalone.filter((e) => e !== upcoming);
   function position(day: string) {
     if (day <= start) return 0;
     if (day >= until) return 100;
@@ -139,26 +167,45 @@ export default function Season({
     const length = Number(shiftCalendarDay(month(day, 1), -1).slice(8));
     return (index + (Number(day.slice(8)) - 1) / length) * 25;
   }
-  function jump(delta: number) {
-    move(delta);
-    filter(null);
+  function track(spans: Phase[]) {
+    return (
+      <div className="stage-track" aria-hidden="true">
+        {spans.map((phase) => {
+          const left = Math.min(position(phase.start), 97);
+          const width = position(shiftCalendarDay(phase.end, 1)) - left;
+          return (
+            <span
+              key={phase.name}
+              data-stage={phase.name}
+              title={`${phaseLabel[phase.name]} · ${phaseDates(phase)}`}
+              style={{ left: left + '%', width: Math.max(width, 3) + '%' }}
+            />
+          );
+        })}
+        {inRange(today) && <i style={{ left: position(today) + '%' }} />}
+      </div>
+    );
   }
   return (
     <section className="season" aria-label="Garden calendar">
       {types.length > 0 && (
         <div className="season-filters" role="group" aria-label="Filter calendar by task type">
-          <button aria-pressed={!selected} onClick={() => filter(null)}>
+          <button aria-pressed={!selected} onClick={() => selected && filter(undefined)}>
             All
           </button>
           {types.map((type) => (
-            <button key={type} aria-pressed={selected === type} onClick={() => filter(type)}>
+            <button
+              key={type}
+              aria-pressed={selected === type}
+              onClick={() => selected !== type && filter(type)}
+            >
               {taskTypeLabels[type]}
             </button>
           ))}
         </div>
       )}
       <div className="season-nav">
-        <button aria-label="Previous four months" onClick={() => jump(offset - 4)}>
+        <button aria-label="Previous four months" onClick={() => move(month(start, -4))}>
           <ChevronLeft />
         </button>
         <div className="season-months" aria-live="polite">
@@ -169,7 +216,7 @@ export default function Season({
             </span>
           ))}
         </div>
-        <button aria-label="Next four months" onClick={() => jump(offset + 4)}>
+        <button aria-label="Next four months" onClick={() => move(month(start, 4))}>
           <ChevronRight />
         </button>
       </div>
@@ -182,89 +229,101 @@ export default function Season({
             Today
           </span>
         ) : (
-          <button className="season-now" onClick={() => jump(-1)}>
+          <button className="season-now" onClick={() => move(undefined)}>
             Back to today
           </button>
         )}
-        {rows.map(({ row, spans, events, plant, next }) => {
-          const name = row.label || plant?.commonName || row.plantId;
-          return (
-            <details key={row.id} className="crop-card">
-              <summary>
-                <div className="crop-name">
-                  <span aria-hidden="true">{plant ? iconFor(plant) : '🌱'}</span>
-                  <div>
-                    <strong>{name}</strong> · {areaNames.get(row.areaId)}
-                  </div>
-                  <ChevronDown />
+        {cards.map(({ key, row, name, rounds, count }) => (
+          <details key={key} className="crop-card">
+            <summary>
+              <div className="crop-name">
+                <PlantArt plant={row.plantId} size={40} />
+                <div>
+                  <strong>{name}</strong>
+                  <span>
+                    {areaNames.get(row.areaId)}
+                    {count > 1 && ` · ${count} rounds`}
+                  </span>
                 </div>
-                {spans.length > 0 && (
-                  <div className="stage-track">
-                    {spans.map((p) => {
-                      const left = position(p.start),
-                        width = position(shiftCalendarDay(p.end, 1)) - left;
-                      const label =
-                        p.name +
-                        ' · ' +
-                        short(p.start) +
-                        (p.end === p.start ? '' : ' – ' + short(p.end));
-                      return (
-                        <span
-                          key={p.name}
-                          data-stage={p.name}
-                          title={label}
-                          aria-label={label}
-                          style={{
-                            left: Math.min(left, 97) + '%',
-                            width: Math.max(width, 3) + '%',
-                          }}
-                        >
-                          {width >= (p.name === 'Harvest' ? 25 : 19) ? p.name : ''}
-                        </span>
-                      );
-                    })}
-                    {inRange(today) && <i style={{ left: position(today) + '%' }} />}
-                  </div>
-                )}
-                {next ? (
-                  <div className="crop-next">
-                    {next.task.completedAt ? '✓ ' : next.day < today ? 'Overdue · ' : ''}
-                    {next.task.source === 'generated'
-                      ? taskTypeLabels[next.task.type]
-                      : next.task.title}{' '}
-                    · {short(next.day)}
-                    {events.length > 1 ? ' · ' + events.length + ' tasks' : ''}
-                  </div>
-                ) : (
-                  <div className="crop-next">View growing dates</div>
-                )}
-              </summary>
-              <div className="season-details">
-                {spans.map((p) => (
-                  <div className="phase-dates" key={p.name}>
-                    <span data-stage={p.name}>{p.name}</span>
-                    {short(p.start)}
-                    {p.start !== p.end ? ' – ' + short(p.end) : ''}
-                  </div>
-                ))}
-                {events.map((e) => (
-                  <TaskLine key={e.task.id} entry={e} open={onOpenTask} />
-                ))}
-                <button className="open-crop" onClick={() => onOpenPlanting(row.id)}>
-                  Open planting <ChevronRight />
-                </button>
+                <ChevronDown className="crop-chevron" aria-hidden="true" />
               </div>
-            </details>
-          );
-        })}
-        {!rows.length && !standalone.length && (
+              {rounds.some(({ spans }) => spans.length) && (
+                <>
+                  <div className="crop-months" aria-hidden="true">
+                    {months.map((date) => (
+                      <span key={date}>{monthLabel.format(Date.parse(date))}</span>
+                    ))}
+                  </div>
+                  <div className="crop-tracks">
+                    {rounds
+                      .filter(({ spans }) => spans.length)
+                      .map(({ row, spans }) => (
+                        <div key={row.id}>{track(spans)}</div>
+                      ))}
+                  </div>
+                  <div className="stage-key">
+                    {(['Start', 'Grow', 'Harvest'] as const)
+                      .filter((stage) =>
+                        rounds.some(({ spans }) => spans.some((phase) => phase.name === stage)),
+                      )
+                      .map((stage) => (
+                        <span key={stage}>
+                          <i data-stage={stage} aria-hidden="true" />
+                          {phaseLabel[stage]}
+                        </span>
+                      ))}
+                  </div>
+                </>
+              )}
+              <div className="crop-next">
+                {count > 1 ? 'View round dates' : 'View growing dates'}
+              </div>
+            </summary>
+            <div className="season-details">
+              {rounds.map(({ row, dates, events, number, plantOn }) => (
+                <div className="season-round" key={row.id}>
+                  {count > 1 && (
+                    <h3>
+                      Round {number}
+                      {plantOn && ` · Plant ${short(plantOn)}`}
+                    </h3>
+                  )}
+                  {dates.map((p) => (
+                    <div className="phase-dates" key={p.name}>
+                      <span data-stage={p.name}>{phaseLabel[p.name]}</span>
+                      {phaseDates(p)}
+                    </div>
+                  ))}
+                  {events.map((e) => (
+                    <TaskLine key={e.task.id} entry={e} open={onOpenTask} />
+                  ))}
+                  <button className="open-crop" onClick={() => onOpenPlanting(row.id)}>
+                    {count > 1 ? `Open round ${number}` : 'Open planting'}{' '}
+                    <ChevronRight aria-hidden="true" />
+                  </button>
+                </div>
+              ))}
+            </div>
+          </details>
+        ))}
+        {!cards.length && !standalone.length && (
           <p className="season-empty">No plantings or tasks for these months.</p>
         )}
       </div>
-      {standalone.length > 0 && (
+      {upcoming && (
+        <section className="season-extras season-upcoming">
+          <h2>Up next</h2>
+          <TaskLine
+            entry={upcoming}
+            open={onOpenTask}
+            area={areaNames.get(upcoming.task.areaId ?? '')}
+          />
+        </section>
+      )}
+      {remaining.length > 0 && (
         <section className="season-extras">
           <h2>Garden tasks</h2>
-          {standalone.map((e) => (
+          {remaining.map((e) => (
             <TaskLine
               key={e.task.id}
               entry={e}
@@ -273,15 +332,6 @@ export default function Season({
             />
           ))}
         </section>
-      )}
-      {upcoming && (
-        <button className="season-upcoming" onClick={() => onOpenTask(upcoming.task.id)}>
-          <CalendarCheck2 />
-          <span>
-            <strong>Up next</strong> · {upcoming.task.title} ·{' '}
-            <time dateTime={upcoming.day}>{short(upcoming.day)}</time>
-          </span>
-        </button>
       )}
     </section>
   );

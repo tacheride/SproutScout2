@@ -1,9 +1,15 @@
 import { createPlantSearchIndex } from './plantSearch.js';
 import { flushSync } from 'react-dom';
-import { Link, useParams } from '@tanstack/react-router';
+import { Link, useNavigate, useParams, useSearch } from '@tanstack/react-router';
+import { ChevronRight, Plus, Search, SlidersHorizontal, X } from 'lucide-react';
 import { useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { Button, Card, Chip, EmptyState } from '@sproutscout/ui';
-import { careFieldNames, useHouseholdOverrides, type CareField } from '@sproutscout/local-db';
+import {
+  careFieldNames,
+  useHouseholdOverrides,
+  useSyncedRows,
+  type CareField,
+} from '@sproutscout/local-db';
 import { Attribution, ZoneContext } from './libraryContext.js';
 import {
   resolvePlants,
@@ -18,12 +24,35 @@ import {
 } from './catalog-client.js';
 
 import { CareEditor, fieldLabel } from './CareEditor.js';
-function ZonePicker() {
-  const { zone, setZone } = useContext(ZoneContext);
+import { PlantArt } from './PlantArt.js';
+import './library.css';
+
+const lightOptions = ['full', 'part_sun', 'part_shade', 'shade'];
+
+function sunLabel(sun: string) {
+  return sun === 'full' ? 'Full sun' : categoryLabel(sun);
+}
+
+function useLibraryFilters() {
+  return useSearch({ from: '/plants' });
+}
+
+type LibraryFilters = ReturnType<typeof useLibraryFilters>;
+type FilterUpdate = { [Key in keyof LibraryFilters]?: LibraryFilters[Key] | undefined };
+
+function ZonePicker({
+  value,
+  onChange,
+  label,
+}: {
+  value: string;
+  onChange: (zone: string) => void;
+  label: string;
+}) {
   return (
     <label>
-      <span>Fits my USDA zone</span>
-      <select value={zone} onChange={(event) => setZone(event.currentTarget.value)}>
+      <span>{label}</span>
+      <select value={value} onChange={(event) => onChange(event.currentTarget.value)}>
         <option value="">Any zone</option>
         {Array.from({ length: 13 }, (_, i) => String(i + 1)).map((item) => (
           <option key={item} value={item}>
@@ -35,14 +64,60 @@ function ZonePicker() {
   );
 }
 export function PlantsPage() {
+  const filters = useLibraryFilters();
+  const navigate = useNavigate({ from: '/plants' });
   const [catalog, setCatalog] = useState<CatalogIndex | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
-  const [searchText, setSearchText] = useState('');
-  const [debouncedSearch, setDebouncedSearch] = useState('');
-  const [category, setCategory] = useState('all');
-  const [sun, setSun] = useState('all');
-  const { zone } = useContext(ZoneContext);
-  const [placeableOnly, setPlaceableOnly] = useState(false);
+  const [filtersOpen, setFiltersOpen] = useState(false);
+  const [planting, setPlanting] = useState<CatalogPlant | null>(null);
+  const filterButton = useRef<HTMLButtonElement>(null);
+  const searchInput = useRef<HTMLInputElement>(null);
+  const { zone: defaultZone } = useContext(ZoneContext);
+  const searchText = filters.q ?? '';
+  const [debouncedSearch, setDebouncedSearch] = useState(searchText);
+  const category = filters.category;
+  const sun = filters.sun;
+  const zone = filters.zone === 'all' ? '' : (filters.zone ?? defaultZone);
+  const placeableOnly = filters.placeable ?? false;
+
+  function updateFilters(update: FilterUpdate) {
+    void navigate({
+      to: '/plants',
+      search: (previous: LibraryFilters) =>
+        Object.fromEntries(
+          Object.entries({ ...previous, ...update }).filter(([, value]) => value !== undefined),
+        ),
+      replace: true,
+      resetScroll: false,
+    });
+  }
+
+  const activeFilters = [
+    ...(zone
+      ? [{ id: 'zone', label: `Zone ${zone}`, remove: () => updateFilters({ zone: 'all' }) }]
+      : []),
+    ...(category
+      ? [
+          {
+            id: 'category',
+            label: categoryLabel(category),
+            remove: () => updateFilters({ category: undefined }),
+          },
+        ]
+      : []),
+    ...(sun
+      ? [{ id: 'sun', label: sunLabel(sun), remove: () => updateFilters({ sun: undefined }) }]
+      : []),
+    ...(placeableOnly
+      ? [
+          {
+            id: 'placeable',
+            label: 'Has spacing and maturity',
+            remove: () => updateFilters({ placeable: undefined }),
+          },
+        ]
+      : []),
+  ];
 
   useEffect(() => {
     let active = true;
@@ -80,48 +155,67 @@ export function PlantsPage() {
       start: searchStartedAt,
       end: performance.now(),
     });
-    if (category !== 'all') results = results.filter((plant) => plant.category === category);
-    if (sun !== 'all') results = results.filter((plant) => plant.sun === sun);
+    if (category) results = results.filter((plant) => plant.category === category);
+    if (sun) results = results.filter((plant) => plant.sun === sun);
     if (zone) results = results.filter((plant) => fitsUsdaZone(plant, Number(zone)));
     if (placeableOnly) {
       results = results.filter((plant) => missingPlacement(plant).length === 0);
     }
     return results;
-  }, [catalog, category, debouncedSearch, placeableOnly, search, sun, zone]);
+  }, [category, debouncedSearch, placeableOnly, search, sun, zone]);
 
   return (
-    <section className="app-screen" aria-labelledby="plants-title">
-      <p className="app-eyebrow">THE PLANT LIBRARY</p>
-      <div className="screen-heading">
-        <div>
-          <h1 id="plants-title">Find your next plant</h1>
-          <p>Search varieties and compare growing details.</p>
+    <section className="app-screen library-screen" aria-labelledby="plants-title">
+      <div className="screen-heading library-heading">
+        <h1 id="plants-title">Plant library</h1>
+      </div>
+      <div className="library-search-tools">
+        <div className="catalog-search-box">
+          <Search aria-hidden="true" size={19} />
+          <input
+            ref={searchInput}
+            type="search"
+            aria-label="Search plants"
+            value={searchText}
+            onChange={(event) => updateFilters({ q: event.currentTarget.value || undefined })}
+            placeholder="Search plants"
+            autoComplete="off"
+          />
+          {searchText && (
+            <button
+              type="button"
+              className="library-clear-search"
+              aria-label="Clear search"
+              onClick={() => {
+                updateFilters({ q: undefined });
+                searchInput.current?.focus();
+              }}
+            >
+              <X aria-hidden="true" size={17} />
+            </button>
+          )}
         </div>
+        <button
+          ref={filterButton}
+          type="button"
+          className="library-control"
+          aria-expanded={filtersOpen}
+          aria-controls="catalog-filters"
+          onClick={() => setFiltersOpen((open) => !open)}
+        >
+          <SlidersHorizontal aria-hidden="true" size={17} /> Filters
+        </button>
       </div>
-      <label className="catalog-search-label" htmlFor="plant-search">
-        Search plants
-      </label>
-      <div className="catalog-search-box">
-        <span aria-hidden="true">⌕</span>
-        <input
-          id="plant-search"
-          type="search"
-          value={searchText}
-          onChange={(event) => setSearchText(event.currentTarget.value)}
-          placeholder="Tomato, basil, Solanum…"
-          autoComplete="off"
-        />
-        {searchText && (
-          <button type="button" onClick={() => setSearchText('')} aria-label="Clear search">
-            ×
-          </button>
-        )}
-      </div>
-      <div className="catalog-filter-grid">
+      <div className="catalog-filter-grid" id="catalog-filters" hidden={!filtersOpen}>
         <label>
           <span>Category</span>
-          <select value={category} onChange={(event) => setCategory(event.currentTarget.value)}>
-            <option value="all">All categories</option>
+          <select
+            value={category ?? ''}
+            onChange={(event) =>
+              updateFilters({ category: event.currentTarget.value || undefined })
+            }
+          >
+            <option value="">All categories</option>
             {categories.map((item) => (
               <option key={item} value={item}>
                 {categoryLabel(item)}
@@ -131,31 +225,87 @@ export function PlantsPage() {
         </label>
         <label>
           <span>Sun</span>
-          <select value={sun} onChange={(event) => setSun(event.currentTarget.value)}>
-            <option value="all">Any light</option>
-            <option value="full">Full sun</option>
-            <option value="part_sun">Part sun</option>
-            <option value="part_shade">Part shade</option>
-            <option value="shade">Shade</option>
+          <select
+            value={sun ?? ''}
+            onChange={(event) => updateFilters({ sun: event.currentTarget.value || undefined })}
+          >
+            <option value="">Any light</option>
+            {lightOptions.map((option) => (
+              <option key={option} value={option}>
+                {sunLabel(option)}
+              </option>
+            ))}
           </select>
         </label>
-        <ZonePicker />
+        <ZonePicker
+          label="Fit for my zone"
+          value={zone}
+          onChange={(value) => updateFilters({ zone: value || 'all' })}
+        />
         <button
           type="button"
           className={`catalog-toggle ${placeableOnly ? 'is-selected' : ''}`}
           aria-pressed={placeableOnly}
-          onClick={() => setPlaceableOnly((value) => !value)}
+          onClick={() => updateFilters({ placeable: placeableOnly ? undefined : true })}
         >
-          <span aria-hidden="true">{placeableOnly ? '✓' : '○'}</span> Placeable now
+          <span aria-hidden="true">{placeableOnly ? '✓' : '○'}</span> Has spacing and maturity
         </button>
       </div>
 
-      <div className="catalog-results-heading" role="status" aria-live="polite">
-        <strong>
-          {catalog ? `${filteredPlants.length.toLocaleString()} plants` : 'Loading plant library…'}
-        </strong>
-        {catalog && <small>Catalog {catalog.version}</small>}
-      </div>
+      {activeFilters.length > 0 && (
+        <div className="library-filter-chips" aria-label="Active filters" role="group">
+          {activeFilters.map(({ id, label, remove }) => (
+            <button
+              className="library-control library-filter-chip"
+              type="button"
+              key={id}
+              onClick={() => {
+                remove();
+                filterButton.current?.focus();
+              }}
+              aria-label={`Remove ${label} filter`}
+            >
+              {label} <X size={14} aria-hidden="true" />
+            </button>
+          ))}
+        </div>
+      )}
+      {!loadError && (
+        <div className="catalog-results-heading">
+          <strong role="status">
+            {catalog
+              ? `${filteredPlants.length.toLocaleString()} of ${catalog.count.toLocaleString()} plants`
+              : 'Loading plant library…'}
+          </strong>
+          {activeFilters.length > 0 ? (
+            <button
+              className="library-control library-quiet"
+              type="button"
+              onClick={() => {
+                updateFilters({
+                  category: undefined,
+                  sun: undefined,
+                  zone: 'all',
+                  placeable: undefined,
+                });
+                filterButton.current?.focus();
+              }}
+            >
+              Show all
+            </button>
+          ) : (
+            defaultZone && (
+              <button
+                className="library-control library-quiet"
+                type="button"
+                onClick={() => updateFilters({ zone: undefined })}
+              >
+                Use garden zone
+              </button>
+            )
+          )}
+        </div>
+      )}
       {loadError && (
         <EmptyState
           title="Plant library unavailable"
@@ -169,14 +319,24 @@ export function PlantsPage() {
           description="Try another search or clear one of the filters."
         />
       )}
-      {catalog && filteredPlants.length > 0 && <VirtualPlantList plants={filteredPlants} />}
+      {catalog && filteredPlants.length > 0 && (
+        <VirtualPlantList plants={filteredPlants} filters={filters} onPlant={setPlanting} />
+      )}
+      {planting && <BedChooser plant={planting} onClose={() => setPlanting(null)} />}
     </section>
   );
 }
 
-function VirtualPlantList({ plants }: { plants: CatalogPlant[] }) {
-  const { zone } = useContext(ZoneContext);
-  const rowHeight = 84;
+function VirtualPlantList({
+  plants,
+  filters,
+  onPlant,
+}: {
+  plants: CatalogPlant[];
+  filters: LibraryFilters;
+  onPlant: (plant: CatalogPlant) => void;
+}) {
+  const rowHeight = 72;
   const overscan = 8;
   const [scrollTop, setScrollTop] = useState(0);
   const [viewportHeight, setViewportHeight] = useState(520);
@@ -197,8 +357,9 @@ function VirtualPlantList({ plants }: { plants: CatalogPlant[] }) {
     setScrollTop(0);
     setViewportHeight(element.clientHeight);
     const updateHeight = () => setViewportHeight(element.clientHeight);
-    window.addEventListener('resize', updateHeight);
-    return () => window.removeEventListener('resize', updateHeight);
+    const resize = new ResizeObserver(updateHeight);
+    resize.observe(element);
+    return () => resize.disconnect();
   }, [plants]);
 
   return (
@@ -211,40 +372,42 @@ function VirtualPlantList({ plants }: { plants: CatalogPlant[] }) {
       tabIndex={0}
     >
       <div style={{ height: viewport.start * rowHeight }} aria-hidden="true" />
-      {plants.slice(viewport.start, viewport.end).map((plant) => (
-        <Link
-          to="/plants/$slug"
-          params={{ slug: plant.slug }}
-          className="catalog-plant-row"
-          key={plant.slug}
-        >
-          <span className="plant-emoji" aria-hidden="true">
-            {plantIcon(plant.category)}
-          </span>
-          <div className="plant-row-copy">
-            <strong>
-              <span className="plant-row-name">{plant.commonName}</span>
-              {Boolean(plant.yours) && <span className="catalog-plant-kind">Yours</span>}
-              <span className="catalog-lifecycle">
-                {plant.lifeCycle === 'unknown'
-                  ? ' · Not listed'
-                  : ` · ${categoryLabel(plant.lifeCycle)}`}
+      {plants.slice(viewport.start, viewport.end).map((plant) => {
+        const metadata = [
+          lightOptions.includes(plant.sun) ? sunLabel(plant.sun) : null,
+          plant.spacingCm !== null ? formatSpacing(plant.spacingCm) : null,
+          plant.daysToMaturity !== null ? `${plant.daysToMaturity} days` : null,
+        ].filter(Boolean);
+        return (
+          <div className="library-result" key={plant.slug}>
+            <Link
+              to="/plants/$slug"
+              params={{ slug: plant.slug }}
+              search={filters}
+              className="catalog-plant-row"
+            >
+              <PlantArt plant={plant.slug} size={40} />
+              <span className="plant-row-copy">
+                <strong>
+                  <span className="plant-row-name">{plant.commonName}</span>
+                  {Boolean(plant.yours) && <span className="catalog-plant-kind">Yours</span>}
+                </strong>
+                <small>{metadata.join(' · ') || 'Growing details limited'}</small>
               </span>
-            </strong>
-            <small>
-              {formatSpacing(plant.spacingCm)} ·{' '}
-              {plant.daysToMaturity === null ? 'Maturity —' : `${plant.daysToMaturity} days`} ·{' '}
-              {zone
-                ? fitsUsdaZone(plant, Number(zone))
-                  ? 'Fits zone ' + zone
-                  : 'Fit not listed'
-                : plant.usdaZoneMin && plant.usdaZoneMax
-                  ? `Zones ${plant.usdaZoneMin}–${plant.usdaZoneMax}`
-                  : 'Zone —'}
-            </small>
+            </Link>
+            {missingPlacement(plant).length === 0 && (
+              <button
+                className="library-control library-add"
+                type="button"
+                aria-label={`Plant ${plant.commonName}`}
+                onClick={() => onPlant(plant)}
+              >
+                <Plus aria-hidden="true" size={19} />
+              </button>
+            )}
           </div>
-        </Link>
-      ))}
+        );
+      })}
       <div
         style={{ height: Math.max(0, (plants.length - viewport.end) * rowHeight) }}
         aria-hidden="true"
@@ -258,7 +421,12 @@ export function PlantDetailPage() {
   return <PlantDetails key={slug} slug={slug} />;
 }
 function PlantDetails({ slug }: { slug: string }) {
-  const { zone } = useContext(ZoneContext);
+  const filters = useSearch({ from: '/plants/$slug' });
+  const { zone: defaultZone } = useContext(ZoneContext);
+  const [calendarZone, setCalendarZone] = useState<string>();
+  const zone =
+    calendarZone ?? (filters.zone === 'all' ? defaultZone : (filters.zone ?? defaultZone));
+  const [choosingBed, setChoosingBed] = useState(false);
   const [detail, setDetail] = useState<Awaited<ReturnType<typeof loadCatalogPlant>> | null>(null);
   const [error, setError] = useState(false);
   const [field, setField] = useState<CareField>('spacingCm');
@@ -287,7 +455,7 @@ function PlantDetails({ slug }: { slug: string }) {
           title="Plant details unavailable"
           description="Check your connection and download the library again."
           action={
-            <Link to="/plants" className="not-found-link">
+            <Link to="/plants" search={filters} className="not-found-link">
               Back to plants
             </Link>
           }
@@ -342,17 +510,29 @@ function PlantDetails({ slug }: { slug: string }) {
     };
   };
   return (
-    <section className="app-screen plant-detail" aria-labelledby="plant-detail-title">
-      <Link to="/plants" className="text-link">
-        ← Plant library
+    <section
+      className="app-screen library-screen plant-detail"
+      aria-labelledby="plant-detail-title"
+    >
+      <Link to="/plants" search={filters} className="library-control library-back">
+        <span aria-hidden="true">←</span> Plant library
       </Link>
-      <p className="app-eyebrow">
-        {plant.category === 'unknown'
-          ? 'CATEGORY NOT LISTED'
-          : categoryLabel(plant.category).toUpperCase()}
-      </p>
-      <h1 id="plant-detail-title">{String(plant.commonName ?? slug)}</h1>
-      <p className="plant-botanical">{plant.botanicalName ?? 'Botanical name · Not listed'}</p>
+      <div className="library-plant-heading">
+        <PlantArt plant={slug} size={60} />
+        <div>
+          {plant.category !== 'unknown' && (
+            <p className="app-eyebrow">{categoryLabel(plant.category)}</p>
+          )}
+          <h1 id="plant-detail-title">{plant.commonName}</h1>
+          {plant.botanicalName && <p className="plant-botanical">{plant.botanicalName}</p>}
+        </div>
+      </div>
+      {missing.length === 0 && (
+        <Button type="button" className="library-plant-action" onClick={() => setChoosingBed(true)}>
+          <Plus size={19} aria-hidden="true" /> Plant in a bed
+        </Button>
+      )}
+      {choosingBed && <BedChooser plant={plant} onClose={() => setChoosingBed(false)} />}
       {missing.length > 0 && (
         <Card>
           <h2>Before you can place this plant</h2>
@@ -373,9 +553,26 @@ function PlantDetails({ slug }: { slug: string }) {
           </Button>
         </Card>
       )}
+      <section className="library-growing-details" aria-labelledby="growing-details-title">
+        <h2 id="growing-details-title">Growing details</h2>
+        <div className="plant-detail-grid">
+          {careFieldNames.map((key) => {
+            const { value, quality } = displayValue(key, plant[key]);
+            return (
+              <Card key={key} className="plant-detail-field">
+                <small>{fieldLabel(key)}</small>
+                <strong>{value}</strong>
+                <Chip tone={quality === 'not_listed' ? 'neutral' : 'success'}>
+                  {categoryLabel(quality)}
+                </Chip>
+              </Card>
+            );
+          })}
+        </div>
+      </section>
       <Card>
         <h2>Planting calendar</h2>
-        <ZonePicker />
+        <ZonePicker label="Planting calendar zone" value={zone} onChange={setCalendarZone} />
         {!zone ? (
           <p>Choose a zone to see planting windows.</p>
         ) : !calendar ? (
@@ -397,19 +594,6 @@ function PlantDetails({ slug }: { slug: string }) {
           </>
         )}
       </Card>
-      <div className="plant-detail-grid">
-        {careFieldNames.map((key) => (
-          <Card key={key} className="plant-detail-field">
-            <small>{fieldLabel(key)}</small>
-            <strong>{displayValue(key, plant[key]).value}</strong>
-            <Chip
-              tone={displayValue(key, plant[key]).quality === 'not_listed' ? 'neutral' : 'success'}
-            >
-              {categoryLabel(displayValue(key, plant[key]).quality)}
-            </Chip>
-          </Card>
-        ))}
-      </div>
       <Card>
         <h2>Growing relationships</h2>
         {detail.relations.length ? (
@@ -449,23 +633,66 @@ function PlantDetails({ slug }: { slug: string }) {
   );
 }
 
-function plantIcon(category: string): string {
-  const icons: Record<string, string> = {
-    tomato: '🍅',
-    herb: '🌿',
-    lettuce: '🥬',
-    brassica: '🥦',
-    bean: '🫘',
-    pepper: '🌶️',
-    allium: '🧅',
-    corn: '🌽',
-    cucumber: '🥒',
-    squash: '🎃',
-    melon: '🍈',
-    eggplant: '🍆',
-    'root-vegetable': '🥕',
-    flower: '🌼',
-    perennial: '🌱',
-  };
-  return icons[category] ?? '🌱';
+function BedChooser({ plant, onClose }: { plant: CatalogPlant; onClose: () => void }) {
+  const gardens = useSyncedRows('gardens');
+  const areas = useSyncedRows('areas');
+  const garden = gardens?.find((row) => !row.deletedAt);
+  const beds = areas?.filter((area) => area.gardenId === garden?.id && !area.deletedAt) ?? [];
+  const dialog = useRef<HTMLDialogElement>(null);
+
+  useEffect(() => {
+    dialog.current?.showModal();
+  }, []);
+
+  function close() {
+    dialog.current?.close();
+    onClose();
+  }
+
+  return (
+    <dialog
+      ref={dialog}
+      className="library-bed-dialog"
+      aria-labelledby="library-bed-title"
+      onCancel={(event) => {
+        event.preventDefault();
+        close();
+      }}
+    >
+      <div className="library-dialog-heading">
+        <h2 id="library-bed-title">Choose a bed</h2>
+        <button
+          type="button"
+          className="library-control library-add"
+          aria-label="Close bed chooser"
+          onClick={close}
+        >
+          <X aria-hidden="true" size={19} />
+        </button>
+      </div>
+      <p>Plant {plant.commonName}</p>
+      {!gardens || !areas ? (
+        <p role="status">Loading beds…</p>
+      ) : beds.length ? (
+        <ul className="library-bed-options">
+          {beds.map((bed) => (
+            <li key={bed.id}>
+              <Link
+                className="library-control"
+                to="/garden/area/$id"
+                params={{ id: bed.id }}
+                search={{ plant: plant.slug }}
+              >
+                {bed.name} <ChevronRight size={18} aria-hidden="true" />
+              </Link>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <Link className="library-control library-bed-setup" to={garden ? '/garden' : '/onboarding'}>
+          {garden ? 'Open your garden to add a bed' : 'Set up my garden'}
+        </Link>
+      )}
+    </dialog>
+  );
 }

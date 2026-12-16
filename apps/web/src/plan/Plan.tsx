@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
-import { Link, useNavigate } from '@tanstack/react-router';
-import { CalendarDays, ListChecks, Download } from 'lucide-react';
+import { getRouteApi, Link, useNavigate } from '@tanstack/react-router';
+import { CalendarDays, Download, Ellipsis, ListChecks, Plus } from 'lucide-react';
 import {
   calendarDayDifference,
   buildCalendarItems,
@@ -9,15 +9,29 @@ import {
   shiftCalendarDay,
 } from '@sproutscout/core';
 import { db, useSyncedRows } from '@sproutscout/local-db';
-import { isoDateSchema, type Garden, type Task, type Planting } from '@sproutscout/shared';
+import {
+  isoDateSchema,
+  taskTypeSchema,
+  type Garden,
+  type Task,
+  type Planting,
+} from '@sproutscout/shared';
 import { useBed } from '../garden/useBed.js';
-import { change, HistoryTools } from '../garden/history.js';
+import { change, HistoryTools, travel, useHistory } from '../garden/history.js';
 import { useSchedule } from '../garden/Schedule.js';
 import { setGardenDate } from '../garden/Timeline.js';
-import { taskTypeLabels } from './TaskAddSheet.js';
+import TaskAddSheet, { taskTypeLabels } from './TaskAddSheet.js';
 import TaskList from './TaskList.js';
-import Calendar from './Calendar.js';
+import Calendar, { calendarViews } from './Calendar.js';
 import './plan.css';
+
+const planRoute = getRouteApi('/plan');
+const headingDate = new Intl.DateTimeFormat('en', {
+  weekday: 'long',
+  month: 'short',
+  day: 'numeric',
+  timeZone: 'UTC',
+});
 
 export default function Plan() {
   const gardens = useSyncedRows('gardens');
@@ -38,9 +52,33 @@ export default function Plan() {
 
 function GardenPlan({ garden }: { garden: Garden }) {
   const navigate = useNavigate();
-  const [calendar, showCalendar] = useState(false);
-  const [taskId, open] = useState<string | null>(null);
+  const search: Record<string, unknown> = planRoute.useSearch();
+  const calendar = search.panel === 'calendar';
+  const view = calendarViews.find((name) => name === search.view) ?? 'Season';
+  const tools = useRef<HTMLDialogElement>(null);
+  const [adding, setAdding] = useState(false);
+  const [taskId, setTaskId] = useState<string | null>(null);
   const [today, setToday] = useState(() => calendarToday(garden.timezone));
+  const notice = useHistory((history) => history.notice);
+  const historyError = useHistory((history) => history.error);
+  function updateSearch(fields: Record<string, string | undefined>) {
+    void navigate({
+      to: '/plan',
+      search: (previous: Record<string, unknown>) => ({ ...previous, ...fields }),
+      resetScroll: false,
+    });
+  }
+  function open(id: string | null) {
+    if (typeof search.task === 'string') {
+      void navigate({
+        to: '/plan',
+        search: (previous: Record<string, unknown>) => ({ ...previous, task: undefined }),
+        replace: true,
+        resetScroll: false,
+      });
+    }
+    setTaskId(id);
+  }
   useEffect(() => {
     const refresh = () => setToday(calendarToday(garden.timezone));
     const timer = setInterval(refresh, 60000);
@@ -63,7 +101,7 @@ function GardenPlan({ garden }: { garden: Garden }) {
     (t) =>
       !t.deletedAt && !t.recurrence && t.gardenId === garden.id && (!t.areaId || ids.has(t.areaId)),
   );
-  const active = tasks.find((t) => t.id === taskId);
+  const active = tasks.find((t) => t.id === (taskId ?? search.task));
   const schedule = useSchedule(garden, plants);
   const [error, setError] = useState('');
   function openPlanting(id: string) {
@@ -152,43 +190,115 @@ function GardenPlan({ garden }: { garden: Garden }) {
   const common = { garden, areas, plantings, tasks, plants, today, onOpenTask: open };
   return (
     <section className="studio plan">
-      {!calendar && (
-        <>
-          <div className="bar">
-            <div>
-              <p className="eyebrow">{garden.name}</p>
-              <h1>Garden plan</h1>
-            </div>
-            <HistoryTools />
-          </div>
-          <div className="plan-tabs">
-            <button aria-pressed={!calendar} onClick={() => showCalendar(false)}>
-              <ListChecks />
-              Tasks
+      <header className="plan-heading">
+        <div>
+          <h1>Garden plan</h1>
+          <p>
+            {garden.name} · <time dateTime={today}>{headingDate.format(Date.parse(today))}</time>
+          </p>
+        </div>
+        <div className="plan-heading-actions">
+          {!calendar && (
+            <button type="button" className="primary" onClick={() => setAdding(true)}>
+              <Plus aria-hidden="true" /> Add task
             </button>
-            <button aria-pressed={calendar} onClick={() => showCalendar(true)}>
-              <CalendarDays />
-              Calendar
+          )}
+          <button
+            type="button"
+            className="icon"
+            aria-label={calendar ? 'Calendar views and tools' : 'Plan tools'}
+            title={calendar ? 'Calendar views and tools' : 'Plan tools'}
+            aria-haspopup="dialog"
+            onClick={() => tools.current?.showModal()}
+          >
+            <Ellipsis aria-hidden="true" />
+          </button>
+        </div>
+      </header>
+      <div className="plan-tabs" role="group" aria-label="Plan view">
+        <button
+          aria-pressed={!calendar}
+          onClick={() => calendar && updateSearch({ panel: undefined })}
+        >
+          <ListChecks aria-hidden="true" />
+          Tasks
+        </button>
+        <button
+          aria-pressed={calendar}
+          onClick={() => !calendar && updateSearch({ panel: 'calendar' })}
+        >
+          <CalendarDays aria-hidden="true" />
+          Calendar
+        </button>
+      </div>
+      <dialog
+        className="history-sheet plan-tools-dialog"
+        ref={tools}
+        aria-label={calendar ? 'Calendar views and tools' : 'Plan tools'}
+      >
+        <div className="bar">
+          <h2>{calendar ? 'Calendar view' : 'Plan tools'}</h2>
+          <button onClick={() => tools.current?.close()}>Close</button>
+        </div>
+        {calendar &&
+          calendarViews.map((name) => (
+            <button
+              key={name}
+              aria-pressed={view === name}
+              onClick={() => {
+                if (view !== name) updateSearch({ view: name === 'Season' ? undefined : name });
+                tools.current?.close();
+              }}
+            >
+              {name}
             </button>
-            <button aria-label="Export calendar" title="Download iCalendar" onClick={download}>
-              <Download />
-            </button>
-          </div>
-        </>
+          ))}
+        <button
+          onClick={() => {
+            download();
+            tools.current?.close();
+          }}
+        >
+          <Download aria-hidden="true" /> Export calendar
+        </button>
+        <HistoryTools />
+      </dialog>
+      {historyError && (
+        <p className="garden-toast" role="alert">
+          {historyError}
+        </p>
+      )}
+      {notice && (
+        <div className="garden-toast" role="status">
+          {notice}
+          <button onClick={() => void travel()}>Undo</button>
+        </div>
       )}
       {scheduleError && <p role="alert">Could not refresh missing tasks. Reload to retry.</p>}
       {error && <p role="alert">{error}</p>}
       {calendar ? (
         <Calendar
-          onTasks={() => showCalendar(false)}
-          onExport={download}
           {...common}
+          view={view}
+          date={isoDateSchema.safeParse(search.date).data ?? today}
+          seasonStart={isoDateSchema.safeParse(search.seasonStart).data}
+          seasonType={taskTypeSchema.safeParse(search.seasonType).data}
+          onDate={(date) => updateSearch({ date })}
+          onSeasonStart={(seasonStart) => updateSearch({ seasonStart })}
+          onSeasonType={(seasonType) => updateSearch({ seasonType })}
           onOpenPlanting={openPlanting}
           onReschedule={reschedule}
         />
       ) : (
-        <TaskList {...common} />
+        <TaskList
+          {...common}
+          areaFilter={areas.find((area) => area.id === search.area)?.id ?? ''}
+          typeFilter={taskTypeSchema.safeParse(search.type).data}
+          onAreaFilter={(area) => updateSearch({ area: area || undefined })}
+          onTypeFilter={(type) => updateSearch({ type: type || undefined })}
+        />
       )}
+      {adding && <TaskAddSheet {...common} onClose={() => setAdding(false)} />}
       {active && (
         <TaskDetails
           key={active.id}

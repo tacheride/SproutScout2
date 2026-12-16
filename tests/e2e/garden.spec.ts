@@ -48,6 +48,7 @@ test('five areas persist with shapes, movement, rotation, rename and undo', asyn
     await page.getByLabel('Shape').selectOption(shape);
     await click('Save area');
   }
+  await click('Edit layout');
   await click('Move right');
   await click('Rotate area');
   await click('Edit');
@@ -70,7 +71,7 @@ test('five areas persist with shapes, movement, rotation, rename and undo', asyn
 
 async function openBed(page: Page) {
   await setup(page);
-  await page.getByRole('link', { name: 'Open area' }).click();
+  await page.getByRole('link', { name: 'Open bed' }).click();
   await expect(page.locator('.soil')).toBeVisible();
 }
 test('touch zoom and viewport limits', async ({ page, browserName }) => {
@@ -103,7 +104,7 @@ test('touch zoom and viewport limits', async ({ page, browserName }) => {
 });
 
 async function choosePlant(page: Page, name: string) {
-  await page.getByRole('button', { name: 'Plant', exact: true }).click();
+  await page.getByRole('button', { name: /^(Choose a plant|Plant)$/ }).click();
   await page.getByLabel('Find a plant').fill(name);
   await page
     .getByRole('button', { name: 'Choose ' + name, exact: true })
@@ -112,6 +113,7 @@ async function choosePlant(page: Page, name: string) {
 }
 async function datesForTest(page: Page) {
   await page.getByLabel('Plant date', { exact: true }).fill('2026-05-01');
+  await page.getByText('Placement options', { exact: true }).click();
   await page.getByLabel('Harvest end', { exact: true }).fill('2026-06-01');
 }
 test('three plants show live conflicts', async ({ page }, info) => {
@@ -224,6 +226,7 @@ test('inspector snaps and persists planting edits', async ({ page, browserName }
 test('keyboard placement and move with grayscale list', async ({ page }, info) => {
   await openBed(page);
   await page.setViewportSize({ width: 1320, height: 920 });
+  await page.getByRole('button', { name: /^(Choose a plant|Plant)$/ }).click();
   const search = page.getByLabel('Find a plant');
   await search.focus();
   await page.keyboard.type('Cherokee Purple');
@@ -251,6 +254,7 @@ test('keyboard placement and move with grayscale list', async ({ page }, info) =
 });
 
 test('grid fills a 4 by 8 bed as one edit', async ({ page }) => {
+  await page.clock.setFixedTime(new Date('2026-05-12T15:00:00Z'));
   await openBed(page);
   test.setTimeout(60000);
   await choosePlant(page, 'Koji');
@@ -268,6 +272,12 @@ test('grid fills a 4 by 8 bed as one edit', async ({ page }) => {
   await expect(history).toContainText('Filled 32 spots');
   await history.getByRole('button', { name: 'Redo' }).click();
   await expect(plants).toHaveCount(32, { timeout: 15000 });
+  await history.getByRole('button', { name: 'Close' }).click();
+  await page.getByRole('link', { name: 'Back to yard' }).click();
+  const first = page.locator('.today-item').first();
+  await expect(first).toContainText('32 left');
+  await first.getByRole('button', { name: /Complete one of 32 tasks/ }).click();
+  await expect(first).toContainText('31 left');
 });
 
 test('tomato schedule previews a week shift and travels with the planting', async ({ page }) => {
@@ -376,6 +386,7 @@ test('season calendar filters by scheduled task types and shows planting details
   await openBed(page);
   await choosePlant(page, 'Cherokee Purple');
   await page.getByLabel('Plant date', { exact: true }).fill('2026-05-22');
+  await page.getByText('Placement options', { exact: true }).click();
   await page.getByLabel('Harvest end', { exact: true }).fill('2026-08-31');
   await page.getByRole('button', { name: 'Place here' }).click();
   await expect(page.locator('.bed-inspector')).toBeVisible();
@@ -441,16 +452,19 @@ test('six lettuce succession rounds undo together and schedule planting and harv
   await page.getByRole('link', { name: 'Plan', exact: true }).click();
   await click('Calendar');
   const cards = page.locator('.crop-card');
-  await expect(cards).toHaveCount(6);
-  for (const card of await cards.all()) await card.locator('summary').click();
+  await expect(cards).toHaveCount(1);
+  await expect(cards).toContainText('6 rounds');
+  await cards.locator('summary').click();
+  const rounds = cards.locator('.season-round');
+  await expect(rounds).toHaveCount(6);
   await expect(cards.locator('.season-task')).toHaveCount(17);
-  await expect(cards.first().locator('.season-task time')).toHaveText([
+  await expect(rounds.first().locator('.season-task time')).toHaveText([
     'Apr 15',
     'Jun 4',
     'Jun 18',
   ]);
-  await expect(cards.last().locator('.season-task time')).toHaveText(['Jun 4', 'Jul 24']);
-  await expect(page.locator('.season-extras')).toHaveCount(0);
+  await expect(rounds.last().locator('.season-task time')).toHaveText(['Jun 4', 'Jul 24']);
+  await expect(page.locator('.season-extras:not(.season-upcoming)')).toHaveCount(0);
   await click('Next four months');
   await expect(cards).toHaveCount(1);
   await expect(cards.locator('.season-task')).toContainText('Clear');
@@ -463,6 +477,7 @@ test('rotation links last year’s potato from tomato preview and inspector with
   const click = (name: string) => page.getByRole('button', { name, exact: true }).click();
   await choosePlant(page, 'Yukon Gold Potato');
   await page.getByLabel('Plant date', { exact: true }).fill('2025-05-01');
+  await page.getByText('Placement options', { exact: true }).click();
   await page.getByLabel('Harvest end', { exact: true }).fill('2025-08-10');
   await click('Place here');
   await click('Close inspector');
@@ -474,4 +489,65 @@ test('rotation links last year’s potato from tomato preview and inspector with
   await click('Expand inspector');
   await earlier.click();
   await expect(page.locator('.bed-inspector')).toContainText('Yukon Gold Potato');
+});
+
+test('map first actions stay above navigation on phones and beside the map on desktop', async ({
+  page,
+}) => {
+  await page.clock.setFixedTime(new Date('2026-05-12T15:00:00Z'));
+  await setup(page);
+  const widths = [
+    [320, 640],
+    [390, 844],
+    [1280, 800],
+  ] as const;
+  async function reachable(label: string, role: 'link' | 'button') {
+    const target = page.getByRole(role, { name: label, exact: true });
+    await expect(target).toBeVisible();
+    for (const [width, height] of widths) {
+      await page.setViewportSize({ width, height });
+      await expect
+        .poll(
+          () =>
+            target.evaluate((el) => {
+              const rect = el.getBoundingClientRect();
+              return (
+                document.documentElement.scrollWidth <= innerWidth &&
+                rect.top >= 0 &&
+                rect.bottom <= innerHeight &&
+                [0.1, 0.5, 0.9].every((f) =>
+                  [0.1, 0.9].every((y) =>
+                    el.contains(
+                      document.elementFromPoint(rect.x + rect.width * f, rect.y + rect.height * y),
+                    ),
+                  ),
+                )
+              );
+            }),
+          { message: label + ' should be fully reachable at ' + width + 'px' },
+        )
+        .toBe(true);
+    }
+    await page.setViewportSize({ width: 390, height: 844 });
+  }
+  await reachable('Open bed', 'link');
+  await page.getByRole('link', { name: 'Open bed' }).click();
+  await choosePlant(page, 'Red Leaf Lettuce');
+  await reachable('Place here', 'button');
+  await page.getByRole('button', { name: 'Plan succession' }).click();
+  await page.getByLabel('First planting date').fill('2026-05-12');
+  await page.getByRole('button', { name: 'Preview rounds' }).click();
+  await reachable('Apply 6 rounds', 'button');
+  await page.getByRole('button', { name: 'Apply 6 rounds' }).click();
+  await expect(page.locator('.bed-tools')).toContainText('6 plantings');
+  await page.getByRole('link', { name: 'Back to yard' }).click();
+  const complete = page.getByRole('button', { name: 'Complete Plant Red Leaf Lettuce' });
+  await complete.click();
+  await expect(complete).toHaveCount(0);
+  await page.getByRole('button', { name: 'Undo last edit' }).click();
+  await expect(complete).toBeVisible();
+  await page.locator('.yard-task').first().click();
+  await expect(page.getByRole('dialog', { name: 'Task details' })).toContainText(
+    'Red Leaf Lettuce',
+  );
 });

@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import type { Round, RegionPattern } from '@sproutscout/core';
+import { PlantArt } from '../PlantArt.js';
 import { readout, type Draft } from './PlacementPanel.js';
 
 export type Series = {
@@ -35,16 +36,15 @@ export function Succession({
   );
   return (
     <section className="garden-form placement-panel" aria-label="Succession planner">
-      <h2>Succession planting</h2>
-      <strong>
-        {draft.plant.commonName} · {area}
-      </strong>
-      <small>
-        {draft.plan.method === 'direct' ? 'Direct sow' : 'Transplant'} ·{' '}
-        {draft.plant.daysToMaturity
-          ? Math.round(draft.plant.daysToMaturity) + ' days to maturity'
-          : 'Maturity unknown'}
-      </small>
+      <header className="editor-card-heading">
+        <PlantArt plant={draft.plant.slug} size={40} />
+        <div>
+          <h2>Succession planting</h2>
+          <small>
+            {draft.plant.commonName} · {area}
+          </small>
+        </div>
+      </header>
       <form
         className="series-form"
         hidden={!!proposal.length}
@@ -59,10 +59,19 @@ export function Succession({
           });
         }}
       >
-        <label>
-          First planting date
-          <input name="start" type="date" required defaultValue={draft.plan.start} />
-        </label>
+        <div className="pair">
+          <label>
+            First planting date
+            <input name="start" type="date" required defaultValue={draft.plan.start} />
+          </label>
+          <label>
+            Layout
+            <select name="pattern">
+              <option value="grid">Grid</option>
+              <option value="staggered">Staggered</option>
+            </select>
+          </label>
+        </div>
         <div className="pair">
           <label>
             Interval (days)
@@ -73,15 +82,8 @@ export function Succession({
             <input name="rounds" type="number" required min="1" max="12" defaultValue="6" />
           </label>
         </div>
-        <label>
-          Layout
-          <select name="pattern">
-            <option value="grid">Grid</option>
-            <option value="staggered">Staggered</option>
-          </select>
-        </label>
         {error && <p role="alert">{error}</p>}
-        <div className="row">
+        <div className="row editor-actions">
           <button type="button" onClick={back}>
             Back
           </button>
@@ -94,27 +96,7 @@ export function Succession({
           <h3>
             {ready.length} of {proposal.length} rounds fit
           </h3>
-          <small>{[...flags].join(' · ')}</small>
-          {new Set(ready.map((r) => r.point?.x + ',' + r.point?.y)).size < ready.length && (
-            <small>× marks how many rounds share a spot at different times.</small>
-          )}
-          <ol className="series-list">
-            {proposal.map((r) => (
-              <li key={r.number}>
-                <strong>{r.start}</strong> · {r.point ? readout(r.point, metric) : 'Skipped'}
-                <small>
-                  Harvest {r.harvest} – {r.end}
-                </small>
-                {r.reason && <strong>{r.reason}</strong>}
-                {r.flags
-                  .filter((f) => !flags.has(f))
-                  .map((f) => (
-                    <small key={f}>{f}</small>
-                  ))}
-              </li>
-            ))}
-          </ol>
-          <div className="row">
+          <div className="row editor-actions">
             <button disabled={busy} onClick={() => review(null)}>
               Edit rounds
             </button>
@@ -134,6 +116,27 @@ export function Succession({
               Apply {ready.length} {ready.length === 1 ? 'round' : 'rounds'}
             </button>
           </div>
+          {flags.size > 0 && <small>{[...flags].join(' · ')}</small>}
+          {new Set(ready.map((r) => r.point?.x + ',' + r.point?.y)).size < ready.length && (
+            <small>× marks how many rounds share a spot at different times.</small>
+          )}
+          <ol className="series-list" aria-label="Round dates">
+            {proposal.map((r) => (
+              <li key={r.number}>
+                <strong>Round {r.number}</strong>
+                <small>
+                  Plant {r.start} · Harvest {r.harvest} – {r.end}
+                </small>
+                <small>{r.point ? readout(r.point, metric) : 'Skipped'}</small>
+                {r.reason && <strong>{r.reason}</strong>}
+                {r.flags
+                  .filter((f) => !flags.has(f))
+                  .map((f) => (
+                    <small key={f}>{f}</small>
+                  ))}
+              </li>
+            ))}
+          </ol>
         </>
       )}
     </section>

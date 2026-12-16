@@ -1,12 +1,13 @@
 import { Succession } from './Succession.js';
 import { bedFill, proposeSuccession } from '@sproutscout/core';
 import { Inspector } from './Inspector.js';
-import { useEffect, useRef, useState, useMemo } from 'react';
-import { Link } from '@tanstack/react-router';
+import { useCallback, useEffect, useRef, useState, useMemo } from 'react';
+import { Link, useNavigate, useSearch } from '@tanstack/react-router';
 import type { Garden, Area, Planting } from '@sproutscout/shared';
 import { newId, useSyncedRows } from '@sproutscout/local-db';
 import { occupancy, checkPlacement, snapToGrid, type Point } from '@sproutscout/core';
-import { Plus } from 'lucide-react';
+import { ArrowLeft, Plus } from 'lucide-react';
+import { PlantArt } from '../PlantArt.js';
 import type { CatalogPlant } from '../catalog-client.js';
 import { dimensions, describe } from './Yard.js';
 import { Viewport } from './Viewport.js';
@@ -19,6 +20,7 @@ import { Picker } from './Picker.js';
 import { useSchedule } from './Schedule.js';
 import { HistoryTools } from './history.js';
 import { planDates, suggestDates } from './dates.js';
+import './editor.css';
 
 const emptyPreview: { point: Point; valid: boolean }[] = [];
 const emptyRegion: Point[] = [];
@@ -36,17 +38,20 @@ export default function Designer(props: Props) {
         <Link to="/garden">Back to yard</Link>
       </section>
     );
-  return <Editor {...props} area={area} />;
+  return <Editor key={area.id} {...props} area={area} />;
 }
 function Editor({ area, garden, metric }: { area: Area; garden: Garden; metric: boolean }) {
   const date = useGardenDate(garden);
   const bed = useBed(area, date, garden);
+  const navigate = useNavigate({ from: '/garden/area/$id' });
+  const requestedPlant = useSearch({ from: '/garden/area/$id', select: (search) => search.plant });
   const [selected, select] = useState<string | null>(() =>
     new URLSearchParams(window.location.search).get('planting'),
   );
   const { change, dialog } = useSchedule(garden, bed.lookup);
   const [picking, pick] = useState(false);
   const [draft, update] = useState<Draft | null>(null);
+  const map = useRef<HTMLDivElement>(null);
   const { w, h } = dimensions(area);
   const shape = useMemo(() => shapeOf(area), [area]);
   const series = draft?.series;
@@ -103,24 +108,41 @@ function Editor({ area, garden, metric }: { area: Area; garden: Garden; metric: 
       </div>
     );
   }
-  function choose(plant: CatalogPlant) {
-    const zone = String(parseInt(garden.hardinessZone ?? '', 10));
-    const calendar = plant.zoneCalendars?.[zone] as
-      { directSow?: unknown; transplant?: unknown } | undefined;
-    const method =
-      plant.lifeCycle === 'perennial'
-        ? 'perennial_set'
-        : !calendar?.directSow && calendar?.transplant
-          ? 'transplant'
-          : 'direct';
-    pick(false);
-    select(null);
-    update({
-      plant,
-      point: { x: w / 2, y: h / 2 },
-      plan: suggestDates(plant, garden.hardinessZone, date, method),
+  const choose = useCallback(
+    (plant: CatalogPlant) => {
+      const zone = String(parseInt(garden.hardinessZone ?? '', 10));
+      const calendar = plant.zoneCalendars?.[zone] as
+        { directSow?: unknown; transplant?: unknown } | undefined;
+      const method =
+        plant.lifeCycle === 'perennial'
+          ? 'perennial_set'
+          : !calendar?.directSow && calendar?.transplant
+            ? 'transplant'
+            : 'direct';
+      pick(false);
+      select(null);
+      update({
+        plant,
+        point: { x: w / 2, y: h / 2 },
+        plan: suggestDates(plant, garden.hardinessZone, date, method),
+      });
+    },
+    [date, garden.hardinessZone, h, w],
+  );
+  useEffect(() => {
+    if (!requestedPlant || bed.loading || bed.failed) return;
+    const plant = bed.plants.find((candidate) => candidate.slug === requestedPlant);
+    if (plant?.spacingCm) choose(plant);
+    else pick(true);
+    void navigate({
+      to: '/garden/area/$id',
+      params: { id: area.id },
+      replace: true,
+      resetScroll: false,
+      search: (search: { planting?: string }) =>
+        search.planting ? { planting: search.planting } : {},
     });
-  }
+  }, [requestedPlant, area.id, bed.loading, bed.failed, bed.plants, choose, navigate]);
   const [snapEnabled, snapToggle] = useState(true);
   const [dragging, drag] = useState(false);
   function startEdit(id: string, copy = false) {
@@ -319,20 +341,10 @@ function Editor({ area, garden, metric }: { area: Area; garden: Garden; metric: 
   }
   const [layers, toggle] = useState(defaultLayers);
   const [list, showList] = useState(false);
+  const listPanel = useRef<HTMLElement>(null);
   useEffect(() => {
-    if (list) map.current?.querySelector('.planting-list')?.scrollIntoView({ block: 'nearest' });
+    if (list) listPanel.current?.scrollIntoView({ block: 'nearest' });
   }, [list]);
-  const [wide, resize] = useState(() => window.matchMedia('(min-width:1100px)').matches);
-  const map = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    const query = window.matchMedia('(min-width:1100px)');
-    const sync = () => {
-      resize(query.matches);
-      pick(false);
-    };
-    query.addEventListener('change', sync);
-    return () => query.removeEventListener('change', sync);
-  }, []);
   const placing = !!draft;
   useEffect(() => {
     if (placing && !dragging) map.current?.focus({ preventScroll: true });
@@ -381,39 +393,26 @@ function Editor({ area, garden, metric }: { area: Area; garden: Garden; metric: 
     );
   if (bed.loading) return <p role="status">Loading your bed…</p>;
   return (
-    <section className="studio designer" data-garden-date={date}>
+    <section className="studio designer" data-garden-date={date} data-placing={placing}>
       {dialog}
       {bed.scheduleError && (
         <p role="alert">Could not refresh missing tasks. Reopen this area to retry.</p>
       )}
-      <div className="bar bed-heading">
-        <Link to="/garden">← Yard</Link>
+      <div className="bed-heading">
+        <Link to="/garden" className="icon" aria-label="Back to yard">
+          <ArrowLeft aria-hidden="true" />
+        </Link>
         <div>
           <h1>{area.name}</h1>
           <small>{describe(area, metric)}</small>
         </div>
-        <button
-          className="primary"
-          onClick={() =>
-            wide
-              ? document.querySelector<HTMLInputElement>('.picker-inline input')?.focus()
-              : pick(true)
-          }
-        >
-          <Plus />
-          Plant
-        </button>
+        {active && !draft && (
+          <button className="primary" onClick={() => pick(true)}>
+            <Plus aria-hidden="true" /> Plant
+          </button>
+        )}
       </div>
       <div className="workspace">
-        {wide && (
-          <Picker
-            inline
-            plants={bed.plants}
-            metric={metric}
-            onChoose={choose}
-            onClose={() => map.current?.focus()}
-          />
-        )}
         <div
           className="map-panel"
           ref={map}
@@ -469,18 +468,23 @@ function Editor({ area, garden, metric }: { area: Area; garden: Garden; metric: 
               {reticle.label} · {readout(reticle.point, metric)}
             </output>
           )}
+          <small className="bed-map-caption">
+            {planning
+              ? 'Succession preview'
+              : draft
+                ? draft.fill
+                  ? 'Tap soil to add corners'
+                  : 'Tap soil to move the target'
+                : 'Select a plant on the map to inspect it.'}
+          </small>
+        </div>
+        <div className="bed-map-tools">
           <div className="bar bed-tools">
             <button aria-pressed={snapEnabled} onClick={() => snapToggle(!snapEnabled)}>
               Snap {snapEnabled ? 'on' : 'off'}
             </button>
             <small>
-              {planning
-                ? 'Succession preview'
-                : draft
-                  ? draft.fill
-                    ? 'Tap soil to add corners'
-                    : 'Tap soil to move the target'
-                  : bed.markers.length + (bed.markers.length === 1 ? ' planting' : ' plantings')}
+              {bed.markers.length} {bed.markers.length === 1 ? 'planting' : 'plantings'}
             </small>
             <HistoryTools />
           </div>
@@ -512,7 +516,7 @@ function Editor({ area, garden, metric }: { area: Area; garden: Garden; metric: 
             </details>
           </div>
           {list && (
-            <section aria-label="Plantings" className="planting-list">
+            <section aria-label="Plantings" className="planting-list" ref={listPanel}>
               {!bed.markers.length && <p>No plantings yet.</p>}
               {bed.markers.map((m) => (
                 <button
@@ -544,7 +548,7 @@ function Editor({ area, garden, metric }: { area: Area; garden: Garden; metric: 
               apply={applySeries}
               review={(options) => {
                 update({ ...draft, series: options });
-                if (options) map.current?.scrollIntoView({ block: 'start' });
+                if (options) map.current?.scrollIntoView({ block: 'nearest' });
               }}
               back={() => {
                 const next = { ...draft };
@@ -556,6 +560,8 @@ function Editor({ area, garden, metric }: { area: Area; garden: Garden; metric: 
             <PlacementPanel
               rotation={rotation(report.rotationWarnings)}
               {...{ draft, update, report, fillStats, metric, date, garden, area, nudge, place }}
+              choosePlant={() => pick(true)}
+              showMap={() => map.current?.scrollIntoView({ block: 'nearest' })}
               cancel={() => update(null)}
             />
           ) : active ? (
@@ -575,11 +581,26 @@ function Editor({ area, garden, metric }: { area: Area; garden: Garden; metric: 
               }
             />
           ) : (
-            <p className="muted">
-              {bed.markers.length
-                ? 'Select a planting to inspect it.'
-                : 'Choose + Plant to start filling your bed.'}
-            </p>
+            <>
+              <button className="primary bed-choose" onClick={() => pick(true)}>
+                <Plus aria-hidden="true" /> Choose a plant
+              </button>
+              <section className="bed-growing">
+                <h2>Growing here</h2>
+                {!bed.markers.length && <p className="muted">No plantings yet.</p>}
+                {bed.markers.slice(0, 4).map(({ row, plant, point }) => (
+                  <button key={row.id} onClick={() => select(row.id)}>
+                    <PlantArt plant={plant.slug} size={32} />
+                    {row.label || plant.commonName} · {readout(point, metric)}
+                  </button>
+                ))}
+                {bed.markers.length > 4 && (
+                  <button onClick={() => showList(true)}>
+                    View all {bed.markers.length} plantings
+                  </button>
+                )}
+              </section>
+            </>
           )}
         </div>
         {picking && (

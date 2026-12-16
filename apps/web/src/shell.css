@@ -9,7 +9,7 @@
     'Segoe UI',
     sans-serif;
   color: #eef2ef;
-  background: #0e1310;
+  background: #101915;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
 }
@@ -44,64 +44,55 @@ a {
 }
 
 .garden-app-shell {
-  --shell-bg: #0e1310;
-  --shell-surface: #171f1a;
+  --shell-bg: #101915;
+  --shell-surface: #1a2720;
   --shell-raised: #202a23;
-  --shell-border: #2d3930;
+  --shell-border: #34483f;
   --shell-text: #eef2ef;
   --shell-muted: #aab6ac;
-  --shell-green: #6ee7ad;
-  min-height: 100vh;
+  --shell-green: #86e3b9;
+  --timeline-height: 0px;
+  --timeline-nav-offset: 76px;
+  background: var(--shell-bg);
   min-height: 100dvh;
   padding: env(safe-area-inset-top) 18px calc(100px + env(safe-area-inset-bottom));
   color: var(--shell-text);
 }
 .app-header {
-  display: flex;
-  max-width: 540px;
-  height: 66px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
-  justify-content: space-between;
-  margin: 0 auto;
-  border-bottom: 1px solid #ffffff12;
+  min-height: 64px;
+  padding-block: 7px;
+  border-bottom: 1px solid var(--shell-border);
+}
+.app-header,
+.app-content {
+  max-width: 600px;
+  margin-inline: auto;
 }
 .app-brand {
-  display: flex;
+  display: inline-flex;
   align-items: center;
-  gap: 10px;
+  gap: 7px;
+  min-height: 48px;
+  width: fit-content;
   color: inherit;
   text-decoration: none;
+  font-size: 18px;
+  letter-spacing: -0.55px;
 }
-.app-brand-mark {
-  display: grid;
-  width: 40px;
-  height: 40px;
-  place-items: center;
-  color: var(--shell-green);
-  border: 1px solid #42624d;
-  border-radius: 14px;
-  font-size: 23px;
+.app-brand img {
+  border-radius: 13px;
+  object-fit: contain;
 }
-.app-brand strong,
-.app-brand small {
-  display: block;
-}
-.app-brand strong {
-  font-size: 15px;
-  letter-spacing: -0.35px;
-}
-.app-brand small {
-  margin-top: 2px;
+.header-profile {
+  font-size: 14px;
   color: var(--shell-muted);
-  font-size: 12px;
-}
-.weather-button {
-  color: #f3cf76 !important;
-  font-size: 19px !important;
-}
-.app-content {
-  max-width: 540px;
-  margin: 0 auto;
+  max-width: 35vw;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 .app-screen {
   padding: 23px 0 12px;
@@ -391,38 +382,40 @@ a {
 .app-bottom-nav {
   position: fixed;
   z-index: 5;
-  right: 0;
-  bottom: 0;
-  left: 0;
+  inset: auto 0 0;
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  width: min(100%, 576px);
-  margin: 0 auto;
-  padding: 6px 12px calc(7px + env(safe-area-inset-bottom));
-  background: #111813ed;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  padding: 8px max(4px, calc((100% - 620px) / 2)) calc(8px + env(safe-area-inset-bottom));
+  background: var(--shell-surface);
   border-top: 1px solid var(--shell-border);
-  backdrop-filter: blur(18px);
 }
 .app-nav-item {
   display: flex;
-  min-height: 50px;
+  min-height: 59px;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 2px;
-  color: #9eaaa0;
-  border-radius: 11px;
+  gap: 3px;
   font-size: 12px;
   text-decoration: none;
+  color: var(--shell-muted);
+  border-radius: 16px;
+  font-weight: 500;
 }
 .app-nav-icon {
-  font-size: 20px;
-  line-height: 23px;
+  border-radius: 24px;
+  display: grid;
+  place-items: center;
+  width: 58px;
+  height: 31px;
 }
 .app-nav-item[aria-current='page'] {
   color: var(--shell-green);
-  background: #1c2c20;
-  font-weight: 750;
+  font-weight: 700;
+}
+.app-nav-item[aria-current='page'] .app-nav-icon,
+.app-nav-item:hover .app-nav-icon {
+  background: color-mix(in srgb, var(--shell-green) 17%, var(--shell-surface));
 }
 .plant-filter-row {
   display: flex;
@@ -819,22 +812,50 @@ a {
   color: var(--shell-green);
 }
 
-@media (min-width: 700px) {
+html {
+  scroll-padding-bottom: calc(88px + env(safe-area-inset-bottom));
+}
+@media (max-width: 360px) {
   .garden-app-shell {
-    max-width: 640px;
-    margin: 24px auto;
-    padding-bottom: 100px;
-    border: 1px solid var(--shell-border);
-    border-radius: 24px;
-    background: #101612;
+    padding-inline: 12px;
+  }
+  .app-brand {
+    font-size: 16px;
+    gap: 4px;
+  }
+  .app-brand img {
+    width: 34px;
+    height: 34px;
+  }
+}
+@media (min-width: 768px) {
+  .app-header,
+  .app-content {
+    max-width: 1180px;
+  }
+  .setup,
+  .more-page {
+    max-width: 570px;
+    margin: auto;
+  }
+}
+@media (min-width: 1000px) {
+  html {
+    scroll-padding-bottom: 16px;
+  }
+  .garden-app-shell {
+    padding: env(safe-area-inset-top) 28px 32px 116px;
+    --timeline-nav-offset: 0px;
   }
   .app-bottom-nav {
-    bottom: 24px;
-    border: 1px solid var(--shell-border);
-    border-radius: 0 0 24px 24px;
-  }
-  .garden-illustration {
-    height: 235px;
+    inset: 0 auto 0 0;
+    display: flex;
+    width: 88px;
+    flex-direction: column;
+    gap: 20px;
+    padding: 20px 6px;
+    border: 0;
+    border-right: 1px solid var(--shell-border);
   }
 }
 @media (prefers-reduced-motion: reduce) {

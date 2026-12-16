@@ -1,11 +1,27 @@
 .plan-task-list {
   display: grid;
-  gap: 14px;
+  gap: 10px;
   min-width: 0;
 }
 
-.plan-task-list .plan-task-heading h2 {
-  font-size: 21px;
+.plan-task-toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.plan-task-toolbar > .row {
+  min-width: 0;
+}
+
+.plan-task-toolbar .row button {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+.plan-task-toolbar > button {
+  flex: none;
 }
 
 .plan-task-list .plan-task-select-bar {
@@ -25,7 +41,7 @@
 .plan-task-done summary {
   margin: 0 0 7px;
   color: var(--shell-text);
-  font-size: 14px;
+  font-size: 16px;
   font-weight: 750;
 }
 
@@ -72,13 +88,25 @@
   align-items: start;
   column-gap: 6px;
   min-width: 0;
-  padding: 5px 7px 7px;
+  padding: 4px 6px 7px;
   border: 1px solid var(--shell-border);
   border-radius: inherit;
   background: var(--shell-surface);
   touch-action: pan-y pinch-zoom;
   user-select: none;
   -webkit-touch-callout: none;
+}
+
+.plan-task-art {
+  grid-area: select;
+  align-self: center;
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  background: var(--shell-raised);
+  color: var(--shell-green);
 }
 
 .plan-task-row-content[data-selected='true'] {
@@ -91,7 +119,7 @@
   justify-content: flex-start;
   min-width: 0;
   min-height: 44px;
-  padding: 5px 3px 0;
+  padding: 0 3px;
   border-color: transparent;
   background: transparent;
   text-align: start;

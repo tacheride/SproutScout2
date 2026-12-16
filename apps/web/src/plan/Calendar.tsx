@@ -1,7 +1,4 @@
 import Season from './Season.js';
-import { HistoryTools } from '../garden/history.js';
-import { Link } from '@tanstack/react-router';
-import { Sprout, ListChecks, Settings2, Download, X } from 'lucide-react';
 import './season.css';
 import { useMemo, useRef, useState, type DragEvent } from 'react';
 import { CalendarDays, Check, ChevronLeft, ChevronRight, Snowflake } from 'lucide-react';
@@ -43,8 +40,8 @@ export type CalendarProps = {
   ) => void;
 };
 
-const views = ['Month', 'Week', 'Agenda', 'Bed timeline'] as const;
-type View = (typeof views)[number];
+export const calendarViews = ['Season', 'Month', 'Week', 'Agenda', 'Bed timeline'] as const;
+type CalendarView = (typeof calendarViews)[number];
 type Reschedule = {
   kind: 'planting' | 'task';
   id: string;
@@ -81,8 +78,13 @@ function ClassicCalendar({
   onOpenPlanting,
   onOpenTask,
   onReschedule,
-}: CalendarProps & { view: View }) {
-  const [selected, setSelected] = useState(today);
+  selected,
+  setSelected,
+}: CalendarProps & {
+  view: Exclude<CalendarView, 'Season'>;
+  selected: string;
+  setSelected: (date: string) => void;
+}) {
   const [dragOver, setDragOver] = useState<string | null>(null);
   const drag = useRef<Reschedule | null>(null);
   const mode = view === 'Week' ? 'week' : view === 'Bed timeline' ? 'year' : 'month';
@@ -483,70 +485,36 @@ function ClassicCalendar({
 }
 
 export default function Calendar({
-  onTasks,
-  onExport,
+  view,
+  date,
+  seasonStart,
+  seasonType,
+  onDate,
+  onSeasonStart,
+  onSeasonType,
   ...props
-}: CalendarProps & { onTasks: () => void; onExport: () => void }) {
-  const [view, setView] = useState<View | 'Season'>('Season');
-  const sheet = useRef<HTMLDialogElement>(null);
-  const season = ['Winter', 'Spring', 'Summer', 'Fall'][
-    (Math.floor(Number(props.today.slice(5, 7)) / 3) +
-      (props.garden.latitude != null && props.garden.latitude < 0 ? 2 : 0)) %
-      4
-  ];
+}: CalendarProps & {
+  view: CalendarView;
+  date: string;
+  seasonStart: string | undefined;
+  seasonType: Task['type'] | undefined;
+  onDate: (date: string) => void;
+  onSeasonStart: (date: string | undefined) => void;
+  onSeasonType: (type: Task['type'] | undefined) => void;
+}) {
   return (
     <div className="calendar-screen">
-      <header className="season-head">
-        <Link to="/garden" aria-label="SproutScout home">
-          <Sprout aria-hidden="true" />
-        </Link>
-        <h1>Calendar</h1>
-        <span className="season-zone">
-          {season}
-          {props.garden.hardinessZone ? ' · Zone ' + props.garden.hardinessZone : ''}
-        </span>
-        <button onClick={onTasks} className="back-to-tasks">
-          <ListChecks />
-          Tasks
-        </button>
-        <button
-          aria-label="Calendar views and tools"
-          title="Calendar views and tools"
-          onClick={() => sheet.current?.showModal()}
-        >
-          <Settings2 />
-        </button>
-      </header>
-      <dialog className="history-sheet" ref={sheet} aria-label="Calendar views and tools">
-        <div className="bar">
-          <h2>Calendar view</h2>
-          <button aria-label="Close views" onClick={() => sheet.current?.close()}>
-            <X />
-          </button>
-        </div>
-        {(['Season', ...views] as const).map((name) => (
-          <button
-            key={name}
-            aria-pressed={view === name}
-            onClick={() => {
-              setView(name);
-              sheet.current?.close();
-            }}
-          >
-            {name}
-          </button>
-        ))}
-        <button
-          onClick={() => {
-            onExport();
-            sheet.current?.close();
-          }}
-        >
-          <Download /> Export calendar
-        </button>
-        <HistoryTools />
-      </dialog>
-      {view === 'Season' ? <Season {...props} /> : <ClassicCalendar {...props} view={view} />}
+      {view === 'Season' ? (
+        <Season
+          {...props}
+          start={seasonStart}
+          type={seasonType}
+          onStart={onSeasonStart}
+          onType={onSeasonType}
+        />
+      ) : (
+        <ClassicCalendar {...props} view={view} selected={date} setSelected={onDate} />
+      )}
     </div>
   );
 }

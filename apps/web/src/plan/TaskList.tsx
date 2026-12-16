@@ -1,18 +1,22 @@
 import { useEffect, useMemo, useRef, useState, type PointerEvent } from 'react';
-import { CalendarClock, Check, CircleCheck, ListChecks, Plus, X } from 'lucide-react';
-import { format, parseISO } from 'date-fns';
-import { newId, useProfile, type Edit } from '@sproutscout/local-db';
 import {
-  isoDateSchema,
-  type Area,
-  type Garden,
-  type Planting,
-  type Task,
-} from '@sproutscout/shared';
+  CalendarClock,
+  Check,
+  CircleCheck,
+  ClipboardList,
+  ListChecks,
+  SlidersHorizontal,
+  X,
+} from 'lucide-react';
+import { format, parseISO } from 'date-fns';
+import { completionEdits, HarvestSheet } from './Completion.js';
+import { useProfile, type Edit } from '@sproutscout/local-db';
+import { type Area, type Garden, type Planting, type Task } from '@sproutscout/shared';
 import type { CatalogPlant } from '../catalog-client.js';
+import { PlantArt } from '../PlantArt.js';
 import { shiftDay } from '../garden/dates.js';
 import { change } from '../garden/history.js';
-import TaskAddSheet, { taskTypeLabels } from './TaskAddSheet.js';
+import { taskTypeLabels } from './TaskAddSheet.js';
 import './task-list.css';
 
 type TaskListProps = {
@@ -23,6 +27,10 @@ type TaskListProps = {
   tasks: Task[];
   today: string;
   onOpenTask: (id: string) => void;
+  areaFilter: string;
+  typeFilter: Task['type'] | undefined;
+  onAreaFilter: (area: string) => void;
+  onTypeFilter: (type: string) => void;
 };
 
 function dayInZone(date: Date, formatter: Intl.DateTimeFormat) {
@@ -48,6 +56,7 @@ function TaskRow({
   task,
   date,
   area,
+  plant,
   selecting,
   selected,
   busy,
@@ -59,6 +68,7 @@ function TaskRow({
   task: Task;
   date: string;
   area: string | undefined;
+  plant: string | undefined;
   selecting: boolean;
   selected: boolean;
   busy: boolean;
@@ -164,6 +174,11 @@ function TaskRow({
             />
           </label>
         )}
+        {!selecting && (
+          <div className="plan-task-art" aria-hidden="true">
+            {plant ? <PlantArt plant={plant} size={38} /> : <ClipboardList />}
+          </div>
+        )}
         <button
           type="button"
           className="plan-task-title"
@@ -204,94 +219,20 @@ function TaskRow({
   );
 }
 
-function HarvestSheet({
-  tasks,
-  metric,
-  busy,
-  error,
-  close,
-  save,
-}: {
-  tasks: Task[];
-  metric: boolean;
-  busy: boolean;
-  error: string;
-  close: () => void;
-  save: (weights: Map<string, number>) => void;
-}) {
-  const dialog = useRef<HTMLDialogElement>(null);
-  const weightLabel = `Harvest weight (${metric ? 'g' : 'oz'})`;
-  useEffect(() => {
-    dialog.current?.showModal();
-  }, []);
-  return (
-    <dialog
-      ref={dialog}
-      aria-label="Complete harvest"
-      className="plan-task-sheet"
-      onClose={close}
-      onCancel={(event) => {
-        if (busy) event.preventDefault();
-      }}
-    >
-      <div className="bar">
-        <h2>Complete harvest</h2>
-        <button
-          type="button"
-          className="icon"
-          aria-label="Close harvest"
-          disabled={busy}
-          onClick={() => dialog.current?.close()}
-        >
-          <X aria-hidden="true" />
-        </button>
-      </div>
-      <form
-        onSubmit={(event) => {
-          event.preventDefault();
-          const data = new FormData(event.currentTarget);
-          const weights = new Map<string, number>();
-          for (const task of tasks) {
-            const value = String(data.get(task.id) ?? '');
-            if (value) weights.set(task.id, Number(value) * (metric ? 1 : 28.349523125));
-          }
-          save(weights);
-        }}
-      >
-        {tasks.map((task) => (
-          <label key={task.id}>
-            <strong>{task.title}</strong>
-            <span>{weightLabel}</span>
-            <input
-              aria-label={tasks.length === 1 ? weightLabel : `${weightLabel} for ${task.title}`}
-              name={task.id}
-              type="number"
-              min={0}
-              step="any"
-              placeholder="Optional"
-            />
-          </label>
-        ))}
-        {error && <p role="alert">{error}</p>}
-        <div className="row">
-          <button type="button" disabled={busy} onClick={() => dialog.current?.close()}>
-            Cancel
-          </button>
-          <button className="primary" disabled={busy}>
-            Complete harvest
-          </button>
-        </div>
-      </form>
-    </dialog>
-  );
-}
-
 export default function TaskList(props: TaskListProps) {
-  const { garden, tasks, areas, today, onOpenTask } = props;
+  const {
+    garden,
+    tasks,
+    areas,
+    today,
+    onOpenTask,
+    areaFilter,
+    typeFilter,
+    onAreaFilter,
+    onTypeFilter,
+  } = props;
   const profile = useProfile();
-  const [areaFilter, setAreaFilter] = useState('');
-  const [typeFilter, setTypeFilter] = useState('');
-  const [adding, setAdding] = useState(false);
+  const filters = useRef<HTMLDialogElement>(null);
   const [selecting, setSelecting] = useState(false);
   const [selected, setSelected] = useState<Set<string>>(() => new Set());
   const [completing, setCompleting] = useState<Task[]>([]);
@@ -312,10 +253,10 @@ export default function TaskList(props: TaskListProps) {
     const snoozedDay = task.snoozedUntil && dayInZone(new Date(task.snoozedUntil), formatter);
     return !task.completedAt && snoozedDay && snoozedDay > task.dueDate ? snoozedDay : task.dueDate;
   };
-  const plantingAreas = new Map(props.plantings.map((planting) => [planting.id, planting.areaId]));
+  const plantingById = new Map(props.plantings.map((planting) => [planting.id, planting]));
   const areaFor = (task: Task) =>
-    task.areaId ?? (task.plantingId && plantingAreas.get(task.plantingId)) ?? null;
-  const names = new Map(areas.map((area) => [area.id, area.name]));
+    task.areaId ?? (task.plantingId && plantingById.get(task.plantingId)?.areaId) ?? null;
+  const names = new Map<string, string>(areas.map((area) => [area.id, area.name]));
   const filtered = tasks
     .filter(
       (task) =>
@@ -331,11 +272,19 @@ export default function TaskList(props: TaskListProps) {
     .filter(({ task }) => task.completedAt)
     .sort((a, b) => (b.task.completedAt ?? '').localeCompare(a.task.completedAt ?? ''));
   const endOfWeek = shiftDay(today, (7 - parseISO(today).getDay()) % 7);
+  const tomorrow = shiftDay(today, 1);
   const groups = [
     { name: 'Overdue', items: pending.filter(({ date }) => date < today) },
     { name: 'Today', items: pending.filter(({ date }) => date === today) },
-    { name: 'This week', items: pending.filter(({ date }) => date > today && date <= endOfWeek) },
-    { name: 'Later', items: pending.filter(({ date }) => date > endOfWeek) },
+    { name: 'Tomorrow', items: pending.filter(({ date }) => date === tomorrow) },
+    {
+      name: 'This week',
+      items: pending.filter(({ date }) => date > tomorrow && date <= endOfWeek),
+    },
+    {
+      name: 'Later',
+      items: pending.filter(({ date }) => date > tomorrow && date > endOfWeek),
+    },
   ];
   const selectedTasks = pending.filter(({ task }) => selected.has(task.id)).map(({ task }) => task);
 
@@ -356,29 +305,7 @@ export default function TaskList(props: TaskListProps) {
   }
 
   function finish(items: Task[], weights = new Map<string, number>()) {
-    const now = new Date().toISOString();
-    const edits: Edit[] = items.map((task) => ({
-      table: 'tasks',
-      id: task.id,
-      patch: { completedAt: now, snoozedUntil: null },
-    }));
-    for (const task of items) {
-      if (task.type !== 'harvest') continue;
-      edits.push({
-        table: 'journal_entries',
-        id: newId(),
-        patch: {
-          gardenId: garden.id,
-          areaId: areaFor(task),
-          plantingId: task.plantingId,
-          date: isoDateSchema.parse(today),
-          text: task.title,
-          harvestWeightG: weights.get(task.id) ?? null,
-          photoIds: [],
-          deletedAt: null,
-        },
-      });
-    }
+    const edits = completionEdits(items, today, areaFor, weights);
     void save(
       items.length === 1 ? 'Task completed' : `${items.length} tasks completed`,
       edits,
@@ -427,6 +354,7 @@ export default function TaskList(props: TaskListProps) {
         task={task}
         date={date}
         area={areaId ? names.get(areaId) : undefined}
+        plant={task.plantingId ? plantingById.get(task.plantingId)?.plantId : undefined}
         selecting={selecting}
         selected={selected.has(task.id)}
         busy={busy}
@@ -440,19 +368,48 @@ export default function TaskList(props: TaskListProps) {
 
   return (
     <section className="plan-task-list" aria-label="Task list">
-      <div className="bar plan-task-heading">
-        <h2>Tasks</h2>
-        <button type="button" className="primary" onClick={() => setAdding(true)}>
-          <Plus aria-hidden="true" /> Add task
+      <div className="plan-task-toolbar">
+        <div className="row">
+          {areaFilter && (
+            <button
+              onClick={() => {
+                onAreaFilter('');
+                clearSelection();
+              }}
+              aria-label={`Clear area filter: ${names.get(areaFilter)}`}
+            >
+              {names.get(areaFilter)} <X aria-hidden="true" />
+            </button>
+          )}
+          {typeFilter && (
+            <button
+              onClick={() => {
+                onTypeFilter('');
+                clearSelection();
+              }}
+              aria-label={`Clear type filter: ${taskTypeLabels[typeFilter]}`}
+            >
+              {taskTypeLabels[typeFilter]} <X aria-hidden="true" />
+            </button>
+          )}
+        </div>
+        <button type="button" aria-haspopup="dialog" onClick={() => filters.current?.showModal()}>
+          <SlidersHorizontal aria-hidden="true" /> Filters
         </button>
       </div>
-      <div className="pair">
+      <dialog className="history-sheet" aria-label="Task filters and selection" ref={filters}>
+        <div className="bar">
+          <h2>Task filters</h2>
+          <button type="button" onClick={() => filters.current?.close()}>
+            Close
+          </button>
+        </div>
         <label>
           Filter by area
           <select
             value={areaFilter}
             onChange={(event) => {
-              setAreaFilter(event.target.value);
+              onAreaFilter(event.target.value);
               clearSelection();
             }}
           >
@@ -467,9 +424,9 @@ export default function TaskList(props: TaskListProps) {
         <label>
           Filter by type
           <select
-            value={typeFilter}
+            value={typeFilter ?? ''}
             onChange={(event) => {
-              setTypeFilter(event.target.value);
+              onTypeFilter(event.target.value);
               clearSelection();
             }}
           >
@@ -481,29 +438,32 @@ export default function TaskList(props: TaskListProps) {
             ))}
           </select>
         </label>
-      </div>
-      {pending.length > 0 && (
+        {pending.length > 0 && !selecting && (
+          <button
+            type="button"
+            onClick={() => {
+              setSelecting(true);
+              filters.current?.close();
+            }}
+          >
+            <ListChecks aria-hidden="true" /> Select tasks
+          </button>
+        )}
+      </dialog>
+      {selecting && (
         <div className="bar plan-task-select-bar">
-          {selecting ? (
-            <>
-              <button type="button" disabled={busy} onClick={clearSelection}>
-                Cancel selection
-              </button>
-              <button
-                type="button"
-                className="primary"
-                aria-label="Complete selected"
-                disabled={busy || !selectedTasks.length}
-                onClick={() => complete(selectedTasks)}
-              >
-                Complete selected ({selectedTasks.length})
-              </button>
-            </>
-          ) : (
-            <button type="button" onClick={() => setSelecting(true)}>
-              <ListChecks aria-hidden="true" /> Select tasks
-            </button>
-          )}
+          <button type="button" disabled={busy} onClick={clearSelection}>
+            Cancel selection
+          </button>
+          <button
+            type="button"
+            className="primary"
+            aria-label="Complete selected"
+            disabled={busy || !selectedTasks.length}
+            onClick={() => complete(selectedTasks)}
+          >
+            Complete selected ({selectedTasks.length})
+          </button>
         </div>
       )}
       {error && !completing.length && <p role="alert">{error}</p>}
@@ -535,7 +495,6 @@ export default function TaskList(props: TaskListProps) {
           <ul>{completed.map(renderRow)}</ul>
         </details>
       )}
-      {adding && <TaskAddSheet {...props} onClose={() => setAdding(false)} />}
       {completing.length > 0 && (
         <HarvestSheet
           tasks={completing.filter((task) => task.type === 'harvest')}

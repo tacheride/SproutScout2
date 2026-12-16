@@ -16,6 +16,9 @@ test('garden timeline shares its date between yard and bed and follows the garde
   await page.getByRole('button', { name: 'Create garden' }).click();
 
   const timeline = page.getByRole('region', { name: 'Garden timeline' });
+  const toggle = page.getByRole('button', { name: /Garden timeline,/ });
+  await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+  await toggle.click();
   const date = timeline.getByRole('slider', { name: 'Garden date' });
   await expect(date).toHaveAttribute('aria-valuetext', '2028-02-29');
   await expect(timeline.getByRole('img', { name: 'Last spring frost: Apr 15' })).toBeVisible();
@@ -27,8 +30,9 @@ test('garden timeline shares its date between yard and bed and follows the garde
   await date.press('ArrowRight');
   await expect(date).toHaveAttribute('aria-valuetext', '2029-01-02');
 
-  await page.getByRole('link', { name: 'Open area' }).click();
+  await page.getByRole('link', { name: 'Open bed' }).click();
   await expect(page.getByRole('heading', { name: 'Sunny bed' })).toBeVisible();
+  await toggle.click();
   await expect(date).toHaveAttribute('aria-valuetext', '2029-01-02');
   const latency = await date.evaluate(async (slider) => {
     const input = slider as HTMLInputElement;

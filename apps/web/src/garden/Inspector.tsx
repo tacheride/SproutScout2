@@ -7,7 +7,8 @@ import { isoDateSchema, plantingMethodSchema, type Sun, type Planting } from '@s
 import { addDays, format, parseISO } from 'date-fns';
 import { ChevronDown, ChevronUp, Copy, Move, Trash2, X } from 'lucide-react';
 import { categoryLabel, formatSpacing } from '../catalog-client.js';
-import { iconFor, type Marker } from './scene.js';
+import { PlantArt } from '../PlantArt.js';
+import type { Marker } from './scene.js';
 import './inspector.css';
 
 type Neighbor = { name: string; reason: string | null };
@@ -216,9 +217,7 @@ function InspectorSheet({
       <header className="inspector-header">
         <div className="inspector-identity" {...bind()}>
           <span className="inspector-grip" aria-hidden="true" />
-          <span className="inspector-emoji" aria-hidden="true">
-            {iconFor(plant)}
-          </span>
+          <PlantArt plant={plant.slug} size={38} />
           <div>
             <h2 id={titleId}>{row.label || plant.commonName}</h2>
             <div className="inspector-range">

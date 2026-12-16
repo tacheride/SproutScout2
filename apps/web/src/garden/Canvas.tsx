@@ -2,6 +2,7 @@ import { memo, useId, useMemo, type KeyboardEvent, type MouseEvent } from 'react
 import type { Area } from '@sproutscout/shared';
 import type { Point } from '@sproutscout/core';
 import { sunlight } from './AreaForm.js';
+import { PlantSymbols, plantKind } from '../PlantArt.js';
 import { iconFor, shapeOf, type Layers, type Marker } from './scene.js';
 import { dimensions } from './Yard.js';
 
@@ -20,17 +21,6 @@ interface CanvasProps {
 
 const coordinates = (points: readonly Point[]) => points.map(({ x, y }) => `${x},${y}`).join(' ');
 
-const artNames: Record<string, string> = {
-  '🍅': 'tomato',
-  '🌶️': 'pepper',
-  '🥕': 'carrot',
-  '🍓': 'berry',
-  '🥬': 'greens',
-  '🎃': 'squash',
-  '🌼': 'flower',
-  '🌿': 'herb',
-};
-
 const status = {
   Crowded: { symbol: '▲', color: '#ffe29c' },
   Antagonist: { symbol: '×', color: '#ffc0ae' },
@@ -38,58 +28,6 @@ const status = {
   Good: { symbol: '✓', color: '#c4edac' },
   Unknown: { symbol: '?', color: '#e3e0d5' },
 };
-
-const PlantArt = memo(function PlantArt({ id }: { id: string }) {
-  return (
-    <>
-      <symbol id={`${id}-tomato`} viewBox="-12 -12 24 24">
-        <path d="M0-4C-9-9-12 0-8 6C-4 12 3 11 8 6C13 0 9-9 0-4Z" fill="#e66b46" />
-        <path d="M4-2C8-1 9 4 4 8" stroke="#a7342a" strokeWidth="2" fill="none" />
-        <path d="M-6-2Q-9 1-6 5" stroke="#ffb580" strokeLinecap="round" fill="none" />
-        <path d="M0-5 1-9 3-10 2-5 7-5 3-3 5 0 0-2-3 0-2-3-6-4Z" fill="#9fc968" />
-      </symbol>
-      <symbol id={`${id}-pepper`} viewBox="-12 -12 24 24">
-        <path d="M5-7C13-5 7 8-10 10C-3 7-3 2-1-3Q1-7 5-7Z" fill="#ed6746" />
-        <path d="M5-3Q5 2-1 6" stroke="#ffac6c" strokeLinecap="round" fill="none" />
-        <path d="M2-6Q5-7 4-10" stroke="#9ec65f" strokeWidth="2.5" fill="none" />
-      </symbol>
-      <symbol id={`${id}-carrot`} viewBox="-12 -12 24 24">
-        <path d="M4-5C1-7-7-1-10 10C-1 7 8 1 6-3Z" fill="#f5a54e" />
-        <path d="M-4 2-2 4M0-2 2 0" stroke="#a95836" strokeLinecap="round" />
-        <path d="M5-4Q3-8 6-10M5-4Q8-10 10-9M5-4 11-6" stroke="#abcb64" strokeWidth="2" />
-      </symbol>
-      <symbol id={`${id}-berry`} viewBox="-12 -12 24 24">
-        <path d="M0-5Q-10-9-10-1C-9 5-3 11 0 10C4 9 10 3 10-1Q10-8 0-5Z" fill="#ed7770" />
-        <path d="M0-6 3-10 4-8 8-7 4-5 5-3 0-4-5-3-4-6-8-7Z" fill="#a5cc73" />
-        <path d="M-6 0v1m3 2v1m3 2v1m0-7v1m4 1v1m2-4v1" stroke="#ffe6b8" strokeLinecap="round" />
-      </symbol>
-      <symbol id={`${id}-greens`} viewBox="-12 -12 24 24">
-        <path d="M0 10Q-10 8-10-2Q-9-8-4-7Q0-13 5-7Q11-7 10 1Q9 8 0 10Z" fill="#9fc85e" />
-        <path d="M0 9Q-5 6-5-1Q-3-6 1-7Q6-3 5 3Q4 7 0 9Z" fill="#dbe88b" />
-        <path d="M0 9 0-4M0 7Q-7 3-8-2M0 7Q6 4 8-2" stroke="#587843" fill="none" />
-      </symbol>
-      <symbol id={`${id}-squash`} viewBox="-12 -12 24 24">
-        <path d="M0-5Q-11-7-11 2Q-11 10 0 9Q12 10 11 1Q10-7 0-5Z" fill="#ed9850" />
-        <ellipse cy="2" rx="5.4" ry="7" fill="#ffc06a" />
-        <path d="M0-4Q0-8 3-9" stroke="#94aa5d" strokeWidth="2.5" fill="none" />
-      </symbol>
-      <symbol id={`${id}-flower`} viewBox="-12 -12 24 24">
-        <path
-          d="M-2-4C-7-14-12-7-6-2C-16-3-13 6-5 4C-9 12-1 14 0 6C3 14 11 9 6 3C15 3 14-6 5-3C10-11 2-13-2-4Z"
-          fill="#f6cf82"
-        />
-        <circle r="4" fill="#aa6a42" />
-        <circle cx="-1" cy="-1" r="1.1" fill="#f5e2a3" />
-      </symbol>
-      <symbol id={`${id}-herb`} viewBox="-12 -12 24 24">
-        <path d="M0 7Q-12 7-11-2Q-4-5 0 7Z" fill="#9fbd79" />
-        <path d="M0 7Q0-3 10-2Q13 7 0 7Z" fill="#6cac71" />
-        <path d="M0 6Q-7-1-1-11Q7-8 0 6Z" fill="#bbe38e" />
-        <path d="M-7 0 0 7 7 1M0 10 0-7" stroke="#416b4e" fill="none" />
-      </symbol>
-    </>
-  );
-});
 
 const Surface = memo(function Surface({ area, id }: { area: Area; id: string }) {
   const { w, h } = dimensions(area);
@@ -382,7 +320,7 @@ const Plants = memo(function Plants({
         ]
           .filter(Boolean)
           .join(', ');
-        const kind = artNames[iconFor(plant)] ?? 'herb';
+        const kind = plantKind(plant.commonName + ' ' + plant.botanicalName + ' ' + iconFor(plant));
         return (
           <g
             key={row.id}
@@ -407,10 +345,10 @@ const Plants = memo(function Plants({
             />
             <use
               href={`#${id}-${kind}`}
-              x={-size * 0.76}
-              y={-size * 0.76}
-              width={size * 1.52}
-              height={size * 1.52}
+              x={-size * 0.95}
+              y={-size * 0.95}
+              width={size * 1.9}
+              height={size * 1.9}
               opacity={ghost ? 0.42 : dormant ? 0.64 : 1}
               pointerEvents="none"
             />
@@ -429,7 +367,7 @@ const Plants = memo(function Plants({
                 </text>
               </g>
             )}
-            {labels && (
+            {labels && (active || markers.length < 60 || radius / cmPerPixel >= 24) && (
               <text
                 y={size + 9 * cmPerPixel}
                 textAnchor="middle"
@@ -625,7 +563,7 @@ const Placement = memo(function Placement({
             textAnchor="middle"
             fontWeight="750"
           >
-            {reticle.valid ? '✓' : '×'} {reticle.label}
+            {reticle.label}
           </text>
         </g>
       )}
@@ -655,7 +593,7 @@ export const Canvas = memo(function Canvas({
   return (
     <>
       <defs>
-        <PlantArt id={id} />
+        <PlantSymbols id={id} compact={visible.length >= 60 && cmPerPixel > 1.5} />
       </defs>
       <Surface area={area} id={id} />
       <Grid id={id} w={w} h={h} metric={metric} cmPerPixel={cmPerPixel} />

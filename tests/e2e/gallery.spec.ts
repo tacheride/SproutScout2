@@ -1,5 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
+import { setup } from './setupGarden.js';
 test('gallery fits a 390px mobile viewport, passes serious accessibility checks, and has theme baselines', async ({
   page,
 }) => {
@@ -49,7 +50,7 @@ test('four tab routes load directly and switch without losing the app shell', as
   await expect(page.getByRole('heading', { name: 'A good day to grow.' })).toBeVisible();
 
   await navigation.getByRole('link', { name: 'Plants' }).click();
-  await expect(page.getByRole('heading', { name: 'Find your next plant' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Plant library' })).toBeVisible();
   await navigation.getByRole('link', { name: 'Plan', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Garden plan' })).toBeVisible();
   await navigation.getByRole('link', { name: 'More' }).click();
@@ -79,9 +80,12 @@ test('search, open an unseen plant and edit placement offline', async ({ page, b
   expect(duration).toBeLessThan(50);
   await devtools?.send('Emulation.setCPUThrottlingRate', { rate: 1 });
   await devtools?.detach();
-  await page.getByRole('button', { name: 'Placeable now' }).click();
+  const filters = page.getByRole('button', { name: 'Filters', exact: true });
+  const placeable = page.getByRole('button', { name: 'Has spacing and maturity', exact: true });
+  await filters.click();
+  await placeable.click();
   await expect(link).toHaveCount(0);
-  await page.getByRole('button', { name: 'Placeable now' }).click();
+  await placeable.click();
   await link.click();
   await page.getByRole('button', { name: 'Add missing value' }).click();
   await expect(page.getByLabel('Your value')).toBeFocused();
@@ -96,8 +100,9 @@ test('search, open an unseen plant and edit placement offline', async ({ page, b
     page.locator('.plant-detail-field').filter({ hasText: 'Spacing (in)' }).first(),
   ).toContainText('42 in');
   await page.getByRole('link', { name: 'Plant library' }).click();
-  await search.fill('delicata');
-  await page.getByRole('button', { name: 'Placeable now' }).click();
+  await expect(search).toHaveValue('delicata');
+  await filters.click();
+  await placeable.click();
   await expect(link).toContainText('42 in spacing');
   await expect(link).toContainText('Yours');
   await link.click();
@@ -109,8 +114,38 @@ test('displays the opposite endpoint and a readable selected calendar', async ({
   await page.goto('/plants/black-walnut');
   await expect(page.getByText(/antagonist: Cherokee Purple/).first()).toBeVisible();
   await page.goto('/plants/cherokee-purple');
-  await page.getByLabel('Fits my USDA zone').selectOption('7');
+  await page.getByLabel('Planting calendar zone').selectOption('7');
   await expect(page.getByText('Sow indoors · February – March')).toBeVisible();
+});
+
+test('restores library filters and opens placement in the selected bed', async ({ page }) => {
+  await setup(page);
+  await page.getByRole('link', { name: 'Plants', exact: true }).click();
+  const filters = page.getByRole('button', { name: 'Filters', exact: true });
+  const zone = page.getByRole('button', { name: 'Remove Zone 7 filter' });
+  await expect(filters).toHaveAttribute('aria-expanded', 'false');
+  await expect(zone).toBeVisible();
+  await expect(page.getByText(/[\d,]+ of [\d,]+ plants/)).toBeVisible();
+  await page.getByRole('button', { name: 'Show all', exact: true }).click();
+  await expect(zone).toHaveCount(0);
+  await page.getByRole('button', { name: 'Use garden zone' }).click();
+  await expect(zone).toBeVisible();
+
+  const search = page.getByLabel('Search plants');
+  await search.fill('red leaf lettuce');
+  await page
+    .getByRole('link', { name: /^Red Leaf Lettuce/i })
+    .first()
+    .click();
+  await expect(page.getByRole('heading', { name: 'Red Leaf Lettuce', exact: true })).toBeVisible();
+  await page.goBack();
+  await expect(search).toHaveValue('red leaf lettuce');
+  await expect(zone).toBeVisible();
+
+  await page.getByRole('button', { name: 'Plant Red Leaf Lettuce', exact: true }).click();
+  const chooser = page.getByRole('dialog', { name: 'Choose a bed' });
+  await chooser.getByRole('link', { name: 'Sunny bed' }).click();
+  await expect(page.getByRole('button', { name: 'Place here' })).toBeVisible();
 });
 
 test('catalog API includes versioned gzip and conditional responses', async ({ request }) => {

@@ -3,7 +3,7 @@ import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { Link } from '@tanstack/react-router';
 import { Plus, Search, X } from 'lucide-react';
 import { categoryLabel, missingPlacement, type CatalogPlant } from '../catalog-client.js';
-import { iconFor } from './scene.js';
+import { PlantArt } from '../PlantArt.js';
 import './picker.css';
 
 const pageSize = 48;
@@ -14,13 +14,11 @@ export function Picker({
   metric,
   onChoose,
   onClose,
-  inline = false,
 }: {
   plants: CatalogPlant[];
   metric: boolean;
   onChoose: (plant: CatalogPlant) => void;
   onClose: () => void;
-  inline?: boolean;
 }) {
   const titleId = useId();
   const dialog = useRef<HTMLDialogElement>(null);
@@ -51,10 +49,18 @@ export function Picker({
     if (!element) return;
     element.showModal();
     return () => element.close();
-  }, [inline]);
+  }, []);
 
-  const content = (
-    <>
+  return (
+    <dialog
+      ref={dialog}
+      className="garden-picker picker-sheet"
+      aria-labelledby={titleId}
+      onCancel={(event) => {
+        event.preventDefault();
+        onClose();
+      }}
+    >
       <header className="picker-heading">
         <h2 id={titleId}>Choose a plant</h2>
         <button
@@ -109,9 +115,7 @@ export function Picker({
                 : `${plant.daysToMaturity} days`;
               return (
                 <li className="picker-card" key={plant.slug}>
-                  <span className="picker-plant-icon" aria-hidden="true">
-                    {iconFor(plant)}
-                  </span>
+                  <PlantArt plant={plant.slug} size={44} />
                   <div className="picker-card-body">
                     <div>
                       <strong>{plant.commonName}</strong>
@@ -156,27 +160,6 @@ export function Picker({
           </button>
         )}
       </div>
-    </>
-  );
-
-  if (inline)
-    return (
-      <section className="garden-picker picker-inline" aria-labelledby={titleId}>
-        {content}
-      </section>
-    );
-
-  return (
-    <dialog
-      ref={dialog}
-      className="garden-picker picker-sheet"
-      aria-labelledby={titleId}
-      onCancel={(event) => {
-        event.preventDefault();
-        onClose();
-      }}
-    >
-      {content}
     </dialog>
   );
 }

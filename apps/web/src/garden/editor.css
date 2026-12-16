@@ -1,0 +1,208 @@
+.studio.designer {
+  gap: 8px;
+  padding-block-start: 10px;
+}
+
+.bed-heading,
+.editor-card-heading {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.bed-heading > div,
+.editor-card-heading > div {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.studio .bed-heading h1 {
+  font-size: clamp(20px, 4vw, 26px);
+}
+
+.designer .workspace {
+  grid-template: 'map' 'details' 'tools' / minmax(0, 1fr);
+  align-items: start;
+  gap: 8px;
+}
+
+.designer .map-panel {
+  position: relative;
+  grid-area: map;
+  top: auto;
+  gap: 4px;
+  scroll-margin-block-start: 72px;
+}
+
+.designer .bed-details {
+  grid-area: details;
+  gap: 8px;
+}
+
+.bed-map-tools {
+  display: grid;
+  grid-area: tools;
+  align-content: start;
+  gap: 6px;
+  min-width: 0;
+}
+
+.bed-map-tools summary,
+.editor-options summary {
+  display: list-item;
+  min-height: 44px;
+  padding: 11px 4px;
+  cursor: pointer;
+  font-weight: 650;
+}
+
+.bed-map-caption {
+  padding-inline: 4px;
+}
+
+.designer .placement-panel,
+.bed-growing {
+  gap: 6px;
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--panel);
+}
+
+.bed-growing {
+  display: grid;
+}
+
+.studio .bed-growing button {
+  justify-content: flex-start;
+  text-align: start;
+}
+
+.editor-card-heading > svg {
+  flex: none;
+}
+
+.editor-card-heading small {
+  display: block;
+}
+
+.designer .placement-panel .pair {
+  gap: 8px;
+}
+
+.designer .placement-panel .pair label {
+  gap: 2px;
+}
+
+.designer .placement-panel input[type='date'] {
+  padding-inline: 6px;
+}
+
+.designer .placement-feedback {
+  padding: 2px 6px;
+  border-inline-start: 0;
+  border-radius: 6px;
+  background: var(--raised);
+}
+
+.designer .placement-feedback[data-condition='Good'] strong {
+  color: var(--shell-green);
+}
+
+.designer .editor-actions {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, auto);
+}
+
+.designer .editor-actions button {
+  padding-inline: 5px;
+}
+
+.editor-options {
+  border-top: 1px solid var(--line);
+}
+
+.editor-options-content {
+  display: grid;
+  gap: 8px;
+}
+
+.designer .series-form:not([hidden]) {
+  gap: 6px;
+}
+
+.designer .series-list {
+  gap: 6px;
+  padding: 0;
+  list-style: none;
+}
+
+.designer .series-list li {
+  padding: 6px 2px;
+}
+
+.designer .placement-panel h3 {
+  margin: 0;
+}
+
+.designer .planting-list {
+  scroll-margin-block-end: 16px;
+}
+
+@media (max-width: 767px) {
+  .designer .viewport {
+    padding: 6px;
+  }
+
+  .designer .soil {
+    height: clamp(194px, 34dvh, 310px);
+  }
+
+  .designer[data-placing='true'] .viewport {
+    padding-bottom: 48px;
+  }
+
+  .designer[data-placing='true'] .soil {
+    height: clamp(94px, calc(37dvh - 124px), 240px);
+  }
+
+  .designer[data-placing='true'] .zoom-tools {
+    inset: auto 4px 3px auto;
+    grid-auto-flow: column;
+  }
+
+  .designer[data-placing='true'] .pan-tools {
+    bottom: 51px;
+  }
+}
+
+@media (min-width: 768px), (min-width: 620px) and (max-height: 500px) {
+  .designer .workspace {
+    grid-template:
+      'map details' auto
+      'tools details' 1fr / minmax(0, 1fr) minmax(310px, 40%);
+    column-gap: 16px;
+  }
+
+  .designer .bed-choose {
+    justify-self: stretch;
+  }
+}
+
+@media (max-width: 767px) and (max-height: 720px) {
+  .designer[data-placing='true'] .bed-map-caption {
+    display: none;
+  }
+  .designer[data-placing='true'] .bed-heading small {
+    display: none;
+  }
+  .designer[data-placing='true'] .editor-card-heading .plant-art {
+    display: none;
+  }
+  .designer[data-placing='true'] .editor-card-heading h2 {
+    font-size: 16px;
+  }
+}

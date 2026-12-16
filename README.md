@@ -3,17 +3,27 @@
 SproutScout is a mobile-first home garden planner. The app includes an offline plant library and local care overrides. Garden and planning screens are prototypes. The staged product plan is in
 [SproutScout 2.0 — Agent Build Handoff.md](SproutScout%202.0%20%E2%80%94%20Agent%20Build%20Handoff.md).
 
+## Map first
+
+Select an area in **Garden** and use **Open bed** or **Open area** below the map. The date button expands the shared yard and bed timeline. **Edit layout** unlocks dragging, step controls, rotation and area editing. **Today** shows up to three due or overdue items. Matching tasks for the same crop, area and date show a remaining count. Tap the circle to complete one task, or tap its title to review it in Plan.
+
+Use **Plants** to search the catalog. The result count shows how many entries match. Remove the zone chip or choose **Show all** to broaden results. Select a planting location from a plant with spacing and maturity data. The bed editor opens with that plant selected.
+
+**More** contains profile settings, catalog attribution and offline readiness. A phone on a plain HTTP network address needs trusted HTTPS for service worker installation. Garden data is browser- and origin-specific. Changing protocol, host or port does not transfer a garden.
+
+To refresh app icons after changing the supplied logo, run `node scripts/render-pwa-icons.mjs` from the repository root with Playwright Chromium installed. The icon frame uses the compass mark in `examples/00_sprout_scout_logo.jpg`.
+
 ## Calendar
 
 Open **Plan → Calendar** to see four months of plantings and garden tasks. Filter by the task types scheduled in those months. Expand a crop to see growing dates and tasks, then select a task to read notes or reschedule it. **Up next** opens the first unfinished task due today or later in the filtered view.
 
-Use **Calendar views and tools** beside **Tasks** to switch to Month, Week, Agenda or Bed timeline, export the calendar or access history.
+Use **Calendar views and tools** in the plan header to switch to Month, Week, Agenda or Bed timeline, export the calendar or access history.
 
 ## Succession planting and rotation
 
-Open a bed, choose **Plant**, select a crop and choose **Plan succession** for direct sowing or transplanting. Set a first planting date, interval and up to 12 rounds. Preview the numbered locations and dates before applying. Skipped rounds are excluded. One undo removes the whole series and its generated tasks. When no harvest duration is available, the planner assumes 14 days after maturity. A frost warning means the crop tolerance or garden dates are incomplete.
+Open a bed, tap **Choose a plant**, select a crop and choose **Plan succession** for direct sowing or transplanting. Set a first planting date, interval and up to 12 rounds. Preview the numbered locations and dates before applying. Skipped rounds are excluded. One undo removes the whole series and its generated tasks. When no harvest duration is available, the planner assumes 14 days after maturity. A frost warning means the crop tolerance or garden dates are incomplete.
 
-Placement and the expanded inspector link to earlier plantings from the same family in the previous three calendar years. These warnings do not prevent placement.
+**Placement options** and the expanded inspector link to earlier plantings from the same family in the previous three calendar years. These warnings do not prevent placement.
 
 The server has a forecast service for future frost checks. It does not poll or send notifications. When called, it uses garden coordinates and caches each Open-Meteo request attempt for three hours. Set `WEATHER_ENABLED=false` to disable it.
 

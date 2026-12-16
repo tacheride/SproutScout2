@@ -23,16 +23,18 @@
   background: #06110bc2;
 }
 
-.picker-sheet[open],
-.picker-inline {
+.picker-sheet[open] {
   display: grid;
   grid-template-rows: auto auto auto minmax(0, 1fr);
   gap: 9px;
 }
 
-.picker-inline {
-  height: min(72dvh, 690px);
-  border-radius: 18px;
+@media (min-width: 768px) {
+  .picker-sheet {
+    inset: 0;
+    margin: auto;
+    border-radius: 18px;
+  }
 }
 
 .picker-heading {
@@ -136,7 +138,7 @@
 
 .picker-grid {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: minmax(0, 1fr);
   gap: 9px;
   margin: 0;
   padding: 0;
@@ -144,8 +146,10 @@
 }
 
 .picker-card {
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 8px;
   min-width: 0;
   padding: 7px;
   border: 1px solid var(--shell-border);
@@ -153,23 +157,9 @@
   background: var(--shell-raised);
 }
 
-.picker-plant-icon {
-  display: grid;
-  min-height: 73px;
-  place-items: center;
-  border-radius: 10px;
-  background: radial-gradient(
-    ellipse,
-    color-mix(in srgb, var(--shell-green) 15%, transparent),
-    transparent 75%
-  );
-  font-size: 42px;
-  line-height: 1;
-}
-
 .picker-card-body {
   display: flex;
-  align-items: end;
+  align-items: center;
   justify-content: space-between;
   flex: 1;
   padding-inline-start: 2px;
@@ -210,6 +200,7 @@
 }
 
 .garden-picker .picker-edit {
+  grid-column: 2;
   display: flex;
   min-height: 44px;
   align-items: center;

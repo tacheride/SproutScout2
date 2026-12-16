@@ -27,6 +27,7 @@ test('task list works offline with snooze, complete and bulk edits', async ({ pa
   await expect(page.getByText(/Snoozed/).first()).toBeVisible();
   await button(page, 'Complete Pull weeds').click();
   await expect(button(page, 'Complete Pull weeds')).toHaveCount(0);
+  await button(page, 'Filters').click();
   await button(page, 'Select tasks').click();
   for (const title of ['Water mint', 'Feed peas']) await page.getByLabel('Select ' + title).check();
   await button(page, 'Complete selected').click();
@@ -40,6 +41,7 @@ test('daily tasks are materialized once and export as iCalendar', async ({ page 
   await expect(button(page, 'Check seedlings')).toHaveCount(30);
   await page.reload();
   await expect(button(page, 'Check seedlings')).toHaveCount(30);
+  await button(page, 'Plan tools').click();
   const download = page.waitForEvent('download');
   await button(page, 'Export calendar').click();
   expect((await download).suggestedFilename()).toBe('sproutscout.ics');
@@ -124,9 +126,44 @@ test('harvest weight is stored with completion and undone together', async ({ pa
       }
     });
   expect((await weights())[0]).toBeCloseTo(56.699, 2);
-  await button(page, 'Undo last edit').click();
+  await page.getByRole('status').getByRole('button', { name: 'Undo', exact: true }).click();
   await expect(button(page, 'Complete Pick beans')).toBeVisible();
   expect(await weights()).toEqual([]);
+});
+
+test('plan restores task filters and the calendar window through reload and Back', async ({
+  page,
+}) => {
+  await start(page);
+  await add(page, 'Water mint');
+  await button(page, 'Filters').click();
+  const filters = page.getByRole('dialog', { name: 'Task filters and selection' });
+  await filters.getByLabel('Filter by type').selectOption('other');
+  await filters.getByRole('button', { name: 'Close', exact: true }).click();
+  const filter = page.getByRole('button', { name: 'Clear type filter: Other' });
+  await expect(filter).toBeVisible();
+  await button(page, 'Calendar').click();
+  const calendar = page.getByRole('region', { name: 'Garden calendar' });
+  await button(page, 'Other').click();
+  await button(page, 'Next four months').click();
+  await expect(calendar).toContainText('Aug');
+  await page.reload();
+  await expect(button(page, 'Calendar')).toHaveAttribute('aria-pressed', 'true');
+  await expect(button(page, 'Other')).toHaveAttribute('aria-pressed', 'true');
+  await expect(calendar).toContainText('Aug');
+  await page.goBack();
+  await expect(calendar).toContainText('Apr');
+  await page.goBack();
+  await expect(button(page, 'All')).toHaveAttribute('aria-pressed', 'true');
+  await page.goBack();
+  await expect(filter).toBeVisible();
+  await filter.click();
+  const taskId = await page.locator('.plan-task-row').getAttribute('data-task-id');
+  await page.goto(`/plan?task=${taskId}`);
+  const task = page.getByRole('dialog', { name: 'Task details' });
+  await expect(task).toContainText('Water mint');
+  await task.getByRole('button', { name: 'Close', exact: true }).click();
+  await expect(page).toHaveURL(/\/plan$/);
 });
 
 test('plan tasks and calendar have no serious accessibility violations', async ({ page }) => {
