@@ -33,6 +33,10 @@ const rawVarieties = parseCsv(varietiesCsv);
 const rawOverrides = parseCsv(careOverridesCsv);
 const rawSources = parseCsv(sourcesCsv);
 const { plants, relations, unresolvedRelationTerms, issues } = normalizeCatalog({
+  reviewedFactsJson: await readFile(
+    join(rootDirectory, 'packages/catalog/data/reviewed-facts.json'),
+    'utf8',
+  ),
   varietiesCsv,
   categoriesCsv,
   plantingCalendarCsv,
@@ -45,12 +49,12 @@ const { plants, relations, unresolvedRelationTerms, issues } = normalizeCatalog(
 const varieties = plants.filter((plant) => plant.kind === 'variety');
 const fields = [
   ['botanicalName', 'Scientific name', 'scientific_name'],
-  ['family', 'Family', 'USDA PLANTS + Kew WCVP corrections'],
+  ['family', 'Family', 'USDA PLANTS + Kew WCVP + reviewed facts'],
   ['category', 'SproutScout category', 'category + growing_season'],
   ['lifeCycle', 'Life cycle', 'life_cycle'],
   ['plantHeightCm', 'Plant height', 'plant_height'],
   ['spacingCm', 'Plant spacing', 'plant_spacing'],
-  ['rowSpacingCm', 'Row spacing', 'not supplied'],
+  ['rowSpacingCm', 'Row spacing', 'reviewed supplement'],
   ['containerFriendly', 'Container suitability', 'is_container_friendly'],
   ['daysToMaturity', 'Days to maturity', 'days_to_harvest'],
   ['sun', 'Sun', 'sun_requirement'],
@@ -239,7 +243,7 @@ const coreReview = coreCropDocument.crops
   .join('\n');
 const report = `# Plant catalog coverage
 
-Generated from the owner-supplied snapshot and GardenTrack core crop data on ${new Date().toISOString().slice(0, 10)}.
+Generated from the owner-supplied snapshot, GardenTrack core crops and reviewed facts on ${new Date().toISOString().slice(0, 10)}.
 This report describes SproutScout's normalized fields, not every column in the
 source CSVs. Source text is not treated as fact unless it maps unambiguously.
 
@@ -255,7 +259,7 @@ source CSVs. Source text is not treated as fact unless it maps unambiguously.
 - Care override rows: ${rawOverrides.length}
 - Core crop supplements: ${coreCropDocument.crops.length}; fields with two or more source URLs: ${coreFieldCount}
 - Core-only catalog entries added where no exact taxonomy match existed: ${plants.filter((plant) => plant.slug.startsWith('core-')).length}
-- USDA PLANTS plus Kew WCVP family mapping covers: ${familyCoverage} varieties; ${unresolvedFamilyGenera.size} genera remain unmatched
+- Family coverage including individually reviewed citations: ${familyCoverage} varieties; ${unresolvedFamilyGenera.size} genera remain unmatched
 - Categories mapped to unknown pending better evidence: ${unknownCategories}
 - Family audit of required rotation groups: ${familyAudit.map(({ family, mapped, total }) => `${family} ${mapped}/${total}`).join('; ')}
 - Upstream release/commit ID: not included in the supplied folder; see the checksums in \`data/source/SHA256SUMS\`.
@@ -267,7 +271,8 @@ present in the provided folder. No nutrition records are assumed.
 
 Percentages use ${varieties.length} source variety rows. “Source” means a value
 was present in a source field or its cited care supplement. “Derived” means a
-transparent normalization such as an explicit numeric range midpoint.
+transparent normalization such as an explicit numeric range midpoint. Inputs include
+the cited additions in \`packages/catalog/data/reviewed-facts.json\` where primary inputs were missing.
 
 | Field | Input | Present | Verified | Source | Derived | Missing |
 | --- | --- | ---: | ---: | ---: | ---: | ---: |
@@ -315,7 +320,7 @@ URLs when a supplement is applied. Existing nonblank values are never replaced.
 | --- | --- | --- |
 | Owner-supplied Wind River Greens Plant Variety Database | 1,972 varieties; CC BY 4.0; per-variety citations retained where supplied | Keep as the primary variety catalog and preserve its field-level source wording. |
 | GardenTrack plant database and provenance | 153 core crops; ${coreFieldCount.toLocaleString('en-US')} values meet the two-distinct-URL threshold; CC BY 4.0 | Use as the cited core-crop supplement for missing planning fields, retaining each field's source URLs. |
-| USDA PLANTS taxonomy snapshot | CC0; family matches for ${familyCoverage} source varieties | Use for genus-to-family mapping where accepted taxonomy entries are available. |
+| USDA PLANTS taxonomy snapshot | CC0 | Use for genus-to-family mapping where accepted taxonomy entries are available. |
 | Kew WCVP corrections | CC BY 3.0; selected family changes and synonym normalization | Apply only documented taxonomy corrections and keep the supporting page URL. |
 | OpenFarm archive | No archive was present in the supplied data folder | Do not merge an uninspected copy. Reconsider if a redistributable archive is provided. |
 
@@ -356,7 +361,7 @@ ${coreReview}
 
 Required crop groups are matched against scientific family names. Matching uses
 catalog names and categories to identify relevant entries, then checks the
-family from the USDA PLANTS snapshot and cited Kew WCVP corrections. This is a
+family from USDA PLANTS, cited Kew WCVP corrections and reviewed facts. This is a
 source cross-check; no owner confirmation is represented as received.
 
 | Family | Matched entries | Entries missing/incorrect |
@@ -382,8 +387,8 @@ ${familyAudit.flatMap(({ family, missing }) => (missing.length ? [`### ${family}
   source flag stays unknown; suitability is not inferred from plant size.
 - Family values come from the USDA PLANTS taxonomy snapshot with cited Kew WCVP
   updates for selected taxonomy changes. Every matched genus is marked for
-  owner review in \`packages/catalog/data/genus-family-map.csv\`; unmatched genera
-  stay null.
+  owner review in \`packages/catalog/data/genus-family-map.csv\`. Additional family
+  citations apply only to the explicitly reviewed plant records.
 - Companion relations resolve to a plant only on a unique exact name match.
   Ambiguous or unmatched names are retained as terms and listed below.
 - Core crop values are sourced from GardenTrack's CC BY 4.0 crop file and

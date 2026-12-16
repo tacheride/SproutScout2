@@ -1,6 +1,6 @@
 # Plant catalog coverage
 
-Generated from the owner-supplied snapshot and GardenTrack core crop data on 2026-12-14.
+Generated from the owner-supplied snapshot, GardenTrack core crops and reviewed facts on 2026-12-16.
 This report describes SproutScout's normalized fields, not every column in the
 source CSVs. Source text is not treated as fact unless it maps unambiguously.
 
@@ -16,8 +16,8 @@ source CSVs. Source text is not treated as fact unless it maps unambiguously.
 - Care override rows: 123
 - Core crop supplements: 153; fields with two or more source URLs: 1418
 - Core-only catalog entries added where no exact taxonomy match existed: 60
-- USDA PLANTS plus Kew WCVP family mapping covers: 1955 varieties; 12 genera remain unmatched
-- Categories mapped to unknown pending better evidence: 36
+- Family coverage including individually reviewed citations: 1970 varieties; 2 genera remain unmatched
+- Categories mapped to unknown pending better evidence: 35
 - Family audit of required rotation groups: Solanaceae 205/205; Brassicaceae 153/153; Cucurbitaceae 131/131; Fabaceae 121/121; Amaryllidaceae 52/52; Apiaceae 43/43; Amaranthaceae 20/20; Asteraceae 168/168
 - Upstream release/commit ID: not included in the supplied folder; see the checksums in `data/source/SHA256SUMS`.
 
@@ -28,29 +28,30 @@ present in the provided folder. No nutrition records are assumed.
 
 Percentages use 1972 source variety rows. “Source” means a value
 was present in a source field or its cited care supplement. “Derived” means a
-transparent normalization such as an explicit numeric range midpoint.
+transparent normalization such as an explicit numeric range midpoint. Inputs include
+the cited additions in `packages/catalog/data/reviewed-facts.json` where primary inputs were missing.
 
 | Field | Input | Present | Verified | Source | Derived | Missing |
 | --- | --- | ---: | ---: | ---: | ---: | ---: |
 | Scientific name | scientific_name | 1972 (100.0%) | 0 | 1972 | 0 | 0 |
-| Family | USDA PLANTS + Kew WCVP corrections | 1955 (99.1%) | 725 | 1230 | 0 | 17 |
-| SproutScout category | category + growing_season | 1936 (98.2%) | 296 | 1382 | 258 | 36 |
+| Family | USDA PLANTS + Kew WCVP + reviewed facts | 1970 (99.9%) | 725 | 1245 | 0 | 2 |
+| SproutScout category | category + growing_season | 1937 (98.2%) | 296 | 1383 | 258 | 35 |
 | Life cycle | life_cycle | 1972 (100.0%) | 465 | 1357 | 150 | 0 |
 | Plant height | plant_height | 1833 (93.0%) | 0 | 0 | 1833 | 139 |
-| Plant spacing | plant_spacing | 1737 (88.1%) | 0 | 0 | 1737 | 235 |
-| Row spacing | not supplied | 427 (21.7%) | 0 | 0 | 427 | 1545 |
-| Container suitability | is_container_friendly | 1252 (63.5%) | 0 | 1252 | 0 | 720 |
-| Days to maturity | days_to_harvest | 1582 (80.2%) | 0 | 334 | 1248 | 390 |
+| Plant spacing | plant_spacing | 1743 (88.4%) | 0 | 0 | 1743 | 229 |
+| Row spacing | reviewed supplement | 450 (22.8%) | 0 | 0 | 450 | 1522 |
+| Container suitability | is_container_friendly | 1288 (65.3%) | 0 | 1288 | 0 | 684 |
+| Days to maturity | days_to_harvest | 1584 (80.3%) | 0 | 336 | 1248 | 388 |
 | Sun | sun_requirement | 1303 (66.1%) | 770 | 533 | 0 | 669 |
 | Sun source detail | sun_requirement | 1972 (100.0%) | 0 | 1972 | 0 | 0 |
-| Water needs | water_requirement + care-overrides.csv | 1197 (60.7%) | 727 | 451 | 19 | 775 |
-| Water source detail | water_requirement + care-overrides.csv | 1918 (97.3%) | 0 | 1918 | 0 | 54 |
-| Soil type | soil_type + care-overrides.csv | 1959 (99.3%) | 756 | 1203 | 0 | 13 |
-| Soil pH | soil_ph + care-overrides.csv | 1421 (72.1%) | 587 | 834 | 0 | 551 |
-| Frost tolerance | not supplied as a direct field | 573 (29.1%) | 573 | 0 | 0 | 1399 |
-| Indoor sow timing | explicit sowing_method wording | 868 (44.0%) | 0 | 0 | 868 | 1104 |
-| Direct sow timing | GardenTrack crop provenance | 218 (11.1%) | 7 | 0 | 211 | 1754 |
-| Transplant timing | GardenTrack crop provenance | 149 (7.6%) | 29 | 0 | 120 | 1823 |
+| Water needs | water_requirement + care-overrides.csv | 1200 (60.9%) | 727 | 451 | 22 | 772 |
+| Water source detail | water_requirement + care-overrides.csv | 1919 (97.3%) | 0 | 1919 | 0 | 53 |
+| Soil type | soil_type + care-overrides.csv | 1962 (99.5%) | 756 | 1206 | 0 | 10 |
+| Soil pH | soil_ph + care-overrides.csv | 1435 (72.8%) | 587 | 848 | 0 | 537 |
+| Frost tolerance | not supplied as a direct field | 586 (29.7%) | 573 | 11 | 2 | 1386 |
+| Indoor sow timing | explicit sowing_method wording | 881 (44.7%) | 0 | 2 | 879 | 1091 |
+| Direct sow timing | GardenTrack crop provenance | 268 (13.6%) | 7 | 0 | 261 | 1704 |
+| Transplant timing | GardenTrack crop provenance | 243 (12.3%) | 29 | 0 | 214 | 1729 |
 | Minimum USDA zone | usda_zone_min | 1972 (100.0%) | 98 | 1874 | 0 | 0 |
 | Maximum USDA zone | usda_zone_max | 1972 (100.0%) | 95 | 1877 | 0 | 0 |
 | Zone calendars | planting_calendar.csv | 1889 (95.8%) | 0 | 1889 | 0 | 83 |
@@ -63,12 +64,12 @@ not support a safe mapping.
 
 | Category | Records | Scientific name | Family | SproutScout category | Life cycle | Plant height | Plant spacing | Row spacing | Container suitability | Days to maturity | Sun | Sun source detail | Water needs | Water source detail | Soil type | Soil pH | Frost tolerance | Indoor sow timing | Direct sow timing | Transplant timing | Minimum USDA zone | Maximum USDA zone | Zone calendars |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| cool_season | 150 | 150 | 150 | 150 | 150 | 138 | 143 | 22 | 136 | 147 | 45 | 150 | 33 | 150 | 150 | 142 | 9 | 36 | 3 | 0 | 150 | 150 | 150 |
-| flower | 664 | 664 | 658 | 664 | 664 | 651 | 590 | 2 | 199 | 531 | 439 | 664 | 409 | 617 | 662 | 311 | 107 | 414 | 168 | 102 | 664 | 664 | 663 |
-| herb | 116 | 116 | 116 | 116 | 116 | 112 | 112 | 15 | 64 | 115 | 99 | 116 | 99 | 114 | 116 | 81 | 69 | 82 | 15 | 5 | 116 | 116 | 116 |
-| perennial | 439 | 439 | 430 | 439 | 439 | 422 | 359 | 134 | 417 | 216 | 269 | 439 | 296 | 437 | 439 | 420 | 145 | 111 | 1 | 13 | 439 | 439 | 358 |
-| unknown | 36 | 36 | 36 | 0 | 36 | 35 | 20 | 1 | 33 | 7 | 11 | 36 | 33 | 36 | 35 | 33 | 1 | 3 | 1 | 0 | 36 | 36 | 36 |
-| warm_season | 567 | 567 | 565 | 567 | 567 | 475 | 513 | 253 | 403 | 566 | 440 | 567 | 327 | 564 | 557 | 434 | 242 | 222 | 30 | 29 | 567 | 567 | 566 |
+| cool_season | 150 | 150 | 150 | 150 | 150 | 138 | 143 | 26 | 136 | 147 | 45 | 150 | 33 | 150 | 150 | 143 | 11 | 36 | 6 | 0 | 150 | 150 | 150 |
+| flower | 664 | 664 | 663 | 664 | 664 | 651 | 592 | 5 | 233 | 533 | 439 | 664 | 410 | 617 | 663 | 318 | 111 | 417 | 169 | 102 | 664 | 664 | 663 |
+| herb | 116 | 116 | 116 | 116 | 116 | 112 | 114 | 24 | 65 | 115 | 99 | 116 | 99 | 114 | 116 | 81 | 70 | 82 | 18 | 6 | 116 | 116 | 116 |
+| perennial | 440 | 440 | 440 | 440 | 440 | 423 | 361 | 134 | 419 | 216 | 269 | 440 | 299 | 438 | 440 | 421 | 149 | 111 | 5 | 48 | 440 | 440 | 359 |
+| unknown | 35 | 35 | 35 | 0 | 35 | 34 | 19 | 1 | 32 | 7 | 11 | 35 | 32 | 35 | 34 | 32 | 1 | 3 | 1 | 0 | 35 | 35 | 35 |
+| warm_season | 567 | 567 | 566 | 567 | 567 | 475 | 514 | 260 | 403 | 566 | 440 | 567 | 327 | 565 | 559 | 440 | 244 | 232 | 69 | 87 | 567 | 567 | 566 |
 
 ## Existing care supplements
 
@@ -115,7 +116,7 @@ URLs when a supplement is applied. Existing nonblank values are never replaced.
 | --- | --- | --- |
 | Owner-supplied Wind River Greens Plant Variety Database | 1,972 varieties; CC BY 4.0; per-variety citations retained where supplied | Keep as the primary variety catalog and preserve its field-level source wording. |
 | GardenTrack plant database and provenance | 153 core crops; 1,418 values meet the two-distinct-URL threshold; CC BY 4.0 | Use as the cited core-crop supplement for missing planning fields, retaining each field's source URLs. |
-| USDA PLANTS taxonomy snapshot | CC0; family matches for 1955 source varieties | Use for genus-to-family mapping where accepted taxonomy entries are available. |
+| USDA PLANTS taxonomy snapshot | CC0 | Use for genus-to-family mapping where accepted taxonomy entries are available. |
 | Kew WCVP corrections | CC BY 3.0; selected family changes and synonym normalization | Apply only documented taxonomy corrections and keep the supporting page URL. |
 | OpenFarm archive | No archive was present in the supplied data folder | Do not merge an uninspected copy. Reconsider if a redistributable archive is provided. |
 
@@ -135,42 +136,42 @@ variety rows; species without varieties use the species record itself.
 | Crop | Variety records | Data | Family | Spacing | Row spacing | Maturity | Sun | Water | Frost | Zone calendar |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | Tomato (Solanum lycopersicum) | 88 | 88/88 | 88/88 | 88/88 | 88/88 | 88/88 | 88/88 | 88/88 | 88/88 | 88/88 |
-| Bean (Phaseolus vulgaris) | 70 | 70/70 | 70/70 | 63/70 | 0/70 | 70/70 | 70/70 | 4/70 | 0/70 | 70/70 |
-| Herb (Brassica oleracea) | 64 | 64/64 | 64/64 | 60/64 | 0/64 | 64/64 | 64/64 | 2/64 | 0/64 | 64/64 |
+| Bean (Phaseolus vulgaris) | 70 | 70/70 | 70/70 | 63/70 | 2/70 | 70/70 | 70/70 | 4/70 | 0/70 | 70/70 |
+| Herb (Brassica oleracea) | 64 | 64/64 | 64/64 | 60/64 | 2/64 | 64/64 | 64/64 | 2/64 | 1/64 | 64/64 |
 | Pepper (Capsicum annuum) | 60 | 60/60 | 60/60 | 60/60 | 60/60 | 60/60 | 60/60 | 60/60 | 60/60 | 60/60 |
 | Herb (Helianthus annuus) | 58 | 58/58 | 58/58 | 43/58 | 0/58 | 58/58 | 58/58 | 58/58 | 0/58 | 58/58 |
-| Herb (Antirrhinum majus) | 56 | 56/56 | 56/56 | 56/56 | 0/56 | 54/56 | 56/56 | 56/56 | 0/56 | 56/56 |
-| Lettuce (Lactuca sativa) | 50 | 50/50 | 50/50 | 49/50 | 0/50 | 50/50 | 50/50 | 2/50 | 0/50 | 50/50 |
-| Root Vegetable (Brassica rapa) | 40 | 40/40 | 40/40 | 32/40 | 0/40 | 40/40 | 40/40 | 40/40 | 0/40 | 40/40 |
+| Herb (Antirrhinum majus) | 56 | 56/56 | 56/56 | 56/56 | 0/56 | 55/56 | 56/56 | 56/56 | 1/56 | 56/56 |
+| Lettuce (Lactuca sativa) | 50 | 50/50 | 50/50 | 49/50 | 1/50 | 50/50 | 50/50 | 2/50 | 1/50 | 50/50 |
+| Root Vegetable (Brassica rapa) | 40 | 40/40 | 40/40 | 32/40 | 1/40 | 40/40 | 40/40 | 40/40 | 0/40 | 40/40 |
 | Squash (Cucurbita pepo) | 37 | 37/37 | 37/37 | 32/37 | 0/37 | 37/37 | 37/37 | 2/37 | 0/37 | 37/37 |
 | Microgreen (Pisum sativum) | 36 | 36/36 | 36/36 | 35/36 | 0/36 | 36/36 | 36/36 | 3/36 | 0/36 | 36/36 |
-| Root Vegetable (Zinnia elegans) | 36 | 36/36 | 36/36 | 36/36 | 0/36 | 36/36 | 36/36 | 36/36 | 36/36 | 36/36 |
+| Root Vegetable (Zinnia elegans) | 36 | 36/36 | 36/36 | 36/36 | 3/36 | 36/36 | 36/36 | 36/36 | 36/36 | 36/36 |
 | Corn (Zea mays) | 32 | 32/32 | 32/32 | 32/32 | 32/32 | 32/32 | 32/32 | 32/32 | 32/32 | 32/32 |
 | Flower (Matthiola incana) | 31 | 31/31 | 31/31 | 13/31 | 0/31 | 31/31 | 31/31 | 1/31 | 0/31 | 31/31 |
 | Melon (Cucumis melo) | 31 | 31/31 | 31/31 | 31/31 | 31/31 | 31/31 | 31/31 | 31/31 | 31/31 | 31/31 |
 | Eggplant (Solanum melongena) | 30 | 30/30 | 30/30 | 30/30 | 30/30 | 30/30 | 30/30 | 30/30 | 30/30 | 30/30 |
-| Flower (Celosia argentea) | 29 | 29/29 | 29/29 | 29/29 | 0/29 | 28/29 | 29/29 | 29/29 | 29/29 | 29/29 |
+| Flower (Celosia argentea) | 29 | 29/29 | 29/29 | 29/29 | 0/29 | 29/29 | 29/29 | 29/29 | 29/29 | 29/29 |
 | Herb (Cucumis sativus) | 29 | 29/29 | 29/29 | 29/29 | 29/29 | 29/29 | 29/29 | 29/29 | 29/29 | 29/29 |
-| Flower (Eustoma grandiflorum) | 25 | 25/25 | 25/25 | 23/25 | 0/25 | 25/25 | 25/25 | 5/25 | 0/25 | 25/25 |
-| Allium (Allium cepa) | 22 | 22/22 | 22/22 | 20/22 | 0/22 | 22/22 | 22/22 | 2/22 | 0/22 | 22/22 |
-| Root Vegetable (Raphanus sativus) | 22 | 22/22 | 22/22 | 15/22 | 0/22 | 22/22 | 22/22 | 0/22 | 0/22 | 22/22 |
+| Flower (Eustoma grandiflorum) | 25 | 25/25 | 25/25 | 24/25 | 0/25 | 25/25 | 25/25 | 5/25 | 0/25 | 25/25 |
+| Allium (Allium cepa) | 22 | 22/22 | 22/22 | 21/22 | 2/22 | 22/22 | 22/22 | 2/22 | 0/22 | 22/22 |
+| Root Vegetable (Raphanus sativus) | 22 | 22/22 | 22/22 | 15/22 | 2/22 | 22/22 | 22/22 | 0/22 | 0/22 | 22/22 |
 | Root Vegetable (Lathyrus odoratus) | 21 | 21/21 | 21/21 | 21/21 | 0/21 | 20/21 | 21/21 | 3/21 | 0/21 | 21/21 |
 | Flower (Callistephus chinensis) | 19 | 19/19 | 19/19 | 13/19 | 0/19 | 19/19 | 19/19 | 0/19 | 0/19 | 19/19 |
 | Flower (Cosmos bipinnatus) | 17 | 17/17 | 17/17 | 17/17 | 0/17 | 16/17 | 17/17 | 17/17 | 17/17 | 17/17 |
-| Root Vegetable (Daucus carota) | 17 | 17/17 | 17/17 | 17/17 | 17/17 | 17/17 | 17/17 | 17/17 | 0/17 | 17/17 |
+| Root Vegetable (Daucus carota) | 17 | 17/17 | 17/17 | 17/17 | 17/17 | 17/17 | 17/17 | 17/17 | 1/17 | 17/17 |
 | Pepper (Capsicum chinense) | 15 | 15/15 | 15/15 | 15/15 | 0/15 | 15/15 | 15/15 | 0/15 | 0/15 | 15/15 |
-| Herb (Ocimum basilicum) | 14 | 14/14 | 14/14 | 14/14 | 0/14 | 14/14 | 14/14 | 14/14 | 14/14 | 14/14 |
+| Herb (Ocimum basilicum) | 14 | 14/14 | 14/14 | 14/14 | 1/14 | 14/14 | 14/14 | 14/14 | 14/14 | 14/14 |
 | Lettuce (Cichorium intybus) | 14 | 14/14 | 14/14 | 14/14 | 14/14 | 14/14 | 14/14 | 14/14 | 14/14 | 14/14 |
 | Squash (Cucurbita maxima) | 13 | 13/13 | 13/13 | 10/13 | 0/13 | 13/13 | 13/13 | 0/13 | 0/13 | 13/13 |
 | Succulent (Helichrysum bracteatum) | 13 | 13/13 | 13/13 | 13/13 | 0/13 | 13/13 | 13/13 | 7/13 | 0/13 | 13/13 |
-| Fruit Tree (Malus domestica) | 12 | 12/12 | 12/12 | 1/12 | 0/12 | 10/12 | 12/12 | 12/12 | 12/12 | 12/12 |
+| Fruit Tree (Malus domestica) | 12 | 12/12 | 12/12 | 2/12 | 0/12 | 10/12 | 12/12 | 12/12 | 12/12 | 12/12 |
 | Microgreen (Brassica juncea) | 12 | 12/12 | 12/12 | 12/12 | 12/12 | 12/12 | 12/12 | 12/12 | 0/12 | 12/12 |
 | Flower (Delphinium elatum) | 10 | 10/10 | 10/10 | 9/10 | 0/10 | 9/10 | 10/10 | 3/10 | 0/10 | 10/10 |
 | Flower (Tagetes patula) | 10 | 10/10 | 10/10 | 10/10 | 0/10 | 9/10 | 10/10 | 10/10 | 0/10 | 10/10 |
 | Flower (Viola cornuta) | 10 | 10/10 | 10/10 | 9/10 | 0/10 | 10/10 | 10/10 | 3/10 | 0/10 | 10/10 |
 | Melon (Citrullus lanatus) | 10 | 10/10 | 10/10 | 10/10 | 10/10 | 10/10 | 10/10 | 10/10 | 10/10 | 10/10 |
 | Flower (Scabiosa atropurpurea) | 9 | 9/9 | 9/9 | 8/9 | 0/9 | 9/9 | 9/9 | 4/9 | 0/9 | 9/9 |
-| Herb (Petroselinum crispum) | 9 | 9/9 | 9/9 | 9/9 | 0/9 | 9/9 | 9/9 | 9/9 | 9/9 | 9/9 |
+| Herb (Petroselinum crispum) | 9 | 9/9 | 9/9 | 9/9 | 1/9 | 9/9 | 9/9 | 9/9 | 9/9 | 9/9 |
 | Berry (Vaccinium corymbosum) | 8 | 8/8 | 8/8 | 8/8 | 8/8 | 3/8 | 8/8 | 8/8 | 8/8 | 8/8 |
 | Flower (Tagetes erecta) | 8 | 8/8 | 8/8 | 8/8 | 0/8 | 7/8 | 8/8 | 8/8 | 8/8 | 8/8 |
 | Root Vegetable (Beta vulgaris) | 8 | 8/8 | 8/8 | 6/8 | 0/8 | 8/8 | 8/8 | 0/8 | 0/8 | 8/8 |
@@ -179,12 +180,12 @@ variety rows; species without varieties use the species record itself.
 | Bean (Phaseolus lunatus) | 7 | 7/7 | 7/7 | 7/7 | 7/7 | 7/7 | 7/7 | 7/7 | 7/7 | 7/7 |
 | Berry (Rubus idaeus) | 7 | 7/7 | 7/7 | 7/7 | 7/7 | 3/7 | 7/7 | 7/7 | 7/7 | 7/7 |
 | Flower (Consolida ajacis) | 7 | 7/7 | 7/7 | 7/7 | 0/7 | 7/7 | 7/7 | 1/7 | 0/7 | 7/7 |
-| Flower (Gomphrena globosa) | 7 | 7/7 | 7/7 | 5/7 | 0/7 | 7/7 | 7/7 | 5/7 | 0/7 | 7/7 |
+| Flower (Gomphrena globosa) | 7 | 7/7 | 7/7 | 6/7 | 0/7 | 7/7 | 7/7 | 5/7 | 1/7 | 7/7 |
 | Flower (Lupinus polyphyllus) | 7 | 7/7 | 7/7 | 7/7 | 0/7 | 7/7 | 7/7 | 5/7 | 0/7 | 7/7 |
 | Allium (Allium sativum) | 6 | 6/6 | 6/6 | 6/6 | 6/6 | 6/6 | 6/6 | 6/6 | 0/6 | 6/6 |
 | Flower (Calendula officinalis) | 6 | 6/6 | 6/6 | 5/6 | 0/6 | 6/6 | 6/6 | 6/6 | 6/6 | 6/6 |
 | Flower (Zinnia marylandica) | 6 | 6/6 | 6/6 | 6/6 | 0/6 | 6/6 | 6/6 | 1/6 | 0/6 | 6/6 |
-| Herb (Perilla frutescens) | 6 | 6/6 | 6/6 | 5/6 | 0/6 | 6/6 | 6/6 | 6/6 | 6/6 | 6/6 |
+| Herb (Perilla frutescens) | 6 | 6/6 | 6/6 | 6/6 | 1/6 | 6/6 | 6/6 | 6/6 | 6/6 | 6/6 |
 | Lettuce (Brassica spp) | 6 | 6/6 | 6/6 | 3/6 | 0/6 | 6/6 | 6/6 | 0/6 | 0/6 | 6/6 |
 | Flower (Centaurea cyanus) | 5 | 5/5 | 5/5 | 5/5 | 0/5 | 5/5 | 5/5 | 3/5 | 5/5 | 5/5 |
 | Flower (Limonium sinuatum) | 5 | 5/5 | 5/5 | 4/5 | 0/5 | 5/5 | 5/5 | 4/5 | 0/5 | 5/5 |
@@ -198,7 +199,7 @@ variety rows; species without varieties use the species record itself.
 | Nut Tree (Corylus avellana) | 5 | 5/5 | 5/5 | 5/5 | 0/5 | 5/5 | 5/5 | 1/5 | 0/5 | 5/5 |
 | Root Vegetable (Brassica napus) | 5 | 5/5 | 5/5 | 5/5 | 5/5 | 5/5 | 5/5 | 5/5 | 5/5 | 5/5 |
 | Root Vegetable (Solanum tuberosum) | 5 | 5/5 | 5/5 | 5/5 | 5/5 | 5/5 | 5/5 | 5/5 | 0/5 | 5/5 |
-| Allium (Allium schoenoprasum) | 4 | 4/4 | 4/4 | 4/4 | 0/4 | 4/4 | 4/4 | 4/4 | 4/4 | 4/4 |
+| Allium (Allium schoenoprasum) | 4 | 4/4 | 4/4 | 4/4 | 2/4 | 4/4 | 4/4 | 4/4 | 4/4 | 4/4 |
 | Bean (Vigna unguiculata) | 4 | 4/4 | 4/4 | 4/4 | 4/4 | 4/4 | 4/4 | 4/4 | 4/4 | 4/4 |
 | Brassica (Lagenaria siceraria) | 4 | 4/4 | 4/4 | 4/4 | 4/4 | 4/4 | 4/4 | 4/4 | 4/4 | 4/4 |
 | Flower (Lobularia maritima) | 4 | 4/4 | 4/4 | 4/4 | 0/4 | 4/4 | 4/4 | 4/4 | 4/4 | 4/4 |
@@ -218,7 +219,7 @@ variety rows; species without varieties use the species record itself.
 | Flower (Hydrangea macrophylla) | 3 | 3/3 | 3/3 | 3/3 | 0/3 | 0/3 | 3/3 | 3/3 | 0/3 | 3/3 |
 | Flower (Nigella damascena) | 3 | 3/3 | 3/3 | 3/3 | 0/3 | 3/3 | 3/3 | 3/3 | 0/3 | 3/3 |
 | Flower (Tagetes tenuifolia) | 3 | 3/3 | 3/3 | 2/3 | 0/3 | 3/3 | 3/3 | 3/3 | 0/3 | 3/3 |
-| Flower (Trachymene coerulea) | 3 | 3/3 | 0/3 | 1/3 | 0/3 | 3/3 | 3/3 | 1/3 | 0/3 | 3/3 |
+| Flower (Trachymene coerulea) | 3 | 3/3 | 3/3 | 1/3 | 0/3 | 3/3 | 3/3 | 1/3 | 0/3 | 3/3 |
 | Flower (Tropaeolum minus) | 3 | 3/3 | 3/3 | 3/3 | 0/3 | 3/3 | 3/3 | 2/3 | 0/3 | 3/3 |
 | Fruit Tree (Ficus carica) | 3 | 3/3 | 3/3 | 1/3 | 0/3 | 2/3 | 3/3 | 3/3 | 3/3 | 3/3 |
 | Fruit Tree (Prunus salicina) | 3 | 3/3 | 3/3 | 0/3 | 0/3 | 2/3 | 3/3 | 0/3 | 0/3 | 3/3 |
@@ -232,8 +233,8 @@ variety rows; species without varieties use the species record itself.
 | Ornamental Tree (Pyrus calleryana) | 3 | 3/3 | 3/3 | 3/3 | 0/3 | 0/3 | 3/3 | 3/3 | 0/3 | 3/3 |
 | Root Vegetable (Pastinaca sativa) | 3 | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 |
 | Shade Tree (Cercis canadensis) | 3 | 3/3 | 3/3 | 3/3 | 0/3 | 0/3 | 3/3 | 3/3 | 0/3 | 3/3 |
-| Succulent (Aeonium arboreum) | 3 | 3/3 | 3/3 | 2/3 | 0/3 | 0/3 | 3/3 | 0/3 | 0/3 | 3/3 |
-| Succulent (Haworthia fasciata) | 3 | 3/3 | 0/3 | 2/3 | 0/3 | 0/3 | 3/3 | 0/3 | 0/3 | 3/3 |
+| Succulent (Aeonium arboreum) | 3 | 3/3 | 3/3 | 2/3 | 0/3 | 0/3 | 3/3 | 1/3 | 1/3 | 3/3 |
+| Succulent (Haworthia fasciata) | 3 | 3/3 | 3/3 | 2/3 | 0/3 | 0/3 | 3/3 | 0/3 | 0/3 | 3/3 |
 | Succulent (Sedum spurium) | 3 | 3/3 | 3/3 | 2/3 | 0/3 | 0/3 | 3/3 | 1/3 | 0/3 | 3/3 |
 | Bean (Glycine max) | 2 | 2/2 | 2/2 | 2/2 | 0/2 | 2/2 | 2/2 | 2/2 | 2/2 | 2/2 |
 | Berry (Rubus subgenus) | 2 | 2/2 | 2/2 | 0/2 | 0/2 | 1/2 | 2/2 | 0/2 | 0/2 | 2/2 |
@@ -241,13 +242,13 @@ variety rows; species without varieties use the species record itself.
 | Flower (Achillea millefolium) | 2 | 2/2 | 2/2 | 2/2 | 0/2 | 2/2 | 2/2 | 2/2 | 2/2 | 2/2 |
 | Flower (Ageratum houstonianum) | 2 | 2/2 | 2/2 | 2/2 | 0/2 | 2/2 | 2/2 | 0/2 | 0/2 | 2/2 |
 | Flower (Atriplex hortensis) | 2 | 2/2 | 2/2 | 2/2 | 2/2 | 2/2 | 2/2 | 0/2 | 0/2 | 2/2 |
-| Flower (Dianthus barbatus) | 2 | 2/2 | 2/2 | 2/2 | 0/2 | 2/2 | 2/2 | 1/2 | 0/2 | 2/2 |
+| Flower (Dianthus barbatus) | 2 | 2/2 | 2/2 | 2/2 | 0/2 | 2/2 | 2/2 | 2/2 | 1/2 | 2/2 |
 | Flower (Eryngium planum) | 2 | 2/2 | 2/2 | 1/2 | 0/2 | 2/2 | 2/2 | 1/2 | 0/2 | 2/2 |
 | Flower (Gypsophila vaccaria) | 2 | 2/2 | 2/2 | 2/2 | 0/2 | 2/2 | 2/2 | 2/2 | 0/2 | 2/2 |
 | Flower (Impatiens hawkeri) | 2 | 2/2 | 2/2 | 1/2 | 0/2 | 1/2 | 2/2 | 0/2 | 0/2 | 2/2 |
 | Flower (Impatiens walleriana) | 2 | 2/2 | 2/2 | 1/2 | 0/2 | 1/2 | 2/2 | 0/2 | 0/2 | 2/2 |
 | Flower (Ipomoea tricolor) | 2 | 2/2 | 2/2 | 2/2 | 0/2 | 2/2 | 2/2 | 2/2 | 0/2 | 2/2 |
-| Flower (Monarda didyma) | 2 | 2/2 | 2/2 | 2/2 | 0/2 | 1/2 | 2/2 | 2/2 | 2/2 | 2/2 |
+| Flower (Monarda didyma) | 2 | 2/2 | 2/2 | 2/2 | 1/2 | 1/2 | 2/2 | 2/2 | 2/2 | 2/2 |
 | Flower (Phlox paniculata) | 2 | 2/2 | 2/2 | 1/2 | 0/2 | 0/2 | 2/2 | 1/2 | 0/2 | 2/2 |
 | Flower (Rhodanthe chlorocephala) | 2 | 2/2 | 2/2 | 2/2 | 0/2 | 2/2 | 2/2 | 1/2 | 0/2 | 2/2 |
 | Flower (Rudbeckia hirta) | 2 | 2/2 | 2/2 | 2/2 | 0/2 | 2/2 | 2/2 | 2/2 | 0/2 | 2/2 |
@@ -278,7 +279,7 @@ variety rows; species without varieties use the species record itself.
 | Houseplant (Pilea peperomioides) | 2 | 2/2 | 2/2 | 1/2 | 0/2 | 0/2 | 2/2 | 0/2 | 0/2 | 2/2 |
 | Lettuce (Amaranthus tricolor) | 2 | 2/2 | 2/2 | 1/2 | 0/2 | 2/2 | 2/2 | 0/2 | 0/2 | 2/2 |
 | Lettuce (Diplotaxis tenuifolia) | 2 | 2/2 | 2/2 | 2/2 | 0/2 | 2/2 | 2/2 | 0/2 | 0/2 | 2/2 |
-| Lettuce (Eruca sativa) | 2 | 2/2 | 2/2 | 2/2 | 2/2 | 2/2 | 2/2 | 2/2 | 0/2 | 2/2 |
+| Lettuce (Eruca sativa) | 2 | 2/2 | 2/2 | 2/2 | 2/2 | 2/2 | 2/2 | 2/2 | 1/2 | 2/2 |
 | Lettuce (Nasturtium officinale) | 2 | 2/2 | 2/2 | 2/2 | 0/2 | 2/2 | 2/2 | 0/2 | 0/2 | 2/2 |
 | Lettuce (Rumex acetosa) | 2 | 2/2 | 2/2 | 1/2 | 0/2 | 2/2 | 2/2 | 2/2 | 2/2 | 2/2 |
 | Lettuce (Rumex sanguineus) | 2 | 2/2 | 2/2 | 1/2 | 0/2 | 2/2 | 2/2 | 0/2 | 0/2 | 2/2 |
@@ -451,7 +452,7 @@ no qualifying value. Manual review of the cited publications remains open.
 
 Required crop groups are matched against scientific family names. Matching uses
 catalog names and categories to identify relevant entries, then checks the
-family from the USDA PLANTS snapshot and cited Kew WCVP corrections. This is a
+family from USDA PLANTS, cited Kew WCVP corrections and reviewed facts. This is a
 source cross-check; no owner confirmation is represented as received.
 
 | Family | Matched entries | Entries missing/incorrect |
@@ -484,8 +485,8 @@ All identified entries in the required groups have a matching family.
   source flag stays unknown; suitability is not inferred from plant size.
 - Family values come from the USDA PLANTS taxonomy snapshot with cited Kew WCVP
   updates for selected taxonomy changes. Every matched genus is marked for
-  owner review in `packages/catalog/data/genus-family-map.csv`; unmatched genera
-  stay null.
+  owner review in `packages/catalog/data/genus-family-map.csv`. Additional family
+  citations apply only to the explicitly reviewed plant records.
 - Companion relations resolve to a plant only on a unique exact name match.
   Ambiguous or unmatched names are retained as terms and listed below.
 - Core crop values are sourced from GardenTrack's CC BY 4.0 crop file and

@@ -44,6 +44,28 @@ present in the supplied bundle and is not ingested.
 - Before using a new dataset, confirm its license permits redistribution and
   preserve its required attribution.
 
+## Fill-only review batches
+
+Keep research files separate from the app. Add only checked facts to
+`packages/catalog/data/reviewed-facts.json`. Match the botanical name and
+catalog slug plus the raw variety ID (null for species). Check the cited
+page against the exact taxon, growth stage, use, method, units and date
+anchor. Record the URL and mark conversions and midpoints as derived.
+Keep pH ranges. Do not republish source prose, images or third-party datasets
+without appropriate rights. Keep ambiguous and unsupported values out.
+
+The supplement runs after normalization. A blank, null or unknown value
+with no competing field provenance may be filled. Zero and false are
+populated. An upstream fill or identity change stops the build for review.
+Remove superseded rows before accepting a new baseline. The catalog test
+pins the pre-supplement digest and checks the entire result against permitted
+additions. Review upstream changes before updating that digest. Household
+overrides are separate and take precedence in the client.
+
+Run `pnpm catalog:build`, then `node packages/catalog/scripts/gaps.mjs`
+and `pnpm --filter @sproutscout/catalog coverage-report` to refresh reports.
+The current inventory lives under `docs/plant-gaps/current/`.
+
 ## Current evidence
 
 See [catalog coverage](../catalog-coverage.md) for counts, unmapped fields, and

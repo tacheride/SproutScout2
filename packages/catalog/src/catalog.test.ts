@@ -1,5 +1,7 @@
 // @vitest-environment node
 import { readFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { fillGaps, isGap } from './enrich.js';
 import { describe, expect, it } from 'vitest';
 import fc from 'fast-check';
 import { plantSchema, plantRelationSchema } from '@sproutscout/shared';
@@ -84,7 +86,7 @@ describe('source parsing', () => {
     const varietiesCsv = source('varieties.csv'),
       categoriesCsv = source('categories.csv');
     expect(parseCsv(varietiesCsv)).toHaveLength(1972);
-    const { plants, relations, issues } = normalizeCatalog({
+    const inputs = {
       varietiesCsv,
       categoriesCsv,
       plantingCalendarCsv: source('planting_calendar.csv'),
@@ -93,7 +95,26 @@ describe('source parsing', () => {
       companionPlantsCsv: source('companion_plants.csv'),
       genusFamilyMapCsv: readFileSync('packages/catalog/data/genus-family-map.csv', 'utf8'),
       coreCropsYaml: readFileSync('data/core-crops.yml', 'utf8'),
-    });
+    };
+    const baseline = normalizeCatalog(inputs);
+    const digest = createHash('sha256')
+      .update(JSON.stringify({ plants: baseline.plants, relations: baseline.relations }))
+      .digest('hex');
+    expect(digest).toBe('ea4ead4e8d3f87f5209e3592d3560857ab791f14a1e502e00a79dcdb735369ea');
+    const reviewedFactsJson = readFileSync('packages/catalog/data/reviewed-facts.json', 'utf8');
+    const { plants, relations, issues } = normalizeCatalog({ ...inputs, reviewedFactsJson });
+    const expected = new Map(baseline.plants.map((p) => [p.slug, p]));
+    for (const { slug, field, value, quality, url } of JSON.parse(reviewedFactsJson)) {
+      const plant = expected.get(slug)!;
+      expect([null, 'unknown', '', undefined]).toContain(plant[field as keyof typeof plant]);
+      expect(plant.fieldSources[field] ?? []).toEqual([]);
+      Object.assign(plant, { [field]: value });
+      plant.fieldSources[field] = [url];
+      plant.quality[field] = quality;
+      plant.sources = [...new Set([...plant.sources, url])];
+    }
+    expect(plants).toEqual(baseline.plants);
+    expect(relations).toEqual(baseline.relations);
     expect(issues).toEqual([]);
     const varieties = plants.filter((p) => p.kind === 'variety');
     expect(varieties).toHaveLength(1972);
@@ -110,4 +131,43 @@ describe('source parsing', () => {
     expect(byId.get('san-marzano')?.daysToMaturity).toBe(60);
     expect(byId.get('cherokee-purple')?.family).toBe('Solanaceae');
   }, 15000);
+  it('rejects stale, duplicate, malformed and misidentified supplements', () => {
+    const plant = fixture('id,name,slug\n1,Bean,bean')[0]!;
+    const fact = {
+      slug: 'bean',
+      varietyId: '1',
+      botanicalName: plant.botanicalName,
+      field: 'containerFriendly',
+      value: false,
+      quality: 'source',
+      url: 'https://example.org/bean',
+    };
+    const apply = (row: object) =>
+      fillGaps([plant], new Map([['1', plant]]), JSON.stringify([{ ...fact, ...row }]));
+    for (const invalid of [
+      { varietyId: '2' },
+      { slug: 'corn' },
+      { botanicalName: 'Other' },
+      { value: 'false' },
+      { value: null },
+      { url: 'javascript:void(0)' },
+      { quality: 'missing' },
+      { field: 'license' },
+    ]) {
+      expect(() => apply(invalid)).toThrow();
+    }
+    apply({});
+    expect(plant.containerFriendly).toBe(false);
+    expect(() => apply({ value: true })).toThrow();
+    apply({ field: 'transplantDaysAfterLastFrost', value: 0 });
+    expect(() => apply({ field: 'transplantDaysAfterLastFrost', value: 7 })).toThrow();
+    expect([null, undefined, ' ', 'unknown', 0, false].map(isGap)).toEqual([
+      true,
+      true,
+      true,
+      true,
+      false,
+      false,
+    ]);
+  });
 });

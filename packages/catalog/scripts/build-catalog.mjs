@@ -30,6 +30,10 @@ const [
 ]);
 
 const catalog = normalizeCatalog({
+  reviewedFactsJson: await readFile(
+    join(rootDirectory, 'packages/catalog/data/reviewed-facts.json'),
+    'utf8',
+  ),
   varietiesCsv,
   categoriesCsv,
   plantingCalendarCsv,
@@ -45,7 +49,7 @@ if (uniqueSlugs.size !== catalog.plants.length) {
 }
 const serialized = JSON.stringify({ plants: catalog.plants, relations: catalog.relations });
 const digest = createHash('sha256').update(serialized).digest('hex');
-const version = `2026.12.14-${digest.slice(0, 12)}`;
+const version = `2026.12.15-${digest.slice(0, 12)}`;
 const summaries = catalog.plants.map((plant) => ({
   slug: plant.slug,
   kind: plant.kind,

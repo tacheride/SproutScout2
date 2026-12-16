@@ -8,6 +8,7 @@ import type {
   WaterNeeds,
 } from '@sproutscout/shared';
 import { parseCsv, type CsvRow } from './csv.js';
+import { fillGaps } from './enrich.js';
 
 export interface CatalogSourceFiles {
   varietiesCsv: string;
@@ -18,6 +19,7 @@ export interface CatalogSourceFiles {
   companionPlantsCsv: string;
   genusFamilyMapCsv: string;
   coreCropsYaml: string;
+  reviewedFactsJson?: string;
 }
 
 export interface NormalizedCatalog {
@@ -741,6 +743,7 @@ export function normalizeCatalog(files: CatalogSourceFiles): NormalizedCatalog {
     }
   }
 
+  if (files.reviewedFactsJson !== undefined) fillGaps(plants, varietyById, files.reviewedFactsJson);
   const { relations, unresolvedRelationTerms } = normalizeRelations(
     companionRows,
     plants,

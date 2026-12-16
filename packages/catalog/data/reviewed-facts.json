@@ -1,0 +1,3269 @@
+[
+  {
+    "slug": "telegraph-improved",
+    "varietyId": "811",
+    "botanicalName": "Cucumis sativus 'Telegraph Improved'",
+    "field": "sowDirectDaysRelativeLastFrost",
+    "value": 11,
+    "quality": "derived",
+    "url": "https://www.botanicalinterests.com/products/english-telegraph-improved-cucumber-seeds"
+  },
+  {
+    "slug": "calathea-rattlesnake",
+    "varietyId": "961",
+    "botanicalName": "Goeppertia insignis",
+    "field": "family",
+    "value": "Marantaceae",
+    "quality": "source",
+    "url": "https://en.wikipedia.org/wiki/Goeppertia_insignis"
+  },
+  {
+    "slug": "haworthia-cooperi",
+    "varietyId": "1024",
+    "botanicalName": "Haworthia cooperi",
+    "field": "family",
+    "value": "Asphodelaceae",
+    "quality": "source",
+    "url": "https://en.wikipedia.org/wiki/Haworthia_cooperi"
+  },
+  {
+    "slug": "haworthia-fasciata-zebra-haworthia",
+    "varietyId": "1029",
+    "botanicalName": "Haworthia fasciata",
+    "field": "family",
+    "value": "Asphodelaceae",
+    "quality": "source",
+    "url": "https://plants.ces.ncsu.edu/plants/haworthiopsis-fasciata/"
+  },
+  {
+    "slug": "haworthia-zebra-plant",
+    "varietyId": "1094",
+    "botanicalName": "Haworthia fasciata",
+    "field": "family",
+    "value": "Asphodelaceae",
+    "quality": "source",
+    "url": "https://plants.ces.ncsu.edu/plants/haworthiopsis-fasciata/"
+  },
+  {
+    "slug": "lacy-lavender-blue",
+    "varietyId": "1854",
+    "botanicalName": "Trachymene coerulea",
+    "field": "family",
+    "value": "Araliaceae",
+    "quality": "source",
+    "url": "https://en.wikipedia.org/wiki/Trachymene_coerulea"
+  },
+  {
+    "slug": "lacy-pink",
+    "varietyId": "1852",
+    "botanicalName": "Trachymene coerulea",
+    "field": "family",
+    "value": "Araliaceae",
+    "quality": "source",
+    "url": "https://en.wikipedia.org/wiki/Trachymene_coerulea"
+  },
+  {
+    "slug": "lacy-white",
+    "varietyId": "1853",
+    "botanicalName": "Trachymene coerulea",
+    "field": "family",
+    "value": "Araliaceae",
+    "quality": "source",
+    "url": "https://en.wikipedia.org/wiki/Trachymene_coerulea"
+  },
+  {
+    "slug": "lithops-living-stones",
+    "varietyId": "995",
+    "botanicalName": "Lithops species",
+    "field": "family",
+    "value": "Aizoaceae",
+    "quality": "source",
+    "url": "https://en.wikipedia.org/wiki/Lithops"
+  },
+  {
+    "slug": "majesty-palm",
+    "varietyId": "958",
+    "botanicalName": "Ravenea rivularis",
+    "field": "family",
+    "value": "Arecaceae",
+    "quality": "source",
+    "url": "https://en.wikipedia.org/wiki/Ravenea_rivularis"
+  },
+  {
+    "slug": "paper-flower-double-mixture",
+    "varietyId": "1996",
+    "botanicalName": "Xeranthemum annuum",
+    "field": "family",
+    "value": "Asteraceae",
+    "quality": "source",
+    "url": "https://en.wikipedia.org/wiki/Xeranthemum_annuum"
+  },
+  {
+    "slug": "scindapsus-pictus",
+    "varietyId": "1104",
+    "botanicalName": "Scindapsus pictus",
+    "field": "family",
+    "value": "Araceae",
+    "quality": "source",
+    "url": "https://en.wikipedia.org/wiki/Scindapsus_pictus"
+  },
+  {
+    "slug": "silver-tip",
+    "varietyId": "1577",
+    "botanicalName": "Triticosecale spp.",
+    "field": "family",
+    "value": "Poaceae",
+    "quality": "source",
+    "url": "https://www.ipni.org/n/924881-1"
+  },
+  {
+    "slug": "winged-everlasting",
+    "varietyId": "1864",
+    "botanicalName": "Ammobium alatum",
+    "field": "family",
+    "value": "Asteraceae",
+    "quality": "source",
+    "url": "https://plants.ces.ncsu.edu/plants/ammobium-alatum/"
+  },
+  {
+    "slug": "zebra-plant",
+    "varietyId": "987",
+    "botanicalName": "Haworthia fasciata",
+    "field": "family",
+    "value": "Asphodelaceae",
+    "quality": "source",
+    "url": "https://plants.ces.ncsu.edu/plants/haworthiopsis-fasciata/"
+  },
+  {
+    "slug": "zz-plant",
+    "varietyId": "936",
+    "botanicalName": "Zamioculcas zamiifolia",
+    "field": "family",
+    "value": "Araceae",
+    "quality": "source",
+    "url": "https://plants.ces.ncsu.edu/plants/zamioculcas-zamiifolia/"
+  },
+  {
+    "slug": "ace-55",
+    "varietyId": "311",
+    "botanicalName": "Solanum lycopersicum 'Ace 55'",
+    "field": "transplantDaysAfterLastFrost",
+    "value": 14,
+    "quality": "derived",
+    "url": "https://timstomatoes.com/product/ace-55-tomato-seeds-heirloom/"
+  },
+  {
+    "slug": "allium-schoenoprasum-purly",
+    "varietyId": "530",
+    "botanicalName": "Allium schoenoprasum 'Purly'",
+    "field": "rowSpacingCm",
+    "value": 46,
+    "quality": "derived",
+    "url": "https://www.johnnyseeds.com/herbs/chives/standard-chives/purly-chive-seed-793.html"
+  },
+  {
+    "slug": "ambrosia-cantaloupe",
+    "varietyId": "276",
+    "botanicalName": "Cucumis melo var. cantalupensis 'Ambrosia'",
+    "field": "transplantDaysAfterLastFrost",
+    "value": 11,
+    "quality": "derived",
+    "url": "https://idiggreenacres.com/products/melon-ambrosia-cantaloupe"
+  },
+  {
+    "slug": "amish-paste",
+    "varietyId": "23",
+    "botanicalName": "Solanum lycopersicum",
+    "field": "transplantDaysAfterLastFrost",
+    "value": 14,
+    "quality": "derived",
+    "url": "https://timstomatoes.com/product/amish-paste-tomato-seeds-heirloom-organic/"
+  },
+  {
+    "slug": "arkansas-traveler",
+    "varietyId": "329",
+    "botanicalName": "Solanum lycopersicum 'Arkansas Traveler'",
+    "field": "transplantDaysAfterLastFrost",
+    "value": 14,
+    "quality": "derived",
+    "url": "https://timstomatoes.com/product/arkansas-traveler-tomato-seeds-heirloom/"
+  },
+  {
+    "slug": "armenian-cucumber",
+    "varietyId": "807",
+    "botanicalName": "Cucumis melo",
+    "field": "sowDirectDaysRelativeLastFrost",
+    "value": 11,
+    "quality": "derived",
+    "url": "https://www.restorationseeds.com/products/armenian-cucumber"
+  },
+  {
+    "slug": "armenian-cucumber",
+    "varietyId": "807",
+    "botanicalName": "Cucumis melo",
+    "field": "transplantDaysAfterLastFrost",
+    "value": 14,
+    "quality": "derived",
+    "url": "https://www.restorationseeds.com/products/armenian-cucumber"
+  },
+  {
+    "slug": "ashley-cucumber",
+    "varietyId": "812",
+    "botanicalName": "Cucumis sativus 'Ashley'",
+    "field": "sowIndoorWeeksBeforeFrost",
+    "value": 3,
+    "quality": "source",
+    "url": "https://anniesheirloomseeds.com/products/ashley-cucumber-cucumis-sativus"
+  },
+  {
+    "slug": "atomic-grape",
+    "varietyId": "422",
+    "botanicalName": "Solanum lycopersicum 'Atomic Grape'",
+    "field": "transplantDaysAfterLastFrost",
+    "value": 11,
+    "quality": "derived",
+    "url": "https://idiggreenacres.com/products/tomato-brads-atomic-grape"
+  },
+  {
+    "slug": "banana-melon",
+    "varietyId": "766",
+    "botanicalName": "Cucumis melo var. inodorus 'Banana'",
+    "field": "sowDirectDaysRelativeLastFrost",
+    "value": 11,
+    "quality": "derived",
+    "url": "https://www.holmesseed.com/banana/"
+  },
+  {
+    "slug": "beefsteak",
+    "varietyId": "16",
+    "botanicalName": "Solanum lycopersicum 'Beefsteak'",
+    "field": "transplantDaysAfterLastFrost",
+    "value": 14,
+    "quality": "derived",
+    "url": "https://www.epicgardening.com/plant-grow-and-care-for-beefsteak-tomatoes/"
+  },
+  {
+    "slug": "bell-pepper-big-bertha",
+    "varietyId": "356",
+    "botanicalName": "Capsicum annuum 'Big Bertha'",
+    "field": "sowDirectDaysRelativeLastFrost",
+    "value": 7,
+    "quality": "derived",
+    "url": "https://www.parkseed.com/products/big-bertha-ps-hybrid-pepper-seeds-05644"
+  },
+  {
+    "slug": "bell-pepper-big-bertha",
+    "varietyId": "356",
+    "botanicalName": "Capsicum annuum 'Big Bertha'",
+    "field": "transplantDaysAfterLastFrost",
+    "value": 11,
+    "quality": "derived",
+    "url": "https://idiggreenacres.com/products/pepper-big-bertha"
+  },
+  {
+    "slug": "bell-pepper-california-wonder",
+    "varietyId": "26",
+    "botanicalName": "Capsicum annuum 'California Wonder'",
+    "field": "sowDirectDaysRelativeLastFrost",
+    "value": 21,
+    "quality": "derived",
+    "url": "https://www.botanicalinterests.com/products/california-wonder-sweet-pepper-seeds"
+  },
+  {
+    "slug": "bell-pepper-california-wonder",
+    "varietyId": "26",
+    "botanicalName": "Capsicum annuum 'California Wonder'",
+    "field": "transplantDaysAfterLastFrost",
+    "value": 21,
+    "quality": "derived",
+    "url": "https://www.botanicalinterests.com/products/california-wonder-sweet-pepper-seeds"
+  },
+  {
+    "slug": "bell-pepper-golden-california-wonder",
+    "varietyId": "427",
+    "botanicalName": "Capsicum annuum 'Golden California Wonder'",
+    "field": "transplantDaysAfterLastFrost",
+    "value": 14,
+    "quality": "derived",
+    "url": "https://www.meganseeds.com/product-page/pepper-golden-california-wonder"
+  },
+  {
+    "slug": "bell-pepper-king-of-the-north",
+    "varietyId": "457",
+    "botanicalName": "Capsicum annuum 'King of the North'",
+    "field": "transplantDaysAfterLastFrost",
+    "value": 14,
+    "quality": "derived",
+    "url": "https://www.reimerseeds.com/king-of-the-north-pepper-seeds"
+  },
+  {
+    "slug": "bell-pepper-rainbow-bell",
+    "varietyId": "452",
+    "botanicalName": "Capsicum annuum 'Rainbow Bell'",
+    "field": "transplantDaysAfterLastFrost",
+    "value": 14,
+    "quality": "derived",
+    "url": "https://www.reimerseeds.com/rainbow-bell-pepper-seeds"
+  },
+  {
+    "slug": "bell-pepper-sweet-chocolate",
+    "varietyId": "448",
+    "botanicalName": "Capsicum annuum 'Sweet Chocolate'",
+    "field": "transplantDaysAfterLastFrost",
+    "value": 21,
+    "quality": "derived",
+    "url": "https://www.gardensupplyguys.com/products/seed-savers-exchange-pepper-sweet-chocolate-pepper-organic"
+  },
+  {
+    "slug": "heuchera-coral-bells",
+    "varietyId": "1236",
+    "botanicalName": "Heuchera sanguinea",
+    "field": "category",
+    "value": "perennial",
+    "quality": "source",
+    "url": "https://plants.ces.ncsu.edu/plants/heuchera-sanguinea/"
+  },
+  {
+    "slug": "bell-pepper-yellow-bell",
+    "varietyId": "432",
+    "botanicalName": "Capsicum annuum 'Yellow Bell'",
+    "field": "transplantDaysAfterLastFrost",
+    "value": 11,
+    "quality": "derived",
+    "url": "https://idiggreenacres.com/products/pepper-yellow-bell"
+  },
+  {
+    "slug": "better-boy",
+    "varietyId": "2",
+    "botanicalName": "Solanum lycopersicum 'Better Boy'",
+    "field": "transplantDaysAfterLastFrost",
+    "value": 11,
+    "quality": "derived",
+    "url": "https://idiggreenacres.com/products/tomato-better-boy"
+  },
+  {
+    "slug": "better-bush",
+    "varietyId": "407",
+    "botanicalName": "Solanum lycopersicum 'Better Bush'",
+    "field": "transplantDaysAfterLastFrost",
+    "value": 21,
+    "quality": "derived",
+    "url": "https://www.reimerseeds.com/better-bush-tomato-seeds"
+  },
+  {
+    "slug": "big-beef",
+    "varietyId": "12",
+    "botanicalName": "Solanum lycopersicum",
+    "field": "transplantDaysAfterLastFrost",
+    "value": 11,
+    "quality": "derived",
+    "url": "https://www.tradewindsfruit.com/content/big-beef-tomato.htm"
+  },
+  {
+    "slug": "big-bertha-bell-pepper",
+    "varietyId": "1425",
+    "botanicalName": "Capsicum annuum 'Big Bertha'",
+    "field": "transplantDaysAfterLastFrost",
+    "value": 14,
+    "quality": "derived",
+    "url": "https://www.reimerseeds.com/big-bertha-pepper-seeds"
+  },
+  {
+    "slug": "birdhouse-gourd",
+    "varietyId": "1319",
+    "botanicalName": "Lagenaria siceraria",
+    "field": "sowDirectDaysRelativeLastFrost",
+    "value": 21,
+    "quality": "derived",
+    "url": "https://www.botanicalinterests.com/products/birdhouse-gourd-hard-shelled-seeds"
+  },
+  {
+    "slug": "bingo",
+    "varietyId": "2026",
+    "botanicalName": "Cichorium intybus",
+    "field": "soilType",
+    "value": "Well-drained soil",
+    "quality": "source",
+    "url": "https://www.foxrunenvironmentaleducationcenter.org/organic-gardeningself-sufficiency/2024/1/3/grow-endive-and-radicchio-in-zone-6"
+  },
+  {
+    "slug": "blossom-pearl",
+    "varietyId": "2106",
+    "botanicalName": "Agrostemma githago",
+    "field": "soilType",
+    "value": "Fertile soil with good drainage",
+    "quality": "source",
+    "url": "https://www.johnnyseeds.com/flowers/agrostemma-corn-cockle/blossom-pearl-agrostemma-seed-5074.html"
+  },
+  {
+    "slug": "sorrel-red-veined",
+    "varietyId": "2200",
+    "botanicalName": "Rumex sanguineus",
+    "field": "soilType",
+    "value": "Moist soil that drains well",
+    "quality": "source",
+    "url": "https://plants.ces.ncsu.edu/plants/rumex-sanguineus/"
+  },
+  {
+    "slug": "core-apricot",
+    "varietyId": null,
+    "botanicalName": "Prunus armeniaca",
+    "field": "lifeCycle",
+    "value": "perennial",
+    "quality": "source",
+    "url": "https://www.growstuff.org/crops/apricot"
+  },
+  {
+    "slug": "core-beets",
+    "varietyId": null,
+    "botanicalName": "Beta vulgaris Garden Beet Group",
+    "field": "lifeCycle",
+    "value": "biennial",
+    "quality": "source",
+    "url": "https://plants.ces.ncsu.edu/plants/beta-vulgaris-garden-beet-group/"
+  },
+  {
+    "slug": "core-bitter-melon",
+    "varietyId": null,
+    "botanicalName": "Momordica charantia",
+    "field": "lifeCycle",
+    "value": "annual",
+    "quality": "source",
+    "url": "https://plants.ces.ncsu.edu/plants/momordica-charantia/"
+  },
+  {
+    "slug": "core-celeriac",
+    "varietyId": null,
+    "botanicalName": "Apium graveolens var. rapaceum",
+    "field": "lifeCycle",
+    "value": "biennial",
+    "quality": "source",
+    "url": "https://www.gardening.cornell.edu/homegardening/scene810e.html"
+  },
+  {
+    "slug": "core-kale",
+    "varietyId": null,
+    "botanicalName": "Brassica oleracea Kale Group",
+    "field": "lifeCycle",
+    "value": "biennial",
+    "quality": "source",
+    "url": "https://plants.ces.ncsu.edu/plants/brassica-oleracea-kale-group/"
+  },
+  {
+    "slug": "core-lettuce-leaf",
+    "varietyId": null,
+    "botanicalName": "Lactuca sativa",
+    "field": "lifeCycle",
+    "value": "annual",
+    "quality": "source",
+    "url": "https://plants.ces.ncsu.edu/plants/lactuca-sativa/"
+  },
+  {
+    "slug": "core-orange",
+    "varietyId": null,
+    "botanicalName": "Citrus × sinensis",
+    "field": "lifeCycle",
+    "value": "perennial",
+    "quality": "source",
+    "url": "https://www.growplants.org/growing/orange-tree"
+  },
+  {
+    "slug": "core-tatsoi",
+    "varietyId": null,
+    "botanicalName": "Brassica rapa (Narinosa group)",
+    "field": "lifeCycle",
+    "value": "biennial",
+    "quality": "source",
+    "url": "https://www.epicgardening.com/growing-tatsoi/"
+  },
+  {
+    "slug": "black-beauty",
+    "varietyId": "286",
+    "botanicalName": "Solanum melongena 'Black Beauty'",
+    "field": "transplantDaysAfterLastFrost",
+    "value": 11,
+    "quality": "derived",
+    "url": "https://www.botanicalinterests.com/products/black-beauty-eggplant-seeds"
+  },
+  {
+    "slug": "black-beauty--333",
+    "varietyId": "333",
+    "botanicalName": "Solanum lycopersicum 'Black Beauty'",
+    "field": "transplantDaysAfterLastFrost",
+    "value": 11,
+    "quality": "derived",
+    "url": "https://idiggreenacres.com/products/tomato-black-beauty"
+  },
+  {
+    "slug": "black-cherry",
+    "varietyId": "380",
+    "botanicalName": "Solanum lycopersicum",
+    "field": "transplantDaysAfterLastFrost",
+    "value": 14,
+    "quality": "derived",
+    "url": "https://lilysgardenstore.com/products/black-cherry-heirloom-tomato-25-seeds"
+  },
+  {
+    "slug": "black-krim",
+    "varietyId": "19",
+    "botanicalName": "Solanum lycopersicum",
+    "field": "transplantDaysAfterLastFrost",
+    "value": 11,
+    "quality": "derived",
+    "url": "https://www.botanicalinterests.com/products/black-krim-pole-tomato-seeds"
+  },
+  {
+    "slug": "blacktail-mountain-watermelon",
+    "varietyId": "272",
+    "botanicalName": "Citrullus lanatus 'Blacktail Mountain'",
+    "field": "sowDirectDaysRelativeLastFrost",
+    "value": 18,
+    "quality": "derived",
+    "url": "https://www.uprisingorganics.com/products/watermelon-blacktail-mountain"
+  },
+  {
+    "slug": "blacktail-mountain-watermelon",
+    "varietyId": "272",
+    "botanicalName": "Citrullus lanatus 'Blacktail Mountain'",
+    "field": "transplantDaysAfterLastFrost",
+    "value": 18,
+    "quality": "derived",
+    "url": "https://www.uprisingorganics.com/products/watermelon-blacktail-mountain"
+  },
+  {
+    "slug": "boston-pickling",
+    "varietyId": "793",
+    "botanicalName": "Cucumis sativus 'Boston Pickling'",
+    "field": "sowIndoorWeeksBeforeFrost",
+    "value": 3.5,
+    "quality": "derived",
+    "url": "https://www.superseeds.com/products/boston-pickling-cuke-heirloom"
+  },
+  {
+    "slug": "brandywine-pink",
+    "varietyId": "412",
+    "botanicalName": "Solanum lycopersicum 'Brandywine Pink'",
+    "field": "transplantDaysAfterLastFrost",
+    "value": 21,
+    "quality": "derived",
+    "url": "https://www.reimerseeds.com/brandywine-pink-tomato-seeds"
+  },
+  {
+    "slug": "brandywine-red",
+    "varietyId": "423",
+    "botanicalName": "Solanum lycopersicum 'Brandywine Red'",
+    "field": "transplantDaysAfterLastFrost",
+    "value": 11,
+    "quality": "derived",
+    "url": "https://andrewsseed.com/wp-content/uploads/planting-guides/Brandywine-Red-Potato-Leaf-Tomato.pdf"
+  },
+  {
+    "slug": "burpee-hybrid-cantaloupe",
+    "varietyId": "777",
+    "botanicalName": "Cucumis melo var. cantalupensis 'Burpee Hybrid'",
+    "field": "sowDirectDaysRelativeLastFrost",
+    "value": 11,
+    "quality": "derived",
+    "url": "https://www.holmesseed.com/burpee-hybrid-f1/"
+  },
+  {
+    "slug": "burpee-s-big-boy",
+    "varietyId": "396",
+    "botanicalName": "Solanum lycopersicum 'Big Boy'",
+    "field": "transplantDaysAfterLastFrost",
+    "value": 14,
+    "quality": "derived",
+    "url": "https://www.ehow.com/how_7672876_grow-big-boy-tomatoes.html"
+  },
+  {
+    "slug": "burpless-beauty",
+    "varietyId": "798",
+    "botanicalName": "Cucumis sativus 'Burpless Beauty'",
+    "field": "sowDirectDaysRelativeLastFrost",
+    "value": 28,
+    "quality": "derived",
+    "url": "https://www.walmart.com/ip/Burpee-Burpless-Beauty-Cucumber-Seeds-Non-GMO-Slicing-Cucumber-Vegetable-Gardening-Seeds-700mg-1-Pack/433803747"
+  },
+  {
+    "slug": "campari",
+    "varietyId": "327",
+    "botanicalName": "Solanum lycopersicum 'Campari'",
+    "field": "transplantDaysAfterLastFrost",
+    "value": 14,
+    "quality": "derived",
+    "url": "https://lilysgardenstore.com/products/tomato-campari-20-seeds"
+  },
+  {
+    "slug": "cantaloup-charentais",
+    "varietyId": "767",
+    "botanicalName": "Cucumis melo var. cantalupensis 'Charentais'",
+    "field": "sowDirectDaysRelativeLastFrost",
+    "value": 11,
+    "quality": "derived",
+    "url": "https://hamiltoneastpl.org/wp-content/uploads/2024/02/seed-library-guide-2024.pdf"
+  },
+  {
+    "slug": "cantaloupe-athena",
+    "varietyId": "281",
+    "botanicalName": "Cucumis melo var. cantalupensis 'Athena'",
+    "field": "sowDirectDaysRelativeLastFrost",
+    "value": 11,
+    "quality": "derived",
+    "url": "https://www.johnnyseeds.com/fruits/melons/cantaloupe-muskmelon/athena-f1-melon-seed-457.html"
+  },
+  {
+    "slug": "cantaloupe-burpee-hybrid",
+    "varietyId": "762",
+    "botanicalName": "Cucumis melo var. cantalupensis 'Burpee Hybrid'",
+    "field": "sowDirectDaysRelativeLastFrost",
+    "value": 11,
+    "quality": "derived",
+    "url": "https://rohrerseeds.com/products/burpee-hybrid-cantaloupe"
+  },
+  {
+    "slug": "cantaloupe-hales-best",
+    "varietyId": "774",
+    "botanicalName": "Cucumis melo var. cantalupensis 'Hales Best'",
+    "field": "sowDirectDaysRelativeLastFrost",
+    "value": 11,
+    "quality": "derived",
+    "url": "https://www.heirloom-organics.com/guide/va/1/guidetogrowinghalesbestcantaloupe.html"
+  },
+  {
+    "slug": "cantaloupe-iroquois",
+    "varietyId": "778",
+    "botanicalName": "Cucumis melo var. cantalupensis 'Iroquois'",
+    "field": "sowDirectDaysRelativeLastFrost",
+    "value": 11,
+    "quality": "derived",
+    "url": "https://www.heirloom-organics.com/guide/va/1/guidetogrowingiroquoiscantaloupe.html"
+  },
+  {
+    "slug": "cantaloupe-minnesota-midget",
+    "varietyId": "772",
+    "botanicalName": "Cucumis melo var. cantalupensis 'Minnesota Midget'",
+    "field": "sowDirectDaysRelativeLastFrost",
+    "value": 14,
+    "quality": "derived",
+    "url": "https://www.threshseed.com/products/minnesota-midget?_pos=32&_sid=f2e19cc84&_ss=r"
+  },
+  {
+    "slug": "carmello",
+    "varietyId": "410",
+    "botanicalName": "Solanum lycopersicum 'Carmello'",
+    "field": "transplantDaysAfterLastFrost",
+    "value": 21,
+    "quality": "derived",
+    "url": "https://www.reimerseeds.com/carmello-tomato-seeds"
+  },
+  {
+    "slug": "casaba-golden-beauty",
+    "varietyId": "763",
+    "botanicalName": "Cucumis melo var. inodorus 'Golden Beauty'",
+    "field": "sowDirectDaysRelativeLastFrost",
+    "value": 14,
+    "quality": "derived",
+    "url": "https://myhealthforward.com/products/casaba-golden-beauty-melon-seeds"
+  },
+  {
+    "slug": "cayenne-long-red-cayenne",
+    "varietyId": "30",
+    "botanicalName": "Capsicum annuum 'Long Red Cayenne'",
+    "field": "transplantDaysAfterLastFrost",
+    "value": 21,
+    "quality": "derived",
+    "url": "https://monticelloshop.org/products/long-red-cayenne-pepper-seeds-capsicum-annuum"
+  },
+  {
+    "slug": "celebrity",
+    "varietyId": "4",
+    "botanicalName": "Solanum lycopersicum",
+    "field": "transplantDaysAfterLastFrost",
+    "value": 11,
+    "quality": "derived",
+    "url": "https://www.epicgardening.com/celebrity-tomatoes/"
+  },
+  {
+    "slug": "celosia-red-chief",
+    "varietyId": "875",
+    "botanicalName": "Celosia argentea var. cristata 'Red Chief'",
+    "field": "daysToMaturity",
+    "value": 100,
+    "quality": "source",
+    "url": "https://www.ufseeds.com/products/chief-red-celosia-seeds"
+  },
+  {
+    "slug": "charentais-cantaloupe",
+    "varietyId": "270",
+    "botanicalName": "Cucumis melo",
+    "field": "transplantDaysAfterLastFrost",
+    "value": 14,
+    "quality": "derived",
+    "url": "https://8thdeadlysin.org/guide-to-charentais-melons-sublimely-sweet-sourced/"
+  },
+  {
+    "slug": "charleston-gray-watermelon",
+    "varietyId": "283",
+    "botanicalName": "Citrullus lanatus 'Charleston Gray'",
+    "field": "sowDirectDaysRelativeLastFrost",
+    "value": 14,
+    "quality": "derived",
+    "url": "https://www.threshseed.com/products/charleston-gray"
+  },
+  {
+    "slug": "charleston-gray-watermelon",
+    "varietyId": "283",
+    "botanicalName": "Citrullus lanatus 'Charleston Gray'",
+    "field": "transplantDaysAfterLastFrost",
+    "value": 11,
+    "quality": "derived",
+    "url": "https://myhealthforward.com/products/charleston-gray-watermelon"
+  },
+  {
+    "slug": "cherry-bomb",
+    "varietyId": "355",
+    "botanicalName": "Capsicum annuum 'Cherry Bomb'",
+    "field": "transplantDaysAfterLastFrost",
+    "value": 18,
+    "quality": "derived",
+    "url": "https://inheritedseeds.com/products/cherry-bomb-hot-chilli-pepper"
+  },
+  {
+    "slug": "chicago-pickling",
+    "varietyId": "821",
+    "botanicalName": "Cucumis sativus 'Chicago Pickling'",
+    "field": "sowIndoorWeeksBeforeFrost",
+    "value": 3.5,
+    "quality": "derived",
+    "url": "https://www.starkbros.com/products/garden-plants/seeds/chicago-pickling-cucumber-seed"
+  },
+  {
+    "slug": "chicago-pickling",
+    "varietyId": "821",
+    "botanicalName": "Cucumis sativus 'Chicago Pickling'",
+    "field": "sowDirectDaysRelativeLastFrost",
+    "value": 18,
+    "quality": "derived",
+    "url": "https://www.reimerseeds.com/chicago-pickling-cucumber-seeds"
+  },
+  {
+    "slug": "collective-farm-woman-melon",
+    "varietyId": "274",
+    "botanicalName": "Cucumis melo var. inodorus 'Collective Farm Woman'",
+    "field": "sowDirectDaysRelativeLastFrost",
+    "value": 14,
+    "quality": "derived",
+    "url": "https://www.threshseed.com/products/collective-farm-woman-melon"
+  },
+  {
+    "slug": "common-chives",
+    "varietyId": "700",
+    "botanicalName": "Allium schoenoprasum",
+    "field": "rowSpacingCm",
+    "value": 46,
+    "quality": "derived",
+    "url": "https://www.johnnyseeds.com/growers-library/herbs/chives/chives-key-growing-information.html"
+  },
+  {
+    "slug": "common-chives",
+    "varietyId": "700",
+    "botanicalName": "Allium schoenoprasum",
+    "field": "sowDirectDaysRelativeLastFrost",
+    "value": -28,
+    "quality": "derived",
+    "url": "https://www.spadetofork.com/products/organic-common-chives"
+  },
+  {
+    "slug": "crenshaw-melon",
+    "varietyId": "277",
+    "botanicalName": "Cucumis melo var. inodorus 'Crenshaw'",
+    "field": "sowDirectDaysRelativeLastFrost",
+    "value": 11,
+    "quality": "derived",
+    "url": "https://seedtherapy.com/products/melon-crenshaw-cucumis-melo-20-seeds"
+  },
+  {
+    "slug": "cherokee-purple",
+    "varietyId": "1",
+    "botanicalName": "Solanum lycopersicum",
+    "field": "transplantDaysAfterLastFrost",
+    "value": 14,
+    "quality": "derived",
+    "url": "https://lilysgardenstore.com/products/cherokee-purple-heirloom-tomato-25-seeds"
+  },
+  {
+    "slug": "cherry-roma",
+    "varietyId": "306",
+    "botanicalName": "Solanum lycopersicum 'Cherry Roma'",
+    "field": "transplantDaysAfterLastFrost",
+    "value": 14,
+    "quality": "derived",
+    "url": "https://timstomatoes.com/product/baby-roma-tomato-seeds/"
+  },
+  {
+    "slug": "chocolate-cherry",
+    "varietyId": "332",
+    "botanicalName": "Solanum lycopersicum 'Chocolate Cherry'",
+    "field": "transplantDaysAfterLastFrost",
+    "value": 14,
+    "quality": "derived",
+    "url": "https://timstomatoes.com/product/chocolate-cherry-tomato-seeds-heirloom/"
+  },
+  {
+    "slug": "chocolate-stripes",
+    "varietyId": "308",
+    "botanicalName": "Solanum lycopersicum 'Chocolate Stripes'",
+    "field": "transplantDaysAfterLastFrost",
+    "value": 14,
+    "quality": "derived",
+    "url": "https://timstomatoes.com/product/chocolate-stripes-tomato-seeds-organic/"
+  },
+  {
+    "slug": "crystal-apple-cucumber",
+    "varietyId": "816",
+    "botanicalName": "Cucumis sativus 'Crystal Apple'",
+    "field": "sowIndoorWeeksBeforeFrost",
+    "value": 3,
+    "quality": "source",
+    "url": "https://anniesheirloomseeds.com/products/crystal-apple-cucumber-cucumis-sativus"
+  },
+  {
+    "slug": "crystal-apple-cucumber",
+    "varietyId": "816",
+    "botanicalName": "Cucumis sativus 'Crystal Apple'",
+    "field": "sowDirectDaysRelativeLastFrost",
+    "value": 18,
+    "quality": "derived",
+    "url": "https://www.reimerseeds.com/crystal-apple-cucumber-seeds"
+  },
+  {
+    "slug": "crystal-beauty",
+    "varietyId": "1901",
+    "botanicalName": "Celosia argentea cristata",
+    "field": "containerFriendly",
+    "value": true,
+    "quality": "source",
+    "url": "https://www.johnnyseeds.com/flowers/celosia/crystal-beauty-celosia-seed-4263.html"
+  },
+  {
+    "slug": "early-girl",
+    "varietyId": "11",
+    "botanicalName": "Solanum lycopersicum",
+    "field": "transplantDaysAfterLastFrost",
+    "value": 11,
+    "quality": "derived",
+    "url": "https://www.tradewindsfruit.com/content/early-girl-tomato.htm"
+  },
+  {
+    "slug": "epic-f1",
+    "varietyId": "294",
+    "botanicalName": "Solanum melongena 'Epic F1'",
+    "field": "transplantDaysAfterLastFrost",
+    "value": 11,
+    "quality": "derived",
+    "url": "https://www.sustainablemarketfarming.com/tag/epic-eggplant/"
+  },
+  {
+    "slug": "fairy-tale",
+    "varietyId": "290",
+    "botanicalName": "Solanum melongena",
+    "field": "transplantDaysAfterLastFrost",
+    "value": 11,
+    "quality": "derived",
+    "url": "https://idiggreenacres.com/products/eggplant-fairy-tale"
+  },
+  {
+    "slug": "flamingo-feather",
+    "varietyId": "1938",
+    "botanicalName": "Celosia argentea spicata",
+    "field": "containerFriendly",
+    "value": true,
+    "quality": "source",
+    "url": "https://www.johnnyseeds.com/flowers/celosia/flamingo-feather-celosia-seed-4407.html"
+  },
+  {
+    "slug": "flamingo-purple",
+    "varietyId": "2002",
+    "botanicalName": "Celosia argentea spicata",
+    "field": "containerFriendly",
+    "value": true,
+    "quality": "source",
+    "url": "https://www.johnnyseeds.com/flowers/celosia/flamingo-purple-celosia-seed-4780.html"
+  },
+  {
+    "slug": "fourth-of-july",
+    "varietyId": "390",
+    "botanicalName": "Solanum lycopersicum 'Fourth of July'",
+    "field": "transplantDaysAfterLastFrost",
+    "value": 11,
+    "quality": "derived",
+    "url": "https://idiggreenacres.com/products/tomato-fourth-of-july"
+  },
+  {
+    "slug": "german-chamomile",
+    "varietyId": "508",
+    "botanicalName": "Matricaria chamomilla",
+    "field": "frostTolerant",
+    "value": true,
+    "quality": "source",
+    "url": "https://lowebridgesfarm.com/chamomile/"
+  },
+  {
+    "slug": "german-johnson",
+    "varietyId": "322",
+    "botanicalName": "Solanum lycopersicum",
+    "field": "transplantDaysAfterLastFrost",
+    "value": 14,
+    "quality": "derived",
+    "url": "https://murrayseedco.com/product/german-johnson-tomato-seeds-heirloom/"
+  },
+  {
+    "slug": "german-pink",
+    "varietyId": "328",
+    "botanicalName": "Solanum lycopersicum 'German Pink'",
+    "field": "transplantDaysAfterLastFrost",
+    "value": 21,
+    "quality": "derived",
+    "url": "https://www.gardeningknowhow.com/tbt/history-of-german-pink-tomatoes"
+  },
+  {
+    "slug": "german-red-strawberry",
+    "varietyId": "420",
+    "botanicalName": "Solanum lycopersicum 'German Red Strawberry'",
+    "field": "transplantDaysAfterLastFrost",
+    "value": 11,
+    "quality": "derived",
+    "url": "https://www.restorationseeds.com/products/german-red-strawberry-tomato"
+  },
+  {
+    "slug": "graffiti-f1",
+    "varietyId": "304",
+    "botanicalName": "Solanum melongena 'Graffiti F1'",
+    "field": "transplantDaysAfterLastFrost",
+    "value": 14,
+    "quality": "derived",
+    "url": "https://www.aseedtolife.com/products/50-seeds-graffiti-eggplant-solanum-melongena"
+  },
+  {
+    "slug": "greek-oregano",
+    "varietyId": "69",
+    "botanicalName": "Origanum vulgare hirtum",
+    "field": "transplantDaysAfterLastFrost",
+    "value": 21,
+    "quality": "derived",
+    "url": "https://www.gertens.com/oregano-oh-greek"
+  },
+  {
+    "slug": "green-zebra",
+    "varietyId": "15",
+    "botanicalName": "Solanum lycopersicum",
+    "field": "transplantDaysAfterLastFrost",
+    "value": 11,
+    "quality": "derived",
+    "url": "https://www.botanicalinterests.com/products/green-zebra-pole-tomato-seeds"
+  },
+  {
+    "slug": "hearts-of-gold-cantaloupe",
+    "varietyId": "769",
+    "botanicalName": "Cucumis melo var. cantalupensis 'Hearts of Gold'",
+    "field": "sowDirectDaysRelativeLastFrost",
+    "value": 14,
+    "quality": "derived",
+    "url": "https://www.spikesandhoules.com/cantaloupe-h-hearts-of-gold"
+  },
+  {
+    "slug": "heirloom-beefsteak-mix",
+    "varietyId": "317",
+    "botanicalName": "Solanum lycopersicum 'Heirloom Beefsteak Mix'",
+    "field": "transplantDaysAfterLastFrost",
+    "value": 14,
+    "quality": "derived",
+    "url": "https://timstomatoes.com/product/heirloom-beefsteak-mix-tomato-seeds-heirloom-organic-2/"
+  },
+  {
+    "slug": "heirloom-black-cherry",
+    "varietyId": "326",
+    "botanicalName": "Solanum lycopersicum 'Black Cherry'",
+    "field": "transplantDaysAfterLastFrost",
+    "value": 14,
+    "quality": "derived",
+    "url": "https://chatham.ces.ncsu.edu/tomato-resources/"
+  },
+  {
+    "slug": "heirloom-marriage-genuwine",
+    "varietyId": "406",
+    "botanicalName": "Solanum lycopersicum 'Heirloom Marriage Genuwine'",
+    "field": "transplantDaysAfterLastFrost",
+    "value": 21,
+    "quality": "derived",
+    "url": "https://www.reimerseeds.com/genuwine-tomato-seeds"
+  },
+  {
+    "slug": "homemade-pickles",
+    "varietyId": "803",
+    "botanicalName": "Cucumis sativus 'Homemade Pickles'",
+    "field": "sowIndoorWeeksBeforeFrost",
+    "value": 3,
+    "quality": "derived",
+    "url": "https://www.botanicalinterests.com/products/homemade-pickles-cucumber-seeds"
+  },
+  {
+    "slug": "homemade-pickles",
+    "varietyId": "803",
+    "botanicalName": "Cucumis sativus 'Homemade Pickles'",
+    "field": "sowDirectDaysRelativeLastFrost",
+    "value": 11,
+    "quality": "derived",
+    "url": "https://www.botanicalinterests.com/products/homemade-pickles-cucumber-seeds"
+  },
+  {
+    "slug": "homestead-24",
+    "varietyId": "398",
+    "botanicalName": "Solanum lycopersicum 'Homestead 24'",
+    "field": "transplantDaysAfterLastFrost",
+    "value": 21,
+    "quality": "derived",
+    "url": "https://www.reimerseeds.com/homestead-24-tomato-seeds"
+  },
+  {
+    "slug": "honeydew-melon",
+    "varietyId": "278",
+    "botanicalName": "Cucumis melo var. inodorus",
+    "field": "sowDirectDaysRelativeLastFrost",
+    "value": 14,
+    "quality": "derived",
+    "url": "https://www.almanac.com/plant/honeydew-melons"
+  },
+  {
+    "slug": "honeydew-melon",
+    "varietyId": "278",
+    "botanicalName": "Cucumis melo var. inodorus",
+    "field": "transplantDaysAfterLastFrost",
+    "value": 14,
+    "quality": "derived",
+    "url": "https://www.almanac.com/plant/honeydew-melons"
+  },
+  {
+    "slug": "ichiban",
+    "varietyId": "288",
+    "botanicalName": "Solanum melongena 'Ichiban'",
+    "field": "transplantDaysAfterLastFrost",
+    "value": 18,
+    "quality": "derived",
+    "url": "https://foodgardening.mequoda.com/plant-profile/ichiban-eggplant/"
+  },
+  {
+    "slug": "jalape-o-early-jalape-o",
+    "varietyId": "27",
+    "botanicalName": "Capsicum annuum 'Early Jalapeño'",
+    "field": "transplantDaysAfterLastFrost",
+    "value": 21,
+    "quality": "derived",
+    "url": "https://www.gulleygreenhouse.com/browse/early-jalapeno-chile-pepper-seeds/"
+  },
+  {
+    "slug": "jalape-o-fooled-you",
+    "varietyId": "449",
+    "botanicalName": "Capsicum annuum 'Fooled You'",
+    "field": "transplantDaysAfterLastFrost",
+    "value": 18,
+    "quality": "derived",
+    "url": "https://content-hub.uidaho.edu/api/public/content/ce5a3add52214c96aa089075225bfe95?v=97f68699"
+  },
+  {
+    "slug": "japanese-climbing",
+    "varietyId": "796",
+    "botanicalName": "Cucumis sativus 'Japanese Climbing'",
+    "field": "sowDirectDaysRelativeLastFrost",
+    "value": 18,
+    "quality": "derived",
+    "url": "https://www.reimerseeds.com/japanese-climbing-cucumber-seeds"
+  },
+  {
+    "slug": "japanese-long",
+    "varietyId": "287",
+    "botanicalName": "Solanum melongena 'Japanese Long'",
+    "field": "transplantDaysAfterLastFrost",
+    "value": 11,
+    "quality": "derived",
+    "url": "https://idiggreenacres.com/products/eggplant-japanese-long"
+  },
+  {
+    "slug": "jenny-lind-melon",
+    "varietyId": "275",
+    "botanicalName": "Cucumis melo var. reticulatus 'Jenny Lind'",
+    "field": "sowDirectDaysRelativeLastFrost",
+    "value": 14,
+    "quality": "derived",
+    "url": "https://www.threshseed.com/products/jenny-lind-melon"
+  },
+  {
+    "slug": "juliet",
+    "varietyId": "312",
+    "botanicalName": "Solanum lycopersicum",
+    "field": "transplantDaysAfterLastFrost",
+    "value": 11,
+    "quality": "derived",
+    "url": "https://www.tradewindsfruit.com/content/juliet-tomato.htm"
+  },
+  {
+    "slug": "kellogg-s-breakfast",
+    "varietyId": "393",
+    "botanicalName": "Solanum lycopersicum 'Kellogg's Breakfast'",
+    "field": "transplantDaysAfterLastFrost",
+    "value": 14,
+    "quality": "derived",
+    "url": "https://lilysgardenstore.com/products/tomato-kelloggs-breakfast-heirloom-20-seeds"
+  },
+  {
+    "slug": "lemon-cucumber",
+    "varietyId": "799",
+    "botanicalName": "Cucumis sativus",
+    "field": "sowIndoorWeeksBeforeFrost",
+    "value": 3.5,
+    "quality": "derived",
+    "url": "https://plotmygarden.com/plants/cucumber-lemon"
+  },
+  {
+    "slug": "lemon-drop",
+    "varietyId": "408",
+    "botanicalName": "Solanum lycopersicum 'Lemon Drop'",
+    "field": "transplantDaysAfterLastFrost",
+    "value": 14,
+    "quality": "derived",
+    "url": "https://timstomatoes.com/product/lemon-drop-tomato-seeds/"
+  },
+  {
+    "slug": "listada-de-gandia",
+    "varietyId": "293",
+    "botanicalName": "Solanum melongena 'Listada de Gandia'",
+    "field": "transplantDaysAfterLastFrost",
+    "value": 18,
+    "quality": "derived",
+    "url": "https://www.restorationseeds.com/products/listada-de-gandia-eggplant"
+  },
+  {
+    "slug": "little-fingers",
+    "varietyId": "292",
+    "botanicalName": "Solanum melongena 'Little Fingers'",
+    "field": "transplantDaysAfterLastFrost",
+    "value": 18,
+    "quality": "derived",
+    "url": "https://www.restorationseeds.com/products/little-fingers-eggplant"
+  },
+  {
+    "slug": "long-purple",
+    "varietyId": "790",
+    "botanicalName": "Solanum melongena 'Long Purple'",
+    "field": "sowDirectDaysRelativeLastFrost",
+    "value": 21,
+    "quality": "derived",
+    "url": "https://www.botanicalinterests.com/products/long-purple-heirloom-eggplant-seeds"
+  },
+  {
+    "slug": "long-purple",
+    "varietyId": "790",
+    "botanicalName": "Solanum melongena 'Long Purple'",
+    "field": "transplantDaysAfterLastFrost",
+    "value": 11,
+    "quality": "derived",
+    "url": "https://www.botanicalinterests.com/products/long-purple-heirloom-eggplant-seeds"
+  },
+  {
+    "slug": "marigold-african-crackerjack-mix",
+    "varietyId": "882",
+    "botanicalName": "Tagetes erecta 'Crackerjack Mix'",
+    "field": "sowDirectDaysRelativeLastFrost",
+    "value": 14,
+    "quality": "derived",
+    "url": "https://www.incredibleseeds.ca/products/marigold-flower-seeds-crackerjack-mix"
+  },
+  {
+    "slug": "marketmore-80",
+    "varietyId": "804",
+    "botanicalName": "Cucumis sativus 'Marketmore 80'",
+    "field": "sowDirectDaysRelativeLastFrost",
+    "value": 18,
+    "quality": "derived",
+    "url": "https://www.reimerseeds.com/marketmore-80-cucumber-seeds"
+  },
+  {
+    "slug": "matt-s-wild-cherry",
+    "varietyId": "315",
+    "botanicalName": "Solanum lycopersicum var. cerasiforme",
+    "field": "sowDirectDaysRelativeLastFrost",
+    "value": 18,
+    "quality": "derived",
+    "url": "https://bankonseeds.com/pages/matts-wild-cherry-tomato-guide"
+  },
+  {
+    "slug": "matt-s-wild-cherry",
+    "varietyId": "315",
+    "botanicalName": "Solanum lycopersicum var. cerasiforme",
+    "field": "transplantDaysAfterLastFrost",
+    "value": 14,
+    "quality": "derived",
+    "url": "https://timstomatoes.com/product/matts-wild-cherry-tomato-heirloom/"
+  },
+  {
+    "slug": "millionaire",
+    "varietyId": "300",
+    "botanicalName": "Solanum melongena 'Millionaire'",
+    "field": "transplantDaysAfterLastFrost",
+    "value": 14,
+    "quality": "derived",
+    "url": "https://www.reimerseeds.com/millionaire-eggplant-seeds"
+  },
+  {
+    "slug": "minnesota-midget-cantaloupe",
+    "varietyId": "271",
+    "botanicalName": "Cucumis melo var. cantaloupensis 'Minnesota Midget'",
+    "field": "sowDirectDaysRelativeLastFrost",
+    "value": 11,
+    "quality": "derived",
+    "url": "https://www.botanicalinterests.com/products/minnesota-midget-muskmelon-cantaloupe-melon-seeds"
+  },
+  {
+    "slug": "moneymaker",
+    "varietyId": "425",
+    "botanicalName": "Solanum lycopersicum 'Moneymaker'",
+    "field": "sowDirectDaysRelativeLastFrost",
+    "value": 11,
+    "quality": "derived",
+    "url": "https://www.botanicalinterests.com/products/moneymaker-pole-tomato-seeds"
+  },
+  {
+    "slug": "moneymaker",
+    "varietyId": "425",
+    "botanicalName": "Solanum lycopersicum 'Moneymaker'",
+    "field": "transplantDaysAfterLastFrost",
+    "value": 11,
+    "quality": "derived",
+    "url": "https://www.botanicalinterests.com/products/moneymaker-pole-tomato-seeds"
+  },
+  {
+    "slug": "muncher-cucumber",
+    "varietyId": "809",
+    "botanicalName": "Cucumis sativus 'Muncher'",
+    "field": "sowDirectDaysRelativeLastFrost",
+    "value": 11,
+    "quality": "derived",
+    "url": "https://hudsonvalleyseed.com/products/muncher-cucumber-1"
+  },
+  {
+    "slug": "national-pickling",
+    "varietyId": "801",
+    "botanicalName": "Cucumis sativus 'National Pickling'",
+    "field": "sowIndoorWeeksBeforeFrost",
+    "value": 2.5,
+    "quality": "derived",
+    "url": "https://www.fruitionseeds.com/shop/vegetables/cucumber/pickling/organic-national-pickling-cucumber/"
+  },
+  {
+    "slug": "oklahoma-formula-mix-improved",
+    "varietyId": "1599",
+    "botanicalName": "Zinnia elegans",
+    "field": "containerFriendly",
+    "value": true,
+    "quality": "source",
+    "url": "https://www.johnnyseeds.com/flowers/zinnias/oklahoma-series/oklahoma-formula-mix-improved-zinnia-seed-1747.html"
+  },
+  {
+    "slug": "oklahoma-pink",
+    "varietyId": "1839",
+    "botanicalName": "Zinnia elegans",
+    "field": "containerFriendly",
+    "value": true,
+    "quality": "source",
+    "url": "https://www.johnnyseeds.com/flowers/zinnias/oklahoma-series/oklahoma-pink-zinnia-seed-3726.html"
+  },
+  {
+    "slug": "oklahoma-salmon",
+    "varietyId": "1811",
+    "botanicalName": "Zinnia elegans",
+    "field": "containerFriendly",
+    "value": true,
+    "quality": "source",
+    "url": "https://www.johnnyseeds.com/flowers/zinnias/oklahoma-series/oklahoma-salmon-zinnia-seed-3667.html"
+  },
+  {
+    "slug": "oklahoma-scarlet",
+    "varietyId": "1842",
+    "botanicalName": "Zinnia elegans",
+    "field": "containerFriendly",
+    "value": true,
+    "quality": "source",
+    "url": "https://www.johnnyseeds.com/flowers/zinnias/oklahoma-series/oklahoma-scarlet-zinnia-seed-3730.html"
+  },
+  {
+    "slug": "orange-flesh-honeydew",
+    "varietyId": "779",
+    "botanicalName": "Cucumis melo var. inodorus 'Orange Flesh'",
+    "field": "sowDirectDaysRelativeLastFrost",
+    "value": 14,
+    "quality": "derived",
+    "url": "https://www.threshseed.com/products/honeydew-orange-flesh"
+  },
+  {
+    "slug": "orange-queen-improved",
+    "varietyId": "1922",
+    "botanicalName": "Celosia argentea cristata",
+    "field": "containerFriendly",
+    "value": true,
+    "quality": "source",
+    "url": "https://www.johnnyseeds.com/flowers/celosia/orange-queen-improved-celosia-seed-4332.html"
+  },
+  {
+    "slug": "oxheart",
+    "varietyId": "400",
+    "botanicalName": "Solanum lycopersicum 'Oxheart'",
+    "field": "transplantDaysAfterLastFrost",
+    "value": 11,
+    "quality": "derived",
+    "url": "https://www.botanicalinterests.com/products/oxheart-pole-tomato-seeds"
+  },
+  {
+    "slug": "padron-pepper",
+    "varietyId": "44",
+    "botanicalName": "Capsicum annuum",
+    "field": "transplantDaysAfterLastFrost",
+    "value": 14,
+    "quality": "derived",
+    "url": "https://www.restorationseeds.com/products/padron-pepper-sweet"
+  },
+  {
+    "slug": "painted-serpent-cucumber",
+    "varietyId": "810",
+    "botanicalName": "Cucumis melo var. flexuosus 'Painted Serpent'",
+    "field": "sowDirectDaysRelativeLastFrost",
+    "value": 11,
+    "quality": "derived",
+    "url": "https://hudsonvalleyseed.com/products/painted-serpent-cucumber"
+  },
+  {
+    "slug": "pampas-plume",
+    "varietyId": "1525",
+    "botanicalName": "Celosia argentea plumosa",
+    "field": "containerFriendly",
+    "value": true,
+    "quality": "source",
+    "url": "https://www.johnnyseeds.com/flowers/celosia/pampas-plume-celosia-seed-1203.html"
+  },
+  {
+    "slug": "paul-robeson",
+    "varietyId": "313",
+    "botanicalName": "Solanum lycopersicum 'Paul Robeson'",
+    "field": "transplantDaysAfterLastFrost",
+    "value": 11,
+    "quality": "derived",
+    "url": "https://www.restorationseeds.com/products/paul-robeson-tomato"
+  },
+  {
+    "slug": "piccolo-grape-tomato",
+    "varietyId": "1305",
+    "botanicalName": "Solanum lycopersicum 'Piccolo'",
+    "field": "transplantDaysAfterLastFrost",
+    "value": 11,
+    "quality": "derived",
+    "url": "https://www.hrseeds.com/product-page/piccolo-tomato"
+  },
+  {
+    "slug": "picklebush-cucumber",
+    "varietyId": "814",
+    "botanicalName": "Cucumis sativus 'Picklebush'",
+    "field": "sowIndoorWeeksBeforeFrost",
+    "value": 3.5,
+    "quality": "derived",
+    "url": "https://www.organicindiaseeds.com/products/picklebush-cucumber-seeds-compact-high-yielding-ideal-for-small-gardens-pickling"
+  },
+  {
+    "slug": "pineapple",
+    "varietyId": "330",
+    "botanicalName": "Solanum lycopersicum 'Pineapple'",
+    "field": "transplantDaysAfterLastFrost",
+    "value": 11,
+    "quality": "derived",
+    "url": "https://www.botanicalinterests.com/products/pineapple-pole-tomato-seeds"
+  },
+  {
+    "slug": "ping-tung-long",
+    "varietyId": "291",
+    "botanicalName": "Solanum melongena 'Ping Tung Long'",
+    "field": "transplantDaysAfterLastFrost",
+    "value": 18,
+    "quality": "derived",
+    "url": "https://turtletreeseed.org/product/ping-tung-long-eggplant/"
+  },
+  {
+    "slug": "poblano-ancho-poblano",
+    "varietyId": "31",
+    "botanicalName": "Capsicum annuum 'Ancho Poblano'",
+    "field": "transplantDaysAfterLastFrost",
+    "value": 21,
+    "quality": "derived",
+    "url": "https://www.botanicalinterests.com/products/ancho-poblano-heirloom-chile-pepper-seeds"
+  },
+  {
+    "slug": "prince-rose",
+    "varietyId": "2111",
+    "botanicalName": "Celosia argentea cristata",
+    "field": "containerFriendly",
+    "value": true,
+    "quality": "source",
+    "url": "https://www.johnnyseeds.com/flowers/celosia/prince-rose-celosia-seed-5177.html"
+  },
+  {
+    "slug": "purple-beauty-bell-pepper",
+    "varietyId": "45",
+    "botanicalName": "Capsicum annuum 'Purple Beauty'",
+    "field": "transplantDaysAfterLastFrost",
+    "value": 21,
+    "quality": "derived",
+    "url": "https://www.botanicalinterests.com/products/purple-beauty-sweet-pepper-seeds"
+  },
+  {
+    "slug": "queeny-lemon-peach",
+    "varietyId": "1918",
+    "botanicalName": "Zinnia elegans",
+    "field": "rowSpacingCm",
+    "value": 38,
+    "quality": "derived",
+    "url": "https://seedtime.us/products/queeny-lemon-peach-zinnia"
+  },
+  {
+    "slug": "queeny-lemon-peach",
+    "varietyId": "1918",
+    "botanicalName": "Zinnia elegans",
+    "field": "containerFriendly",
+    "value": true,
+    "quality": "source",
+    "url": "https://www.rareseeds.com/products/zinnia-queeny-lemon-peach"
+  },
+  {
+    "slug": "queeny-lime-orange",
+    "varietyId": "1764",
+    "botanicalName": "Zinnia elegans",
+    "field": "rowSpacingCm",
+    "value": 38,
+    "quality": "derived",
+    "url": "https://seedtime.us/products/queeny-lime-orange-zinnia"
+  },
+  {
+    "slug": "queeny-lime-orange",
+    "varietyId": "1764",
+    "botanicalName": "Zinnia elegans",
+    "field": "containerFriendly",
+    "value": true,
+    "quality": "source",
+    "url": "https://www.burpee.com/collections/container-zinnias"
+  },
+  {
+    "slug": "queeny-pure-orange",
+    "varietyId": "1993",
+    "botanicalName": "Zinnia elegans",
+    "field": "containerFriendly",
+    "value": true,
+    "quality": "source",
+    "url": "https://www.bulkseedstore.com/products/bulk-zinnia-seeds-queeny-pure-orange"
+  },
+  {
+    "slug": "queeny-red-lime",
+    "varietyId": "1666",
+    "botanicalName": "Zinnia elegans",
+    "field": "containerFriendly",
+    "value": true,
+    "quality": "source",
+    "url": "https://www.burpee.com/collections/container-zinnias"
+  },
+  {
+    "slug": "red-robin",
+    "varietyId": "334",
+    "botanicalName": "Solanum lycopersicum 'Red Robin'",
+    "field": "transplantDaysAfterLastFrost",
+    "value": 14,
+    "quality": "derived",
+    "url": "https://timstomatoes.com/product/red-robin-tomato-seeds-organic/"
+  },
+  {
+    "slug": "reien",
+    "varietyId": "1978",
+    "botanicalName": "Celosia argentea cristata",
+    "field": "containerFriendly",
+    "value": true,
+    "quality": "source",
+    "url": "https://www.johnnyseeds.com/flowers/celosia/reien-celosia-seed-4671.html"
+  },
+  {
+    "slug": "rosa-bianca",
+    "varietyId": "289",
+    "botanicalName": "Solanum melongena",
+    "field": "transplantDaysAfterLastFrost",
+    "value": 21,
+    "quality": "derived",
+    "url": "https://www.epicgardening.com/grow-eggplant-from-seed/"
+  },
+  {
+    "slug": "ruby-parfait",
+    "varietyId": "1632",
+    "botanicalName": "Celosia argentea spicata",
+    "field": "containerFriendly",
+    "value": true,
+    "quality": "source",
+    "url": "https://www.johnnyseeds.com/flowers/celosia/ruby-parfait-celosia-seed-1901.html"
+  },
+  {
+    "slug": "san-marzano",
+    "varietyId": "3",
+    "botanicalName": "Solanum lycopersicum",
+    "field": "transplantDaysAfterLastFrost",
+    "value": 11,
+    "quality": "derived",
+    "url": "https://www.botanicalinterests.com/products/san-marzano-pole-tomato-seeds"
+  },
+  {
+    "slug": "shishito-japanese-shishito",
+    "varietyId": "35",
+    "botanicalName": "Capsicum annuum 'Shishito'",
+    "field": "transplantDaysAfterLastFrost",
+    "value": 21,
+    "quality": "derived",
+    "url": "https://www.botanicalinterests.com/products/shishito-chili-pepper-organic-seeds"
+  },
+  {
+    "slug": "spacemaster-80",
+    "varietyId": "795",
+    "botanicalName": "Cucumis sativus 'Spacemaster 80'",
+    "field": "sowIndoorWeeksBeforeFrost",
+    "value": 3,
+    "quality": "derived",
+    "url": "https://www.botanicalinterests.com/products/spacemaster-cucumber-seeds"
+  },
+  {
+    "slug": "spacemaster-80",
+    "varietyId": "795",
+    "botanicalName": "Cucumis sativus 'Spacemaster 80'",
+    "field": "sowDirectDaysRelativeLastFrost",
+    "value": 11,
+    "quality": "derived",
+    "url": "https://www.botanicalinterests.com/products/spacemaster-cucumber-seeds"
+  },
+  {
+    "slug": "striped-german",
+    "varietyId": "335",
+    "botanicalName": "Solanum lycopersicum",
+    "field": "transplantDaysAfterLastFrost",
+    "value": 14,
+    "quality": "derived",
+    "url": "https://timstomatoes.com/product/striped-german-tomato-heirloom-organic/"
+  },
+  {
+    "slug": "stupice",
+    "varietyId": "18",
+    "botanicalName": "Solanum lycopersicum 'Stupice'",
+    "field": "transplantDaysAfterLastFrost",
+    "value": 11,
+    "quality": "derived",
+    "url": "https://dianeseeds.com/products/tomato-stupice"
+  },
+  {
+    "slug": "sugar-baby-watermelon",
+    "varietyId": "266",
+    "botanicalName": "Citrullus lanatus var. lanatus",
+    "field": "sowDirectDaysRelativeLastFrost",
+    "value": 11,
+    "quality": "derived",
+    "url": "https://www.johnnyseeds.com/fruits/watermelons/diploid-watermelons/sugar-baby-watermelon-seed-476.html"
+  },
+  {
+    "slug": "sugar-baby-watermelon",
+    "varietyId": "266",
+    "botanicalName": "Citrullus lanatus var. lanatus",
+    "field": "transplantDaysAfterLastFrost",
+    "value": 14,
+    "quality": "derived",
+    "url": "https://www.botanicalinterests.com/blogs/learn/watermelon-sow-and-grow-guide"
+  },
+  {
+    "slug": "sun-gold",
+    "varietyId": "309",
+    "botanicalName": "Solanum lycopersicum",
+    "field": "transplantDaysAfterLastFrost",
+    "value": 11,
+    "quality": "derived",
+    "url": "https://www.botanicalinterests.com/products/sun-gold-cherry-tomato-seeds"
+  },
+  {
+    "slug": "sunday-trade-bright-orange",
+    "varietyId": "2072",
+    "botanicalName": "Celosia argentea plumosa",
+    "field": "containerFriendly",
+    "value": true,
+    "quality": "source",
+    "url": "https://www.johnnyseeds.com/flowers/celosia/sunday-series/sunday-bright-orange-celosia-seed-4982.html"
+  },
+  {
+    "slug": "sunday-trade-bright-pink",
+    "varietyId": "1914",
+    "botanicalName": "Celosia argentea plumosa",
+    "field": "containerFriendly",
+    "value": true,
+    "quality": "source",
+    "url": "https://www.johnnyseeds.com/flowers/celosia/sunday-bright-pink-celosia-seed-4316.html"
+  },
+  {
+    "slug": "sunday-trade-mix",
+    "varietyId": "1908",
+    "botanicalName": "Celosia argentea plumosa",
+    "field": "containerFriendly",
+    "value": true,
+    "quality": "source",
+    "url": "https://www.johnnyseeds.com/flowers/celosia/sunday-mix-celosia-seed-4310.html"
+  },
+  {
+    "slug": "sunday-trade-wine-red",
+    "varietyId": "1913",
+    "botanicalName": "Celosia argentea plumosa",
+    "field": "containerFriendly",
+    "value": true,
+    "quality": "source",
+    "url": "https://www.johnnyseeds.com/flowers/celosia/sunday-wine-red-celosia-seed-4315.html"
+  },
+  {
+    "slug": "super-sweet-100",
+    "varietyId": "377",
+    "botanicalName": "Solanum lycopersicum 'Super Sweet 100'",
+    "field": "transplantDaysAfterLastFrost",
+    "value": 14,
+    "quality": "derived",
+    "url": "https://gardenerspath.com/plants/vegetables/grow-supersweet-100-tomatoes/"
+  },
+  {
+    "slug": "suyo-long",
+    "varietyId": "794",
+    "botanicalName": "Cucumis sativus",
+    "field": "sowDirectDaysRelativeLastFrost",
+    "value": 25,
+    "quality": "derived",
+    "url": "https://rohrerseeds.com/products/suyo-long-cucumber"
+  },
+  {
+    "slug": "sweet-italian-pepper-marconi-rosso",
+    "varietyId": "42",
+    "botanicalName": "Capsicum annuum 'Marconi Rosso'",
+    "field": "transplantDaysAfterLastFrost",
+    "value": 14,
+    "quality": "derived",
+    "url": "https://www.reimerseeds.com/marconi-rosso-pepper-seeds"
+  },
+  {
+    "slug": "sweet-pepper-bull-s-horn",
+    "varietyId": "450",
+    "botanicalName": "Capsicum annuum 'Corno di Toro'",
+    "field": "transplantDaysAfterLastFrost",
+    "value": 14,
+    "quality": "derived",
+    "url": "https://www.parkseed.com/blogs/park-seed-blog/getting-started-with-growing-and-harvesting-peppers"
+  },
+  {
+    "slug": "sweet-pepper-california-wonder",
+    "varietyId": "38",
+    "botanicalName": "Capsicum annuum 'California Wonder'",
+    "field": "transplantDaysAfterLastFrost",
+    "value": 21,
+    "quality": "derived",
+    "url": "https://www.botanicalinterests.com/products/california-wonder-sweet-pepper-seeds"
+  },
+  {
+    "slug": "sweet-pepper-carmen",
+    "varietyId": "346",
+    "botanicalName": "Capsicum annuum 'Carmen'",
+    "field": "transplantDaysAfterLastFrost",
+    "value": 14,
+    "quality": "derived",
+    "url": "https://resourcecentral.org/wp-content/uploads/2022/01/Plant-Info_Veggie-Garden.pdf"
+  },
+  {
+    "slug": "sweet-pepper-cubanelle",
+    "varietyId": "33",
+    "botanicalName": "Capsicum annuum 'Cubanelle'",
+    "field": "transplantDaysAfterLastFrost",
+    "value": 14,
+    "quality": "derived",
+    "url": "https://plotmygarden.com/plants/pepper-cubanelle"
+  },
+  {
+    "slug": "sweet-pepper-jimmy-nardello-s",
+    "varietyId": "338",
+    "botanicalName": "Capsicum annuum 'Jimmy Nardello'",
+    "field": "transplantDaysAfterLastFrost",
+    "value": 21,
+    "quality": "derived",
+    "url": "https://monticelloshop.org/products/jimmy-nardellos-sweet-pepper-seeds-capsicum-annuum-var-annuum"
+  },
+  {
+    "slug": "sylphid",
+    "varietyId": "1621",
+    "botanicalName": "Celosia argentea plumosa",
+    "field": "containerFriendly",
+    "value": true,
+    "quality": "source",
+    "url": "https://www.johnnyseeds.com/flowers/celosia/sylphid-celosia-seed-1834.html"
+  },
+  {
+    "slug": "tiny-tim",
+    "varietyId": "426",
+    "botanicalName": "Solanum lycopersicum 'Tiny Tim'",
+    "field": "transplantDaysAfterLastFrost",
+    "value": 14,
+    "quality": "derived",
+    "url": "https://timstomatoes.com/product/tiny-tim-tomato-heirloom-organic/"
+  },
+  {
+    "slug": "turkish-orange",
+    "varietyId": "785",
+    "botanicalName": "Solanum melongena 'Turkish Orange'",
+    "field": "transplantDaysAfterLastFrost",
+    "value": 18,
+    "quality": "derived",
+    "url": "https://www.restorationseeds.com/products/turkish-orange-eggplant"
+  },
+  {
+    "slug": "uproar-rose",
+    "varietyId": "1629",
+    "botanicalName": "Zinnia elegans",
+    "field": "containerFriendly",
+    "value": true,
+    "quality": "source",
+    "url": "https://www.johnnyseeds.com/flowers/zinnias/uproar-rose-f1-zinnia-seed-1886.html"
+  },
+  {
+    "slug": "valencia",
+    "varietyId": "389",
+    "botanicalName": "Solanum lycopersicum",
+    "field": "transplantDaysAfterLastFrost",
+    "value": 14,
+    "quality": "derived",
+    "url": "https://timstomatoes.com/product/valencia-tomato-heirloom-organic/"
+  },
+  {
+    "slug": "waltham-butternut-squash",
+    "varietyId": "120",
+    "botanicalName": "Cucurbita moschata",
+    "field": "sowDirectDaysRelativeLastFrost",
+    "value": 11,
+    "quality": "derived",
+    "url": "https://www.botanicalinterests.com/products/winter-waltham-butternut-winter-squash-seeds"
+  },
+  {
+    "slug": "wisconsin-55",
+    "varietyId": "418",
+    "botanicalName": "Solanum lycopersicum",
+    "field": "transplantDaysAfterLastFrost",
+    "value": 21,
+    "quality": "derived",
+    "url": "https://www.reimerseeds.com/wisconsin-55-tomato-seeds"
+  },
+  {
+    "slug": "yellow-brandywine",
+    "varietyId": "415",
+    "botanicalName": "Solanum lycopersicum 'Yellow Brandywine'",
+    "field": "transplantDaysAfterLastFrost",
+    "value": 14,
+    "quality": "derived",
+    "url": "https://lilysgardenstore.com/products/tomato-yellow-brandywine-heirloom-25-seeds"
+  },
+  {
+    "slug": "zowie-trade-yellow-flame",
+    "varietyId": "1614",
+    "botanicalName": "Zinnia elegans",
+    "field": "rowSpacingCm",
+    "value": 61,
+    "quality": "derived",
+    "url": "https://growhoss.com/products/zowie-zinnia"
+  },
+  {
+    "slug": "zowie-trade-yellow-flame",
+    "varietyId": "1614",
+    "botanicalName": "Zinnia elegans",
+    "field": "containerFriendly",
+    "value": true,
+    "quality": "source",
+    "url": "https://www.johnnyseeds.com/flowers/zinnias/zowie-yellow-flame-zinnia-seed-1805.html"
+  },
+  {
+    "slug": "alpha",
+    "varietyId": "1709",
+    "botanicalName": "Calendula officinalis",
+    "field": "containerFriendly",
+    "value": true,
+    "quality": "source",
+    "url": "https://www.johnnyseeds.com/herbs/calendula/alpha-organic-calendula-seed-2935.html"
+  },
+  {
+    "slug": "ambrosia",
+    "varietyId": "220",
+    "botanicalName": "Zea mays 'Ambrosia'",
+    "field": "sowDirectDaysRelativeLastFrost",
+    "value": 11,
+    "quality": "derived",
+    "url": "https://www.botanicalinterests.com/products/ambrosia-sweet-corn-seeds"
+  },
+  {
+    "slug": "anise-hyssop",
+    "varietyId": "504",
+    "botanicalName": "Agastache foeniculum",
+    "field": "rowSpacingCm",
+    "value": 76,
+    "quality": "derived",
+    "url": "https://www.johnnyseeds.com/growers-library/herbs/anise-hyssop/anise-hyssop-key-growing-information.html"
+  },
+  {
+    "slug": "arugula",
+    "varietyId": "62",
+    "botanicalName": "Eruca sativa",
+    "field": "frostTolerant",
+    "value": true,
+    "quality": "source",
+    "url": "https://hort.extension.wisc.edu/articles/arugula/"
+  },
+  {
+    "slug": "arugula",
+    "varietyId": "62",
+    "botanicalName": "Eruca sativa",
+    "field": "sowIndoorWeeksBeforeFrost",
+    "value": 10,
+    "quality": "derived",
+    "url": "https://bonnieplants.com/blogs/planting-guides/arugula-zone-planting-guide"
+  },
+  {
+    "slug": "bee-balm",
+    "varietyId": "1342",
+    "botanicalName": "Monarda didyma",
+    "field": "rowSpacingCm",
+    "value": 61,
+    "quality": "derived",
+    "url": "https://growhoss.com/products/bee-balm"
+  },
+  {
+    "slug": "bodacious",
+    "varietyId": "209",
+    "botanicalName": "Zea mays 'Bodacious'",
+    "field": "sowDirectDaysRelativeLastFrost",
+    "value": 11,
+    "quality": "derived",
+    "url": "https://www.botanicalinterests.com/products/bodacious-sweet-corn-seeds"
+  },
+  {
+    "slug": "brilliant",
+    "varietyId": "1464",
+    "botanicalName": "Cucumis melo",
+    "field": "sowDirectDaysRelativeLastFrost",
+    "value": 11,
+    "quality": "derived",
+    "url": "https://www.johnnyseeds.com/fruits/melons/canary-melons/brilliant-f1-melon-seed-53.html"
+  },
+  {
+    "slug": "butter-and-sugar",
+    "varietyId": "708",
+    "botanicalName": "Zea mays 'Butter and Sugar'",
+    "field": "sowDirectDaysRelativeLastFrost",
+    "value": 14,
+    "quality": "derived",
+    "url": "https://www.reimerseeds.com/butter-and-sugar-corn-seeds"
+  },
+  {
+    "slug": "cardinal-basil",
+    "varietyId": "491",
+    "botanicalName": "Ocimum basilicum 'Cardinal'",
+    "field": "rowSpacingCm",
+    "value": 30,
+    "quality": "derived",
+    "url": "https://www.kitchengardenseeds.com/basil-cardinal.html"
+  },
+  {
+    "slug": "cardinal-basil",
+    "varietyId": "491",
+    "botanicalName": "Ocimum basilicum 'Cardinal'",
+    "field": "sowDirectDaysRelativeLastFrost",
+    "value": 11,
+    "quality": "derived",
+    "url": "https://www.botanicalinterests.com/products/cardinal-basil-seeds"
+  },
+  {
+    "slug": "coco-trade-deep-orange",
+    "varietyId": "2067",
+    "botanicalName": "Tagetes erecta",
+    "field": "containerFriendly",
+    "value": true,
+    "quality": "source",
+    "url": "https://www.johnnyseeds.com/flowers/marigold/african-marigolds/coco-deep-orange-f1-marigold-seed-4975.html"
+  },
+  {
+    "slug": "aalsmeer-king-size-mix",
+    "varietyId": "2048",
+    "botanicalName": "Viola x wittrockiana",
+    "field": "containerFriendly",
+    "value": true,
+    "quality": "source",
+    "url": "https://www.johnnyseeds.com/flowers/viola-pansy/aalsmeer-king-size-mix-viola-seed-4931.html"
+  },
+  {
+    "slug": "aalsmeer-king-size-mix",
+    "varietyId": "2048",
+    "botanicalName": "Viola x wittrockiana",
+    "field": "frostTolerant",
+    "value": true,
+    "quality": "source",
+    "url": "https://www.johnnyseeds.com/flowers/viola-pansy/aalsmeer-king-size-mix-viola-seed-4931.html"
+  },
+  {
+    "slug": "affirmed",
+    "varietyId": "1802",
+    "botanicalName": "Phaseolus vulgaris",
+    "field": "rowSpacingCm",
+    "value": 71,
+    "quality": "derived",
+    "url": "https://www.johnnyseeds.com/vegetables/beans/bush-beans/affirmed-bean-seed-3561.html"
+  },
+  {
+    "slug": "afternoon-white",
+    "varietyId": "1786",
+    "botanicalName": "Cosmos bipinnatus",
+    "field": "containerFriendly",
+    "value": true,
+    "quality": "source",
+    "url": "https://www.johnnyseeds.com/flowers/cosmos/afternoon-white-cosmos-seed-3443.html"
+  },
+  {
+    "slug": "acorn-squash-table-queen",
+    "varietyId": "107",
+    "botanicalName": "Cucurbita pepo var. turbinata",
+    "field": "transplantDaysAfterLastFrost",
+    "value": 7,
+    "quality": "derived",
+    "url": "https://www.circlefarms.ca/products/acorn-squash-table-queen"
+  },
+  {
+    "slug": "ailsa-craig-onion",
+    "varietyId": "635",
+    "botanicalName": "Allium cepa",
+    "field": "spacingCm",
+    "value": 10,
+    "quality": "derived",
+    "url": "https://hudsonvalleyseed.com/products/ailsa-craig-onion"
+  },
+  {
+    "slug": "ailsa-craig-onion",
+    "varietyId": "635",
+    "botanicalName": "Allium cepa",
+    "field": "rowSpacingCm",
+    "value": 30,
+    "quality": "derived",
+    "url": "https://hudsonvalleyseed.com/products/ailsa-craig-onion"
+  },
+  {
+    "slug": "ailsa-craig-sweet-onion",
+    "varietyId": "687",
+    "botanicalName": "Allium cepa 'Ailsa Craig'",
+    "field": "rowSpacingCm",
+    "value": 30,
+    "quality": "derived",
+    "url": "https://hudsonvalleyseed.com/products/ailsa-craig-onion"
+  },
+  {
+    "slug": "albion",
+    "varietyId": "1686",
+    "botanicalName": "Pastinaca sativa",
+    "field": "soilPh",
+    "value": "6.0–6.8",
+    "quality": "source",
+    "url": "https://www.johnnyseeds.com/vegetables/parsnips/albion-f1-parsnip-seed-2522.html"
+  },
+  {
+    "slug": "albion",
+    "varietyId": "1686",
+    "botanicalName": "Pastinaca sativa",
+    "field": "waterNotes",
+    "value": "Keep the seedbed damp until seedlings emerge.",
+    "quality": "source",
+    "url": "https://www.johnnyseeds.com/vegetables/parsnips/albion-f1-parsnip-seed-2522.html"
+  },
+  {
+    "slug": "alpine",
+    "varietyId": "1685",
+    "botanicalName": "Raphanus sativus var. longipinnatus",
+    "field": "rowSpacingCm",
+    "value": 46,
+    "quality": "derived",
+    "url": "https://www.johnnyseeds.com/vegetables/radishes/daikon-korean-radishes/alpine-f1-radish-seed-2473.html"
+  },
+  {
+    "slug": "alpine",
+    "varietyId": "1685",
+    "botanicalName": "Raphanus sativus var. longipinnatus",
+    "field": "soilPh",
+    "value": "5.8–6.8",
+    "quality": "source",
+    "url": "https://www.johnnyseeds.com/vegetables/radishes/daikon-korean-radishes/alpine-f1-radish-seed-2473.html"
+  },
+  {
+    "slug": "alexandria",
+    "varietyId": "1484",
+    "botanicalName": "Fragaria vesca",
+    "field": "containerFriendly",
+    "value": true,
+    "quality": "source",
+    "url": "https://bankonseeds.com/pages/alexandria-alpine-strawberry-guide"
+  },
+  {
+    "slug": "alexandria",
+    "varietyId": "1484",
+    "botanicalName": "Fragaria vesca",
+    "field": "sowDirectDaysRelativeLastFrost",
+    "value": 28,
+    "quality": "derived",
+    "url": "https://bankonseeds.com/pages/alexandria-alpine-strawberry-guide"
+  },
+  {
+    "slug": "alderman",
+    "varietyId": "254",
+    "botanicalName": "Pisum sativum 'Alderman'",
+    "field": "sowDirectDaysRelativeLastFrost",
+    "value": -35,
+    "quality": "derived",
+    "url": "https://www.rareseeds.com/products/pea-tall-telephone-garden"
+  },
+  {
+    "slug": "aeonium-arboreum-schwarzkopf",
+    "varietyId": "1026",
+    "botanicalName": "Aeonium arboreum 'Schwarzkopf'",
+    "field": "waterNeeds",
+    "value": "low",
+    "quality": "derived",
+    "url": "https://www.csbe.org/schwarzkopf-aeonium-arboreum"
+  },
+  {
+    "slug": "aeonium-arboreum-schwarzkopf",
+    "varietyId": "1026",
+    "botanicalName": "Aeonium arboreum 'Schwarzkopf'",
+    "field": "frostTolerant",
+    "value": false,
+    "quality": "source",
+    "url": "https://www.csbe.org/schwarzkopf-aeonium-arboreum"
+  },
+  {
+    "slug": "allegheny-monkey-flower",
+    "varietyId": "2186",
+    "botanicalName": "Mimulus ringens",
+    "field": "soilPh",
+    "value": "6.0–7.0",
+    "quality": "source",
+    "url": "https://botanapp.com/plant/mimulus-ringens"
+  },
+  {
+    "slug": "species-allium-cepa",
+    "varietyId": null,
+    "botanicalName": "Allium cepa",
+    "field": "plantHeightCm",
+    "value": 38,
+    "quality": "derived",
+    "url": "https://plants.ces.ncsu.edu/plants/allium-cepa/"
+  },
+  {
+    "slug": "species-allium-cepa",
+    "varietyId": null,
+    "botanicalName": "Allium cepa",
+    "field": "sun",
+    "value": "full",
+    "quality": "derived",
+    "url": "https://plants.ces.ncsu.edu/plants/allium-cepa/"
+  },
+  {
+    "slug": "species-allium-cepa",
+    "varietyId": null,
+    "botanicalName": "Allium cepa",
+    "field": "sunNotes",
+    "value": "Give plants at least six hours of direct sun per day.",
+    "quality": "source",
+    "url": "https://plants.ces.ncsu.edu/plants/allium-cepa/"
+  },
+  {
+    "slug": "species-allium-cepa",
+    "varietyId": null,
+    "botanicalName": "Allium cepa",
+    "field": "waterNotes",
+    "value": "Keep the soil moist and choose a site that drains well.",
+    "quality": "source",
+    "url": "https://plants.ces.ncsu.edu/plants/allium-cepa/"
+  },
+  {
+    "slug": "species-allium-cepa",
+    "varietyId": null,
+    "botanicalName": "Allium cepa",
+    "field": "soilType",
+    "value": "Loamy or sandy soil with high organic matter",
+    "quality": "source",
+    "url": "https://plants.ces.ncsu.edu/plants/allium-cepa/"
+  },
+  {
+    "slug": "species-allium-cepa",
+    "varietyId": null,
+    "botanicalName": "Allium cepa",
+    "field": "usdaZoneMin",
+    "value": "5",
+    "quality": "source",
+    "url": "https://plants.ces.ncsu.edu/plants/allium-cepa/"
+  },
+  {
+    "slug": "species-allium-cepa",
+    "varietyId": null,
+    "botanicalName": "Allium cepa",
+    "field": "usdaZoneMax",
+    "value": "10",
+    "quality": "source",
+    "url": "https://plants.ces.ncsu.edu/plants/allium-cepa/"
+  },
+  {
+    "slug": "species-allium-cepa",
+    "varietyId": null,
+    "botanicalName": "Allium cepa",
+    "field": "spacingCm",
+    "value": 8.9,
+    "quality": "derived",
+    "url": "https://extension.umn.edu/garden-and-home/yard-and-garden/gardening-in-minnesota/growing-onions"
+  },
+  {
+    "slug": "species-allium-cepa",
+    "varietyId": null,
+    "botanicalName": "Allium cepa",
+    "field": "rowSpacingCm",
+    "value": 38.1,
+    "quality": "derived",
+    "url": "https://extension.umn.edu/garden-and-home/yard-and-garden/gardening-in-minnesota/growing-onions"
+  },
+  {
+    "slug": "species-allium-cepa",
+    "varietyId": null,
+    "botanicalName": "Allium cepa",
+    "field": "containerFriendly",
+    "value": true,
+    "quality": "source",
+    "url": "https://www.rhs.org.uk/vegetables/onions/grow-your-own"
+  },
+  {
+    "slug": "species-allium-cepa",
+    "varietyId": null,
+    "botanicalName": "Allium cepa",
+    "field": "soilPh",
+    "value": "6.0–7.0",
+    "quality": "source",
+    "url": "https://extension.umn.edu/garden-and-home/yard-and-garden/gardening-in-minnesota/growing-onions"
+  },
+  {
+    "slug": "species-allium-cepa",
+    "varietyId": null,
+    "botanicalName": "Allium cepa",
+    "field": "sowIndoorWeeksBeforeFrost",
+    "value": 9,
+    "quality": "derived",
+    "url": "http://www.gardening.cornell.edu/homegardening/scene4983.html"
+  },
+  {
+    "slug": "species-allium-cepa",
+    "varietyId": null,
+    "botanicalName": "Allium cepa",
+    "field": "transplantDaysAfterLastFrost",
+    "value": -21,
+    "quality": "derived",
+    "url": "http://www.gardening.cornell.edu/homegardening/scene4983.html"
+  },
+  {
+    "slug": "species-allium-ampeloprasum",
+    "varietyId": null,
+    "botanicalName": "Allium ampeloprasum",
+    "field": "plantHeightCm",
+    "value": 107,
+    "quality": "derived",
+    "url": "https://plants.ces.ncsu.edu/plants/allium-ampeloprasum/"
+  },
+  {
+    "slug": "species-allium-ampeloprasum",
+    "varietyId": null,
+    "botanicalName": "Allium ampeloprasum",
+    "field": "sunNotes",
+    "value": "Give plants at least six hours of direct sun per day.",
+    "quality": "source",
+    "url": "https://plants.ces.ncsu.edu/plants/allium-ampeloprasum/"
+  },
+  {
+    "slug": "species-allium-ampeloprasum",
+    "varietyId": null,
+    "botanicalName": "Allium ampeloprasum",
+    "field": "waterNotes",
+    "value": "Keep the soil moist and choose a site that drains well.",
+    "quality": "source",
+    "url": "https://plants.ces.ncsu.edu/plants/allium-ampeloprasum/"
+  },
+  {
+    "slug": "species-allium-ampeloprasum",
+    "varietyId": null,
+    "botanicalName": "Allium ampeloprasum",
+    "field": "usdaZoneMin",
+    "value": "5",
+    "quality": "source",
+    "url": "https://plants.ces.ncsu.edu/plants/allium-ampeloprasum/"
+  },
+  {
+    "slug": "species-allium-ampeloprasum",
+    "varietyId": null,
+    "botanicalName": "Allium ampeloprasum",
+    "field": "usdaZoneMax",
+    "value": "10",
+    "quality": "source",
+    "url": "https://plants.ces.ncsu.edu/plants/allium-ampeloprasum/"
+  },
+  {
+    "slug": "species-allium-giganteum",
+    "varietyId": null,
+    "botanicalName": "Allium giganteum",
+    "field": "sun",
+    "value": "full",
+    "quality": "derived",
+    "url": "https://plants.ces.ncsu.edu/plants/allium-giganteum/"
+  },
+  {
+    "slug": "species-allium-giganteum",
+    "varietyId": null,
+    "botanicalName": "Allium giganteum",
+    "field": "sunNotes",
+    "value": "Give plants at least six hours of direct sun per day.",
+    "quality": "source",
+    "url": "https://plants.ces.ncsu.edu/plants/allium-giganteum/"
+  },
+  {
+    "slug": "species-allium-giganteum",
+    "varietyId": null,
+    "botanicalName": "Allium giganteum",
+    "field": "soilType",
+    "value": "Clay, loam, or sandy soil",
+    "quality": "source",
+    "url": "https://plants.ces.ncsu.edu/plants/allium-giganteum/"
+  },
+  {
+    "slug": "species-allium-giganteum",
+    "varietyId": null,
+    "botanicalName": "Allium giganteum",
+    "field": "usdaZoneMin",
+    "value": "4",
+    "quality": "source",
+    "url": "https://plants.ces.ncsu.edu/plants/allium-giganteum/"
+  },
+  {
+    "slug": "species-allium-giganteum",
+    "varietyId": null,
+    "botanicalName": "Allium giganteum",
+    "field": "usdaZoneMax",
+    "value": "8",
+    "quality": "source",
+    "url": "https://plants.ces.ncsu.edu/plants/allium-giganteum/"
+  },
+  {
+    "slug": "species-allium-giganteum",
+    "varietyId": null,
+    "botanicalName": "Allium giganteum",
+    "field": "containerFriendly",
+    "value": true,
+    "quality": "source",
+    "url": "https://www.rhs.org.uk/plants/829/allium-giganteum/details"
+  },
+  {
+    "slug": "species-allium-giganteum",
+    "varietyId": null,
+    "botanicalName": "Allium giganteum",
+    "field": "soilPh",
+    "value": "6.0–8.0",
+    "quality": "source",
+    "url": "https://plants.ces.ncsu.edu/plants/allium-giganteum/"
+  },
+  {
+    "slug": "species-allium-hollandicum",
+    "varietyId": null,
+    "botanicalName": "Allium hollandicum",
+    "field": "plantHeightCm",
+    "value": 69,
+    "quality": "derived",
+    "url": "https://plants.ces.ncsu.edu/plants/allium-hollandicum/"
+  },
+  {
+    "slug": "species-allium-hollandicum",
+    "varietyId": null,
+    "botanicalName": "Allium hollandicum",
+    "field": "sunNotes",
+    "value": "Grow in direct sunlight for 2–6 hours a day in partial shade or at least 6 hours in full sun.",
+    "quality": "source",
+    "url": "https://plants.ces.ncsu.edu/plants/allium-hollandicum/"
+  },
+  {
+    "slug": "species-allium-hollandicum",
+    "varietyId": null,
+    "botanicalName": "Allium hollandicum",
+    "field": "waterNotes",
+    "value": "Use soil that drains freely. It can be moist or dry out occasionally.",
+    "quality": "source",
+    "url": "https://plants.ces.ncsu.edu/plants/allium-hollandicum/"
+  },
+  {
+    "slug": "species-allium-hollandicum",
+    "varietyId": null,
+    "botanicalName": "Allium hollandicum",
+    "field": "soilType",
+    "value": "Clay, loam, or sandy soil",
+    "quality": "source",
+    "url": "https://plants.ces.ncsu.edu/plants/allium-hollandicum/"
+  },
+  {
+    "slug": "species-allium-hollandicum",
+    "varietyId": null,
+    "botanicalName": "Allium hollandicum",
+    "field": "usdaZoneMin",
+    "value": "4",
+    "quality": "source",
+    "url": "https://plants.ces.ncsu.edu/plants/allium-hollandicum/"
+  },
+  {
+    "slug": "species-allium-hollandicum",
+    "varietyId": null,
+    "botanicalName": "Allium hollandicum",
+    "field": "usdaZoneMax",
+    "value": "9",
+    "quality": "source",
+    "url": "https://plants.ces.ncsu.edu/plants/allium-hollandicum/"
+  },
+  {
+    "slug": "species-allium-hollandicum",
+    "varietyId": null,
+    "botanicalName": "Allium hollandicum",
+    "field": "spacingCm",
+    "value": 17.8,
+    "quality": "derived",
+    "url": "https://plants.ces.ncsu.edu/plants/allium-hollandicum/"
+  },
+  {
+    "slug": "species-allium-hollandicum",
+    "varietyId": null,
+    "botanicalName": "Allium hollandicum",
+    "field": "soilPh",
+    "value": "6.0–8.0",
+    "quality": "source",
+    "url": "https://plants.ces.ncsu.edu/plants/allium-hollandicum/"
+  },
+  {
+    "slug": "species-allium-porrum",
+    "varietyId": null,
+    "botanicalName": "Allium porrum",
+    "field": "plantHeightCm",
+    "value": 76,
+    "quality": "derived",
+    "url": "https://extension.umn.edu/garden-and-home/yard-and-garden/gardening-in-minnesota/growing-leeks"
+  },
+  {
+    "slug": "species-allium-porrum",
+    "varietyId": null,
+    "botanicalName": "Allium porrum",
+    "field": "spacingCm",
+    "value": 10.2,
+    "quality": "derived",
+    "url": "https://extension.umn.edu/garden-and-home/yard-and-garden/gardening-in-minnesota/growing-leeks"
+  },
+  {
+    "slug": "species-allium-porrum",
+    "varietyId": null,
+    "botanicalName": "Allium porrum",
+    "field": "rowSpacingCm",
+    "value": 61,
+    "quality": "derived",
+    "url": "https://extension.umn.edu/garden-and-home/yard-and-garden/gardening-in-minnesota/growing-leeks"
+  },
+  {
+    "slug": "species-allium-porrum",
+    "varietyId": null,
+    "botanicalName": "Allium porrum",
+    "field": "daysToMaturity",
+    "value": 135,
+    "quality": "derived",
+    "url": "https://extension.umn.edu/garden-and-home/yard-and-garden/gardening-in-minnesota/growing-leeks"
+  },
+  {
+    "slug": "species-allium-porrum",
+    "varietyId": null,
+    "botanicalName": "Allium porrum",
+    "field": "sun",
+    "value": "full",
+    "quality": "derived",
+    "url": "https://extension.umn.edu/garden-and-home/yard-and-garden/gardening-in-minnesota/growing-leeks"
+  },
+  {
+    "slug": "species-allium-porrum",
+    "varietyId": null,
+    "botanicalName": "Allium porrum",
+    "field": "sunNotes",
+    "value": "Give leeks at least eight hours of bright sun each day.",
+    "quality": "source",
+    "url": "https://extension.umn.edu/garden-and-home/yard-and-garden/gardening-in-minnesota/growing-leeks"
+  },
+  {
+    "slug": "species-allium-porrum",
+    "varietyId": null,
+    "botanicalName": "Allium porrum",
+    "field": "waterNotes",
+    "value": "Water the soil when rain is scarce. Avoid soaking it to the point of saturation.",
+    "quality": "source",
+    "url": "https://extension.umn.edu/garden-and-home/yard-and-garden/gardening-in-minnesota/growing-leeks"
+  },
+  {
+    "slug": "species-allium-porrum",
+    "varietyId": null,
+    "botanicalName": "Allium porrum",
+    "field": "soilType",
+    "value": "Organic-rich soil with good drainage",
+    "quality": "source",
+    "url": "https://extension.umn.edu/garden-and-home/yard-and-garden/gardening-in-minnesota/growing-leeks"
+  },
+  {
+    "slug": "species-allium-porrum",
+    "varietyId": null,
+    "botanicalName": "Allium porrum",
+    "field": "soilPh",
+    "value": "6.0–7.0",
+    "quality": "source",
+    "url": "https://extension.umn.edu/garden-and-home/yard-and-garden/gardening-in-minnesota/growing-leeks"
+  },
+  {
+    "slug": "species-allium-porrum",
+    "varietyId": null,
+    "botanicalName": "Allium porrum",
+    "field": "frostTolerant",
+    "value": true,
+    "quality": "source",
+    "url": "https://extension.umn.edu/garden-and-home/yard-and-garden/gardening-in-minnesota/growing-leeks"
+  },
+  {
+    "slug": "species-allium-porrum",
+    "varietyId": null,
+    "botanicalName": "Allium porrum",
+    "field": "containerFriendly",
+    "value": true,
+    "quality": "source",
+    "url": "https://www.rhs.org.uk/vegetables/leeks/grow-your-own"
+  },
+  {
+    "slug": "species-allium-sativum",
+    "varietyId": null,
+    "botanicalName": "Allium sativum",
+    "field": "waterNotes",
+    "value": "Water during active growth and stop two weeks before harvest.",
+    "quality": "source",
+    "url": "https://extension.umn.edu/garden-and-home/yard-and-garden/gardening-in-minnesota/growing-garlic"
+  },
+  {
+    "slug": "species-allium-sativum",
+    "varietyId": null,
+    "botanicalName": "Allium sativum",
+    "field": "plantHeightCm",
+    "value": 38.1,
+    "quality": "derived",
+    "url": "https://plants.ces.ncsu.edu/plants/allium-sativum/"
+  },
+  {
+    "slug": "species-allium-sativum",
+    "varietyId": null,
+    "botanicalName": "Allium sativum",
+    "field": "containerFriendly",
+    "value": true,
+    "quality": "source",
+    "url": "https://www.rhs.org.uk/vegetables/garlic/grow-your-own"
+  },
+  {
+    "slug": "species-allium-sativum",
+    "varietyId": null,
+    "botanicalName": "Allium sativum",
+    "field": "daysToMaturity",
+    "value": 240,
+    "quality": "source",
+    "url": "https://pubs.extension.wsu.edu/product/vegetables-growing-garlic-in-home-gardens/"
+  },
+  {
+    "slug": "species-allium-sativum",
+    "varietyId": null,
+    "botanicalName": "Allium sativum",
+    "field": "sunNotes",
+    "value": "Give plants at least six hours of direct sun per day.",
+    "quality": "source",
+    "url": "https://plants.ces.ncsu.edu/plants/allium-sativum/"
+  },
+  {
+    "slug": "species-allium-sativum",
+    "varietyId": null,
+    "botanicalName": "Allium sativum",
+    "field": "usdaZoneMin",
+    "value": "4",
+    "quality": "source",
+    "url": "https://plants.ces.ncsu.edu/plants/allium-sativum/"
+  },
+  {
+    "slug": "species-allium-sativum",
+    "varietyId": null,
+    "botanicalName": "Allium sativum",
+    "field": "usdaZoneMax",
+    "value": "9",
+    "quality": "source",
+    "url": "https://plants.ces.ncsu.edu/plants/allium-sativum/"
+  },
+  {
+    "slug": "species-allium-schoenoprasum",
+    "varietyId": null,
+    "botanicalName": "Allium schoenoprasum",
+    "field": "containerFriendly",
+    "value": true,
+    "quality": "source",
+    "url": "https://plants.ces.ncsu.edu/plants/allium-schoenoprasum/"
+  },
+  {
+    "slug": "species-allium-schoenoprasum",
+    "varietyId": null,
+    "botanicalName": "Allium schoenoprasum",
+    "field": "waterNotes",
+    "value": "Use soil that drains freely. It can be moist or dry out occasionally.",
+    "quality": "source",
+    "url": "https://plants.ces.ncsu.edu/plants/allium-schoenoprasum/"
+  },
+  {
+    "slug": "species-allium-schoenoprasum",
+    "varietyId": null,
+    "botanicalName": "Allium schoenoprasum",
+    "field": "rowSpacingCm",
+    "value": 25.4,
+    "quality": "derived",
+    "url": "https://ucanr.edu/site/uc-master-gardeners-santa-clara-county/chives"
+  },
+  {
+    "slug": "species-allium-schoenoprasum",
+    "varietyId": null,
+    "botanicalName": "Allium schoenoprasum",
+    "field": "daysToMaturity",
+    "value": 60,
+    "quality": "source",
+    "url": "https://blogs.dickinson.edu/farm/chives/"
+  },
+  {
+    "slug": "species-allium-schoenoprasum",
+    "varietyId": null,
+    "botanicalName": "Allium schoenoprasum",
+    "field": "sowIndoorWeeksBeforeFrost",
+    "value": 9,
+    "quality": "derived",
+    "url": "https://plants.ces.ncsu.edu/plants/allium-schoenoprasum/"
+  },
+  {
+    "slug": "species-allium-tuberosum",
+    "varietyId": null,
+    "botanicalName": "Allium tuberosum",
+    "field": "sun",
+    "value": "full",
+    "quality": "derived",
+    "url": "https://plants.ces.ncsu.edu/plants/allium-tuberosum/"
+  },
+  {
+    "slug": "species-allium-tuberosum",
+    "varietyId": null,
+    "botanicalName": "Allium tuberosum",
+    "field": "sunNotes",
+    "value": "Give plants at least six hours of direct sun per day.",
+    "quality": "source",
+    "url": "https://plants.ces.ncsu.edu/plants/allium-tuberosum/"
+  },
+  {
+    "slug": "species-allium-tuberosum",
+    "varietyId": null,
+    "botanicalName": "Allium tuberosum",
+    "field": "waterNotes",
+    "value": "Keep the soil moist and choose a site that drains well.",
+    "quality": "source",
+    "url": "https://plants.ces.ncsu.edu/plants/allium-tuberosum/"
+  },
+  {
+    "slug": "species-allium-tuberosum",
+    "varietyId": null,
+    "botanicalName": "Allium tuberosum",
+    "field": "soilType",
+    "value": "Soil rich in organic matter",
+    "quality": "source",
+    "url": "https://plants.ces.ncsu.edu/plants/allium-tuberosum/"
+  },
+  {
+    "slug": "species-allium-tuberosum",
+    "varietyId": null,
+    "botanicalName": "Allium tuberosum",
+    "field": "soilPh",
+    "value": "6.0–8.0",
+    "quality": "source",
+    "url": "https://plants.ces.ncsu.edu/plants/allium-tuberosum/"
+  },
+  {
+    "slug": "species-allium-tuberosum",
+    "varietyId": null,
+    "botanicalName": "Allium tuberosum",
+    "field": "usdaZoneMin",
+    "value": "3",
+    "quality": "source",
+    "url": "https://plants.ces.ncsu.edu/plants/allium-tuberosum/"
+  },
+  {
+    "slug": "species-allium-tuberosum",
+    "varietyId": null,
+    "botanicalName": "Allium tuberosum",
+    "field": "usdaZoneMax",
+    "value": "9",
+    "quality": "source",
+    "url": "https://plants.ces.ncsu.edu/plants/allium-tuberosum/"
+  },
+  {
+    "slug": "species-allium-tuberosum",
+    "varietyId": null,
+    "botanicalName": "Allium tuberosum",
+    "field": "plantHeightCm",
+    "value": 53.3,
+    "quality": "derived",
+    "url": "https://extension.unh.edu/resource/how-grow-garlic-chives-allium-tuberosum"
+  },
+  {
+    "slug": "species-allium-tuberosum",
+    "varietyId": null,
+    "botanicalName": "Allium tuberosum",
+    "field": "spacingCm",
+    "value": 30.5,
+    "quality": "derived",
+    "url": "https://extension.unh.edu/resource/how-grow-garlic-chives-allium-tuberosum"
+  },
+  {
+    "slug": "species-allium-tuberosum",
+    "varietyId": null,
+    "botanicalName": "Allium tuberosum",
+    "field": "rowSpacingCm",
+    "value": 30.5,
+    "quality": "derived",
+    "url": "https://extension.unh.edu/resource/how-grow-garlic-chives-allium-tuberosum"
+  },
+  {
+    "slug": "species-allium-tuberosum",
+    "varietyId": null,
+    "botanicalName": "Allium tuberosum",
+    "field": "containerFriendly",
+    "value": true,
+    "quality": "source",
+    "url": "https://plants.ces.ncsu.edu/plants/allium-tuberosum/"
+  },
+  {
+    "slug": "species-allium-tuberosum",
+    "varietyId": null,
+    "botanicalName": "Allium tuberosum",
+    "field": "daysToMaturity",
+    "value": 85,
+    "quality": "derived",
+    "url": "https://extension.unh.edu/resource/how-grow-garlic-chives-allium-tuberosum"
+  },
+  {
+    "slug": "amazon-trade-rose-magic",
+    "varietyId": "1600",
+    "botanicalName": "Dianthus barbatus interspecific",
+    "field": "containerFriendly",
+    "value": true,
+    "quality": "source",
+    "url": "https://www.johnnyseeds.com/flowers/dianthus-sweet-william/amazon-rose-magic-f1-dianthus-seed-1748.html"
+  },
+  {
+    "slug": "amazon-trade-rose-magic",
+    "varietyId": "1600",
+    "botanicalName": "Dianthus barbatus interspecific",
+    "field": "waterNeeds",
+    "value": "low",
+    "quality": "derived",
+    "url": "https://www.ballseed.com/PlantInfo/?phid=022500048012160"
+  },
+  {
+    "slug": "amazon-trade-rose-magic",
+    "varietyId": "1600",
+    "botanicalName": "Dianthus barbatus interspecific",
+    "field": "frostTolerant",
+    "value": true,
+    "quality": "source",
+    "url": "https://www.ballseed.com/PlantInfo/?phid=022500048012160"
+  },
+  {
+    "slug": "core-elderberry",
+    "varietyId": null,
+    "botanicalName": "Sambucus canadensis",
+    "field": "family",
+    "value": "Viburnaceae",
+    "quality": "source",
+    "url": "https://plants.ces.ncsu.edu/plants/sambucus-canadensis/"
+  },
+  {
+    "slug": "core-elderberry",
+    "varietyId": null,
+    "botanicalName": "Sambucus canadensis",
+    "field": "containerFriendly",
+    "value": true,
+    "quality": "source",
+    "url": "https://ask.ifas.ufl.edu/publication/ST578"
+  },
+  {
+    "slug": "core-elderberry",
+    "varietyId": null,
+    "botanicalName": "Sambucus canadensis",
+    "field": "waterNotes",
+    "value": "Aim for moist soil. The plant also tolerates wet and dry sites.",
+    "quality": "source",
+    "url": "https://plants.ces.ncsu.edu/plants/sambucus-canadensis/"
+  },
+  {
+    "slug": "core-elderberry",
+    "varietyId": null,
+    "botanicalName": "Sambucus canadensis",
+    "field": "usdaZoneMax",
+    "value": "8",
+    "quality": "source",
+    "url": "https://plants.ces.ncsu.edu/plants/sambucus-canadensis/"
+  },
+  {
+    "slug": "amazing",
+    "varietyId": "1461",
+    "botanicalName": "Brassica oleracea var. botrytis",
+    "field": "rowSpacingCm",
+    "value": 76,
+    "quality": "derived",
+    "url": "https://www.johnnyseeds.com/vegetables/cauliflower/standard-cauliflower/amazing-cauliflower-seed-223.html"
+  },
+  {
+    "slug": "amazing",
+    "varietyId": "1461",
+    "botanicalName": "Brassica oleracea var. botrytis",
+    "field": "soilPh",
+    "value": "6.0–7.5",
+    "quality": "source",
+    "url": "https://www.johnnyseeds.com/vegetables/cauliflower/standard-cauliflower/amazing-cauliflower-seed-223.html"
+  },
+  {
+    "slug": "angelica",
+    "varietyId": "1953",
+    "botanicalName": "Angelica archangelica",
+    "field": "rowSpacingCm",
+    "value": 91,
+    "quality": "derived",
+    "url": "https://www.johnnyseeds.com/herbs/angelica/angelica-herb-seed-4550.html"
+  },
+  {
+    "slug": "amara",
+    "varietyId": "1723",
+    "botanicalName": "Brassica carinata",
+    "field": "soilPh",
+    "value": "6.0–7.5",
+    "quality": "source",
+    "url": "https://www.johnnyseeds.com/vegetables/greens/mustard-greens/amara-mustard-green-seed-3147.html"
+  },
+  {
+    "slug": "species-allium-fistulosum",
+    "varietyId": null,
+    "botanicalName": "Allium fistulosum",
+    "field": "sunNotes",
+    "value": "Choose a location in full sun.",
+    "quality": "source",
+    "url": "https://extension.umn.edu/garden-and-home/yard-and-garden/gardening-in-minnesota/growing-scallions-in-home-gardens"
+  },
+  {
+    "slug": "species-allium-fistulosum",
+    "varietyId": null,
+    "botanicalName": "Allium fistulosum",
+    "field": "waterNotes",
+    "value": "Water thoroughly each week when rain totals less than an inch. Water more frequently in sandy soil.",
+    "quality": "source",
+    "url": "https://extension.umn.edu/garden-and-home/yard-and-garden/gardening-in-minnesota/growing-scallions-in-home-gardens"
+  },
+  {
+    "slug": "antibes-apricot-i",
+    "varietyId": "2119",
+    "botanicalName": "Antirrhinum majus",
+    "field": "soilPh",
+    "value": "5.5–5.8",
+    "quality": "source",
+    "url": "https://www.johnnyseeds.com/on/demandware.static/-/Library-Sites-JSSSharedLibrary/default/dw7dab39ff/assets/information/8996-snapdragon-production.pdf"
+  },
+  {
+    "slug": "alocasia-polly",
+    "varietyId": "950",
+    "botanicalName": "Alocasia x amazonica 'Polly'",
+    "field": "waterNeeds",
+    "value": "moderate",
+    "quality": "derived",
+    "url": "https://www.gardenia.net/plant/alocasia-amazonica-polly"
+  },
+  {
+    "slug": "alphonso-mango",
+    "varietyId": "1421",
+    "botanicalName": "Mangifera indica 'Alphonso'",
+    "field": "frostTolerant",
+    "value": false,
+    "quality": "source",
+    "url": "https://sowexotic.com/pages/alphonsomango"
+  },
+  {
+    "slug": "all-seasons-white-daikon",
+    "varietyId": "614",
+    "botanicalName": "Raphanus sativus var. longipinnatus 'All Seasons White'",
+    "field": "rowSpacingCm",
+    "value": 46,
+    "quality": "derived",
+    "url": "https://www.johnnyseeds.com/growers-library/vegetables/radishes/daikon-radishes-key-growing-information.html"
+  },
+  {
+    "slug": "anna-apple",
+    "varietyId": "842",
+    "botanicalName": "Malus domestica 'Anna'",
+    "field": "spacingCm",
+    "value": 381,
+    "quality": "derived",
+    "url": "https://freedomtreefarms.com/products/apple-anna"
+  },
+  {
+    "slug": "anthurium-clarinervium",
+    "varietyId": "965",
+    "botanicalName": "Anthurium clarinervium",
+    "field": "frostTolerant",
+    "value": false,
+    "quality": "source",
+    "url": "https://www.rhs.org.uk/plants/84264/anthurium-clarinervium/details"
+  },
+  {
+    "slug": "amethyst",
+    "varietyId": "1714",
+    "botanicalName": "Phaseolus vulgaris",
+    "field": "rowSpacingCm",
+    "value": 71,
+    "quality": "derived",
+    "url": "https://www.johnnyseeds.com/vegetables/beans/bush-beans/amethyst-bean-seed-3011.html"
+  },
+  {
+    "slug": "amethyst",
+    "varietyId": "1714",
+    "botanicalName": "Phaseolus vulgaris",
+    "field": "soilPh",
+    "value": "6.5–6.8",
+    "quality": "source",
+    "url": "https://www.johnnyseeds.com/vegetables/beans/bush-beans/amethyst-bean-seed-3011.html"
+  },
+  {
+    "slug": "amethyst",
+    "varietyId": "1714",
+    "botanicalName": "Phaseolus vulgaris",
+    "field": "sowDirectDaysRelativeLastFrost",
+    "value": 11,
+    "quality": "derived",
+    "url": "https://www.botanicalinterests.com/blogs/learn/bean-sow-and-grow-guide"
+  },
+  {
+    "slug": "antique-pink",
+    "varietyId": "1879",
+    "botanicalName": "Matthiola incana",
+    "field": "containerFriendly",
+    "value": true,
+    "quality": "source",
+    "url": "https://www.johnnyseeds.com/flowers/stock/antique-pink-stock-seed-4094.html"
+  },
+  {
+    "slug": "antique-pink",
+    "varietyId": "1879",
+    "botanicalName": "Matthiola incana",
+    "field": "soilPh",
+    "value": "6.0–7.0",
+    "quality": "source",
+    "url": "https://www.johnnyseeds.com/on/demandware.static/-/Library-Sites-JSSSharedLibrary/default/dw88242475/assets/information/8227-stock-production.pdf"
+  },
+  {
+    "slug": "antique-pink",
+    "varietyId": "1879",
+    "botanicalName": "Matthiola incana",
+    "field": "sowIndoorWeeksBeforeFrost",
+    "value": 9,
+    "quality": "derived",
+    "url": "https://www.johnnyseeds.com/on/demandware.static/-/Library-Sites-JSSSharedLibrary/default/dw88242475/assets/information/8227-stock-production.pdf"
+  },
+  {
+    "slug": "antirrhinum-majus-rocket-mix",
+    "varietyId": "919",
+    "botanicalName": "Antirrhinum majus 'Rocket Mix'",
+    "field": "daysToMaturity",
+    "value": 120,
+    "quality": "source",
+    "url": "https://www.johnnyseeds.com/flowers/snapdragon/rocket-mix-f1-snapdragon-seed-1267.html"
+  },
+  {
+    "slug": "antirrhinum-majus-rocket-mix",
+    "varietyId": "919",
+    "botanicalName": "Antirrhinum majus 'Rocket Mix'",
+    "field": "frostTolerant",
+    "value": true,
+    "quality": "source",
+    "url": "https://www.johnnyseeds.com/flowers/snapdragon/rocket-mix-f1-snapdragon-seed-1267.html"
+  },
+  {
+    "slug": "apache-thornless-blackberry",
+    "varietyId": "731",
+    "botanicalName": "Rubus 'Apache'",
+    "field": "frostTolerant",
+    "value": true,
+    "quality": "derived",
+    "url": "https://patents.google.com/patent/USPP11865P2/en"
+  },
+  {
+    "slug": "apollo-orange",
+    "varietyId": "1906",
+    "botanicalName": "Asclepias curassavica",
+    "field": "containerFriendly",
+    "value": true,
+    "quality": "source",
+    "url": "https://www.johnnyseeds.com/flowers/asclepias-butterfly-weed/apollo-orange-asclepias-seed-4270.html"
+  },
+  {
+    "slug": "apollo-orange",
+    "varietyId": "1906",
+    "botanicalName": "Asclepias curassavica",
+    "field": "sowIndoorWeeksBeforeFrost",
+    "value": 8,
+    "quality": "derived",
+    "url": "https://www.johnnyseeds.com/flowers/asclepias-butterfly-weed/apollo-orange-asclepias-seed-4270.html"
+  },
+  {
+    "slug": "apricotta",
+    "varietyId": "1971",
+    "botanicalName": "Cosmos bipinnatus",
+    "field": "containerFriendly",
+    "value": true,
+    "quality": "source",
+    "url": "https://www.rhs.org.uk/plants/520524/cosmos-bipinnatus-apricotta/details"
+  },
+  {
+    "slug": "apricotta",
+    "varietyId": "1971",
+    "botanicalName": "Cosmos bipinnatus",
+    "field": "sowIndoorWeeksBeforeFrost",
+    "value": 5,
+    "quality": "derived",
+    "url": "https://www.botanicalinterests.com/products/apricotta-cosmos-seeds"
+  },
+  {
+    "slug": "arat",
+    "varietyId": "1481",
+    "botanicalName": "Petroselinum crispum",
+    "field": "rowSpacingCm",
+    "value": 38,
+    "quality": "derived",
+    "url": "https://www.johnnyseeds.com/herbs/parsley/root-parsley/arat-root-parsley-seed-648.html"
+  },
+  {
+    "slug": "arena-iii-apricot",
+    "varietyId": "2194",
+    "botanicalName": "Eustoma grandiflorum",
+    "field": "spacingCm",
+    "value": 15,
+    "quality": "derived",
+    "url": "https://www.johnnyseeds.com/flowers/lisianthus/arena-iii-series/arena-iii-apricot-pelleted-f1-lisianthus-seed-1972P.html"
+  },
+  {
+    "slug": "arena-iii-apricot",
+    "varietyId": "2194",
+    "botanicalName": "Eustoma grandiflorum",
+    "field": "soilPh",
+    "value": "6.5–7.0",
+    "quality": "source",
+    "url": "https://www.johnnyseeds.com/on/demandware.static/-/Library-Sites-JSSSharedLibrary/default/dwce21c067/assets/information/8855-lisianthus-production-tech-sheet.pdf"
+  },
+  {
+    "slug": "arena-iii-baby-pink",
+    "varietyId": "2195",
+    "botanicalName": "Eustoma grandiflorum",
+    "field": "soilPh",
+    "value": "6.5–7.0",
+    "quality": "source",
+    "url": "https://www.johnnyseeds.com/on/demandware.static/-/Library-Sites-JSSSharedLibrary/default/dwce21c067/assets/information/8855-lisianthus-production-tech-sheet.pdf"
+  },
+  {
+    "slug": "arena-iii-gold",
+    "varietyId": "2193",
+    "botanicalName": "Eustoma grandiflorum",
+    "field": "soilPh",
+    "value": "6.5–7.0",
+    "quality": "source",
+    "url": "https://www.johnnyseeds.com/on/demandware.static/-/Library-Sites-JSSSharedLibrary/default/dwce21c067/assets/information/8855-lisianthus-production-tech-sheet.pdf"
+  },
+  {
+    "slug": "arena-iii-red",
+    "varietyId": "2191",
+    "botanicalName": "Eustoma grandiflorum",
+    "field": "soilPh",
+    "value": "6.5–7.0",
+    "quality": "source",
+    "url": "https://www.johnnyseeds.com/on/demandware.static/-/Library-Sites-JSSSharedLibrary/default/dwce21c067/assets/information/8855-lisianthus-production-tech-sheet.pdf"
+  },
+  {
+    "slug": "arterner",
+    "varietyId": "1490",
+    "botanicalName": "Carum carvi",
+    "field": "spacingCm",
+    "value": 15,
+    "quality": "derived",
+    "url": "https://www.johnnyseeds.com/growers-library/herbs/caraway/caraway-key-growing-information.html"
+  },
+  {
+    "slug": "arterner",
+    "varietyId": "1490",
+    "botanicalName": "Carum carvi",
+    "field": "rowSpacingCm",
+    "value": 46,
+    "quality": "derived",
+    "url": "https://www.johnnyseeds.com/growers-library/herbs/caraway/caraway-key-growing-information.html"
+  },
+  {
+    "slug": "arugula-rocket",
+    "varietyId": "160",
+    "botanicalName": "Eruca vesicaria subsp. sativa 'Rocket'",
+    "field": "rowSpacingCm",
+    "value": 15,
+    "quality": "derived",
+    "url": "https://www.botanicalinterests.com/products/arugula-rocket"
+  },
+  {
+    "slug": "arugula-rocket",
+    "varietyId": "160",
+    "botanicalName": "Eruca vesicaria subsp. sativa 'Rocket'",
+    "field": "sowDirectDaysRelativeLastFrost",
+    "value": -21,
+    "quality": "derived",
+    "url": "https://www.botanicalinterests.com/products/arugula-rocket"
+  },
+  {
+    "slug": "asia-ip",
+    "varietyId": "1805",
+    "botanicalName": "Perilla frutescens",
+    "field": "spacingCm",
+    "value": 23,
+    "quality": "derived",
+    "url": "https://www.johnnyseeds.com/herbs/shiso/asia-ip-shiso-seed-3623.html"
+  },
+  {
+    "slug": "asia-ip",
+    "varietyId": "1805",
+    "botanicalName": "Perilla frutescens",
+    "field": "rowSpacingCm",
+    "value": 46,
+    "quality": "derived",
+    "url": "https://www.johnnyseeds.com/herbs/shiso/asia-ip-shiso-seed-3623.html"
+  },
+  {
+    "slug": "asian-delight",
+    "varietyId": "1798",
+    "botanicalName": "Brassica rapa var. chinensis",
+    "field": "rowSpacingCm",
+    "value": 38.1,
+    "quality": "derived",
+    "url": "https://www.johnnyseeds.com/vegetables/greens/pac-choi-bok-choy/asian-delight-f1-green-seed-3533.html"
+  },
+  {
+    "slug": "asian-delight",
+    "varietyId": "1798",
+    "botanicalName": "Brassica rapa var. chinensis",
+    "field": "soilPh",
+    "value": "6.0–7.5",
+    "quality": "source",
+    "url": "https://extension.umn.edu/garden-and-home/yard-and-garden/gardening-in-minnesota/growing-chinese-cabbage-and-bok-choy"
+  },
+  {
+    "slug": "core-asparagus",
+    "varietyId": null,
+    "botanicalName": "Asparagus officinalis",
+    "field": "family",
+    "value": "Asparagaceae",
+    "quality": "source",
+    "url": "https://plants.ces.ncsu.edu/plants/asparagus-officinalis/"
+  },
+  {
+    "slug": "core-asparagus",
+    "varietyId": null,
+    "botanicalName": "Asparagus officinalis",
+    "field": "plantHeightCm",
+    "value": 122,
+    "quality": "derived",
+    "url": "https://plants.ces.ncsu.edu/plants/asparagus-officinalis/"
+  },
+  {
+    "slug": "core-asparagus",
+    "varietyId": null,
+    "botanicalName": "Asparagus officinalis",
+    "field": "containerFriendly",
+    "value": true,
+    "quality": "source",
+    "url": "https://www.rhs.org.uk/vegetables/asparagus/grow-your-own"
+  },
+  {
+    "slug": "core-asparagus",
+    "varietyId": null,
+    "botanicalName": "Asparagus officinalis",
+    "field": "sunNotes",
+    "value": "Give plants at least six hours of direct sun per day.",
+    "quality": "source",
+    "url": "https://plants.ces.ncsu.edu/plants/asparagus-officinalis/"
+  },
+  {
+    "slug": "core-asparagus",
+    "varietyId": null,
+    "botanicalName": "Asparagus officinalis",
+    "field": "waterNotes",
+    "value": "Keep soil moist at planting and choose a spot where rain does not pool.",
+    "quality": "source",
+    "url": "https://extension.umn.edu/garden-and-home/yard-and-garden/gardening-in-minnesota/growing-asparagus"
+  },
+  {
+    "slug": "core-asparagus",
+    "varietyId": null,
+    "botanicalName": "Asparagus officinalis",
+    "field": "usdaZoneMin",
+    "value": "2",
+    "quality": "source",
+    "url": "https://plants.ces.ncsu.edu/plants/asparagus-officinalis/"
+  },
+  {
+    "slug": "core-asparagus",
+    "varietyId": null,
+    "botanicalName": "Asparagus officinalis",
+    "field": "usdaZoneMax",
+    "value": "9",
+    "quality": "source",
+    "url": "https://plants.ces.ncsu.edu/plants/asparagus-officinalis/"
+  },
+  {
+    "slug": "atomic-red-carrot",
+    "varietyId": "617",
+    "botanicalName": "Daucus carota 'Atomic Red'",
+    "field": "frostTolerant",
+    "value": true,
+    "quality": "source",
+    "url": "https://www.botanicalinterests.com/products/atomic-red-carrot-seeds"
+  },
+  {
+    "slug": "atomic-red-carrot",
+    "varietyId": "617",
+    "botanicalName": "Daucus carota 'Atomic Red'",
+    "field": "sowDirectDaysRelativeLastFrost",
+    "value": -21,
+    "quality": "derived",
+    "url": "https://www.botanicalinterests.com/products/atomic-red-carrot-seeds"
+  },
+  {
+    "slug": "attis",
+    "varietyId": "2060",
+    "botanicalName": "Brassica oleracea var. gemmifera",
+    "field": "rowSpacingCm",
+    "value": 83.8,
+    "quality": "derived",
+    "url": "https://www.johnnyseeds.com/vegetables/brussels-sprouts/attis-f1-brussels-sprout-seed-4957.html"
+  },
+  {
+    "slug": "attis",
+    "varietyId": "2060",
+    "botanicalName": "Brassica oleracea var. gemmifera",
+    "field": "soilPh",
+    "value": "6–7",
+    "quality": "source",
+    "url": "https://extension.umn.edu/garden-and-home/yard-and-garden/gardening-in-minnesota/growing-brussels-sprouts"
+  },
+  {
+    "slug": "attis",
+    "varietyId": "2060",
+    "botanicalName": "Brassica oleracea var. gemmifera",
+    "field": "frostTolerant",
+    "value": true,
+    "quality": "source",
+    "url": "https://www.johnnyseeds.com/vegetables/brussels-sprouts/attis-f1-brussels-sprout-seed-4957.html"
+  },
+  {
+    "slug": "audray-mix",
+    "varietyId": "1941",
+    "botanicalName": "Gomphrena globosa",
+    "field": "containerFriendly",
+    "value": true,
+    "quality": "source",
+    "url": "https://www.johnnyseeds.com/flowers/gomphrena-globe-amaranth/audray-mix-gomphrena-seed-4425.html"
+  },
+  {
+    "slug": "audray-pink",
+    "varietyId": "2000",
+    "botanicalName": "Gomphrena globosa",
+    "field": "spacingCm",
+    "value": 15.2,
+    "quality": "derived",
+    "url": "https://thegardenersworkshop.com/products/gomphrena-audray-pink"
+  },
+  {
+    "slug": "audray-pink",
+    "varietyId": "2000",
+    "botanicalName": "Gomphrena globosa",
+    "field": "containerFriendly",
+    "value": true,
+    "quality": "source",
+    "url": "https://www.johnnyseeds.com/flowers/gomphrena-globe-amaranth/audray-pink-gomphrena-seed-4774.html"
+  },
+  {
+    "slug": "audray-pink",
+    "varietyId": "2000",
+    "botanicalName": "Gomphrena globosa",
+    "field": "frostTolerant",
+    "value": false,
+    "quality": "source",
+    "url": "https://thegardenersworkshop.com/products/gomphrena-audray-pink"
+  },
+  {
+    "slug": "audray-purple-red",
+    "varietyId": "1946",
+    "botanicalName": "Gomphrena globosa",
+    "field": "containerFriendly",
+    "value": true,
+    "quality": "source",
+    "url": "https://www.johnnyseeds.com/flowers/gomphrena-globe-amaranth/audray-purple-red-gomphrena-seed-4479.html"
+  },
+  {
+    "slug": "audray-white",
+    "varietyId": "1766",
+    "botanicalName": "Gomphrena globosa",
+    "field": "containerFriendly",
+    "value": true,
+    "quality": "source",
+    "url": "https://www.johnnyseeds.com/flowers/gomphrena-globe-amaranth/audray-white-gomphrena-seed-3367.html"
+  },
+  {
+    "slug": "australian-yellow-leaf",
+    "varietyId": "375",
+    "botanicalName": "Lactuca sativa 'Australian Yellow Leaf'",
+    "field": "rowSpacingCm",
+    "value": 30,
+    "quality": "derived",
+    "url": "https://www.superseeds.com/products/australian-yellow-leaf-50-days"
+  },
+  {
+    "slug": "australian-yellow-leaf",
+    "varietyId": "375",
+    "botanicalName": "Lactuca sativa 'Australian Yellow Leaf'",
+    "field": "frostTolerant",
+    "value": true,
+    "quality": "derived",
+    "url": "https://www.theseedcollection.com.au/lettuce-australian-yellow-leaf"
+  }
+]
