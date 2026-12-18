@@ -122,6 +122,7 @@ export function PlacementPanel({
                     garden.hardinessZone,
                     date,
                     plantingMethodSchema.parse(e.target.value),
+                    garden.lastSpringFrost,
                   ),
                 })
               }
@@ -145,6 +146,7 @@ export function PlacementPanel({
           </>
         )}
       </div>
+      {rotation}
       {!draft.move && !dates && (
         <small>Check the plant date and harvest end in Placement options.</small>
       )}
@@ -223,7 +225,6 @@ export function PlacementPanel({
                   ✓ {m.name} · {m.reason ?? 'Companion'}
                 </p>
               ))}
-              {rotation}
               {report.missingData.includes('neighborDates') && (
                 <p>Nearby dates missing. Assuming overlap.</p>
               )}

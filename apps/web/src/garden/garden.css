@@ -302,9 +302,22 @@ html:has([data-theme='light'].garden-app-shell) body {
   filter: drop-shadow(2px 0 #9dffd6) drop-shadow(-2px 0 #9dffd6) drop-shadow(0 2px #9dffd6)
     drop-shadow(0 -2px #9dffd6);
 }
-.yard-map .resize-handle {
-  cursor: nwse-resize;
-  touch-action: none;
+.yard-viewport {
+  min-width: 0;
+}
+.yard-views {
+  display: flex;
+  gap: 4px;
+  margin-top: 8px;
+}
+.yard-views button {
+  flex: 1;
+  font-size: 13px;
+  padding-inline: 4px;
+}
+.yard-views button[aria-pressed='true'] {
+  background: var(--mint);
+  color: var(--ink);
 }
 .yard-crops {
   display: flex;
@@ -705,4 +718,16 @@ html:has(.garden-timeline) {
   .yard-map {
     height: clamp(345px, 58dvh, 640px);
   }
+}
+.rotation-history[open] {
+  display: grid;
+  gap: 8px;
+}
+.rotation-history p {
+  color: var(--dim);
+  font-size: 13px;
+}
+.rotation-history button {
+  text-align: left;
+  justify-content: start;
 }

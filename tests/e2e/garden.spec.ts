@@ -80,16 +80,18 @@ test('landscape presets can be placed, resized, undone and restored without a fo
   const crown = tree.locator('circle');
   await expect(crown).toHaveAttribute('r', '76.2');
   await expect(page.locator('.yard-map text')).toHaveCount(0);
-  const handle = tree.locator('.resize-handle');
-  const box = (await handle.boundingBox())!;
-  const x = box.x + box.width / 2,
-    y = box.y + box.height / 2;
+  const before = await tree.getAttribute('transform');
+  const box = (await crown.boundingBox())!;
+  const x = box.x + box.width * 0.72,
+    y = box.y + box.height * 0.72;
   await page.mouse.move(x, y);
   await page.mouse.down();
   await page.mouse.move(x + 14, y + 12, { steps: 4 });
   await page.mouse.up();
-  await expect.poll(async () => Number(await crown.getAttribute('r'))).toBeGreaterThan(76.2);
+  await expect(tree).not.toHaveAttribute('transform', before!);
+  await expect(crown).toHaveAttribute('r', '76.2');
   await click('Undo last edit');
+  await expect(tree).toHaveAttribute('transform', before!);
   await expect(crown).toHaveAttribute('r', '76.2');
   await click('Enlarge object');
   await expect(crown).toHaveAttribute('r', '95.25');
@@ -102,6 +104,26 @@ test('landscape presets can be placed, resized, undone and restored without a fo
   await expect(crown).toHaveAttribute('r', '95.25');
   await expect(page.getByRole('button', { name: 'Select Tree 2' })).toBeVisible();
   await expect(page.locator('.yard-map g[role]')).toHaveCount(6);
+});
+
+test('large structures do not shrink the growing area view', async ({ page }) => {
+  await setup(page);
+  const map = page.locator('.yard-map');
+  const original = await map.getAttribute('viewBox');
+  await page.getByRole('button', { name: 'Add area' }).click();
+  await page.getByRole('combobox', { name: 'Type', exact: true }).selectOption('structure');
+  await page.getByLabel('Width (ft)').fill('70');
+  await page.getByLabel('Length (ft)').fill('40');
+  await page.getByRole('button', { name: 'Save area' }).click();
+  await expect(page.getByRole('button', { name: 'Growing areas' })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
+  await expect(map).toHaveAttribute('viewBox', original!);
+  await page.getByRole('button', { name: 'Whole yard' }).click();
+  await expect(map).not.toHaveAttribute('viewBox', original!);
+  await page.getByRole('button', { name: 'Growing areas' }).click();
+  await expect(map).toHaveAttribute('viewBox', original!);
 });
 
 test('bed style persists and can change without replacing the bed', async ({ page }) => {
@@ -440,6 +462,25 @@ test('dragging a bed bar shifts the whole interval and its generated tasks', asy
   await expect(page.locator('.inspector-tasks')).toContainText('May 8, 2026');
 });
 
+test('zone indoor window supplies a reminder when the frost offset is missing', async ({
+  page,
+}) => {
+  await page.clock.setFixedTime(new Date('2026-03-12T15:00:00Z'));
+  await openBed(page);
+  await choosePlant(page, 'Gourmet Gold Dill');
+  await page.getByLabel('Plant date', { exact: true }).fill('2026-05-05');
+  await page.getByRole('button', { name: 'Place here' }).click();
+  await expect(page.locator('.bed-inspector')).toBeVisible();
+  await page.getByRole('link', { name: 'Plan', exact: true }).click();
+  const seed = page
+    .locator('.plan-task-row')
+    .filter({ hasText: 'Start seeds for Gourmet Gold Dill' });
+  await expect(seed).toContainText('Feb–Mar');
+  await expect(seed.locator('time')).toHaveAttribute('datetime', '2026-02-01');
+  await page.reload();
+  await expect(seed).toHaveCount(1);
+});
+
 test('season calendar filters by scheduled task types and shows planting details', async ({
   page,
 }) => {
@@ -453,6 +494,8 @@ test('season calendar filters by scheduled task types and shows planting details
   await expect(page.locator('.bed-inspector')).toBeVisible();
   await page.getByRole('link', { name: 'Plan', exact: true }).click();
   const click = (name: string) => page.getByRole('button', { name, exact: true }).click();
+  await expect(page.locator('.plan-task-list')).toContainText('Start indoors · Zone 7a · Feb–Mar');
+  await expect(page.locator('.plan-task-list')).toContainText('Harden off May 15 – May 21');
   await click('Add task');
   const sheet = page.getByRole('dialog', { name: 'Add task' });
   await sheet.getByLabel('Title').fill('Water seedlings');
@@ -462,6 +505,8 @@ test('season calendar filters by scheduled task types and shows planting details
   await click('Calendar');
   const crop = page.locator('.crop-card');
   await expect(crop).toContainText('Sunny bed');
+  await expect(crop.locator('summary')).toContainText('Transplant · Zone 7a · Apr–May');
+  await expect(crop.locator('summary')).toContainText('Feb 25');
   await expect(page.locator('.season-upcoming')).toContainText('Water seedlings');
   await expect(page).toHaveScreenshot('plan-season.png', { scale: 'css' });
   await click('Water');
@@ -475,7 +520,10 @@ test('season calendar filters by scheduled task types and shows planting details
   await expect(page.getByRole('dialog')).toContainText('Sunny bed');
   await click('Close');
   await click('All');
-  await expect(crop.locator('.season-task')).toHaveCount(2);
+  await expect(crop.locator('.season-task')).toHaveCount(3);
+  await expect(crop.locator('.season-task').first()).toContainText(
+    'Start seeds for Cherokee Purple',
+  );
   await click('Next four months');
   await expect(page.locator('.season-filters')).toContainText('Harvest');
   await expect(page.locator('.season-filters')).not.toContainText('Water');
@@ -542,6 +590,7 @@ test('rotation links last year’s potato from tomato preview and inspector with
   await page.getByLabel('Harvest end', { exact: true }).fill('2025-08-10');
   await click('Place here');
   await click('Close inspector');
+  await expect(page.locator('.rotation-history summary')).toContainText('Crop rotation');
   await choosePlant(page, 'Cherokee Purple');
   await datesForTest(page);
   const earlier = page.getByRole('button', { name: /Inspect Yukon Gold Potato/ });

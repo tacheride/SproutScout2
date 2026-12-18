@@ -278,3 +278,22 @@
 .season-extras {
   margin-bottom: 10px;
 }
+[data-stage='Harden'] {
+  background: #d9bfef;
+}
+.season-windows {
+  display: grid;
+  gap: 4px;
+  font-size: 13px;
+  margin-top: 10px;
+}
+.season-windows div {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+}
+.season-windows time {
+  white-space: nowrap;
+  font-weight: 700;
+}

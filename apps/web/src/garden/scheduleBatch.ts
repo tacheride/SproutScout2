@@ -1,3 +1,4 @@
+import { indoorOpening } from './dates.js';
 import { calendarToday, generateTasks, type GenerateTasksInput } from '@sproutscout/core';
 import { applyEdits, db, newId, type Edit } from '@sproutscout/local-db';
 import {
@@ -40,7 +41,14 @@ export function scheduleFor(
     sowIndoorWeeksBeforeFrost:
       typeof plant.sowIndoorWeeksBeforeFrost === 'number' ? plant.sowIndoorWeeksBeforeFrost : null,
   };
-  const input = { garden, plant: facts, planting, existingTasks, year };
+  const opening = indoorOpening(plant, garden, planting);
+  const input = {
+    garden,
+    plant: facts,
+    planting: opening ? { ...planting, sowIndoorDate: opening } : planting,
+    existingTasks,
+    year,
+  };
   const diff = generateTasks(input);
   if (
     inspectionYear &&

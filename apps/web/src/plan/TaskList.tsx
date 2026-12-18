@@ -1,3 +1,4 @@
+import { taskWindow } from '../garden/dates.js';
 import { useEffect, useMemo, useRef, useState, type PointerEvent } from 'react';
 import {
   CalendarClock,
@@ -57,6 +58,7 @@ function TaskRow({
   date,
   area,
   plant,
+  guidance,
   selecting,
   selected,
   busy,
@@ -69,6 +71,7 @@ function TaskRow({
   date: string;
   area: string | undefined;
   plant: string | undefined;
+  guidance: string;
   selecting: boolean;
   selected: boolean;
   busy: boolean;
@@ -187,7 +190,7 @@ function TaskRow({
           {task.title}
         </button>
         <small className="plan-task-meta">
-          {taskTypeLabels[task.type]}
+          {guidance || taskTypeLabels[task.type]}
           {area ? ` · ${area}` : ''} ·{' '}
           <time dateTime={date}>{format(parseISO(date), 'MMM d')}</time>
           {!task.completedAt && task.snoozedUntil && date > task.dueDate ? ' · Snoozed' : ''}
@@ -348,13 +351,20 @@ export default function TaskList(props: TaskListProps) {
 
   function renderRow({ task, date }: { task: Task; date: string }) {
     const areaId = areaFor(task);
+    const row = task.plantingId ? plantingById.get(task.plantingId) : undefined;
+    const crop = row && props.plants.get(row.plantId);
     return (
       <TaskRow
         key={task.id}
         task={task}
         date={date}
         area={areaId ? names.get(areaId) : undefined}
-        plant={task.plantingId ? plantingById.get(task.plantingId)?.plantId : undefined}
+        plant={row?.plantId}
+        guidance={
+          row && crop && task.source === 'generated'
+            ? taskWindow(task.type, row, crop, props.garden)
+            : ''
+        }
         selecting={selecting}
         selected={selected.has(task.id)}
         busy={busy}

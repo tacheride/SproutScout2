@@ -1,3 +1,4 @@
+import { taskWindow } from '../garden/dates.js';
 import { useMemo } from 'react';
 import { Check, ChevronLeft, ChevronRight, ChevronDown } from 'lucide-react';
 import type { Planting, Task } from '@sproutscout/shared';
@@ -15,8 +16,13 @@ function month(day: string, offset: number) {
   date.setUTCMonth(date.getUTCMonth() + offset);
   return date.toISOString().slice(0, 10);
 }
-type Phase = { name: 'Start' | 'Grow' | 'Harvest'; start: string; end: string };
-const phaseLabel = { Start: 'Start indoors', Grow: 'Growing', Harvest: 'Harvest' };
+type Phase = { name: 'Start' | 'Harden' | 'Grow' | 'Harvest'; start: string; end: string };
+const phaseLabel = {
+  Start: 'Start indoors',
+  Harden: 'Harden off',
+  Grow: 'Growing',
+  Harvest: 'Harvest',
+};
 const plantingDay = (row: Planting) => row.transplantDate ?? row.sowDate ?? row.sowIndoorDate;
 const phaseDates = (phase: Phase) =>
   short(phase.start) + (phase.end === phase.start ? '' : ' – ' + short(phase.end));
@@ -26,14 +32,18 @@ function phases(row: Planting, tasks: Dated[]) {
     tasks.find((t) => t.task.type === type && t.task.source === 'generated')?.task.dueDate;
   const first = row.method === 'transplant' ? row.transplantDate : row.sowDate;
   const indoor = row.method === 'transplant' ? (row.sowIndoorDate ?? dateFor('seed_start')) : null;
+  const harden = row.method === 'transplant' ? dateFor('harden_off') : undefined;
+  const outside = harden && first && harden < first ? harden : first;
   const harvest = row.harvestStart ?? dateFor('harvest');
   const last = row.harvestEnd ?? row.removeDate;
   if (indoor)
     list.push({
       name: 'Start',
       start: indoor,
-      end: first && first > indoor ? shiftCalendarDay(first, -1) : indoor,
+      end: outside && outside > indoor ? shiftCalendarDay(outside, -1) : indoor,
     });
+  if (harden && first && harden < first)
+    list.push({ name: 'Harden', start: harden, end: shiftCalendarDay(first, -1) });
   if (first) {
     const stop = harvest && harvest > first ? shiftCalendarDay(harvest, -1) : last;
     list.push({ name: 'Grow', start: first, end: stop && stop >= first ? stop : first });
@@ -146,9 +156,27 @@ export default function Season({
         const linked = grouped.get(row.id) ?? [];
         const dates = phases(row, linked);
         const spans = dates.filter((p) => p.start < until && p.end >= start);
-        const events = linked.filter(matches);
+        const prep = linked.filter(
+          (e) =>
+            e.task.source === 'generated' &&
+            ['seed_start', 'harden_off', 'plant'].includes(e.task.type),
+        );
+        // Keep the full preparation sequence together only in months with a
+        // preparation task. Harvest-only months must not repeat old work.
+        const showPrep = !selected && prep.some((entry) => inRange(entry.day));
+        const events = linked.filter((e) => matches(e) || (showPrep && prep.includes(e)));
         if (!events.length && (selected || !spans.length)) return [];
-        return [{ row, dates, spans, events, number: index + 1, plantOn: plantingDay(row) }];
+        return [
+          {
+            row,
+            dates,
+            spans,
+            events,
+            prep: showPrep ? prep : [],
+            number: index + 1,
+            plantOn: plantingDay(row),
+          },
+        ];
       });
       if (!rounds.length) return [];
       const row = series[0]!;
@@ -158,6 +186,15 @@ export default function Season({
       ];
     })
     .sort((a, b) => a.sort.localeCompare(b.sort) || a.name.localeCompare(b.name));
+  const otherPrep = dated.filter(
+    (e) =>
+      !e.task.completedAt &&
+      e.task.source === 'generated' &&
+      ['seed_start', 'harden_off', 'plant'].includes(e.task.type) &&
+      (!selected || e.task.type === selected),
+  );
+  const jump =
+    otherPrep.find((e) => e.day >= until) ?? otherPrep.filter((e) => e.day < start).at(-1);
   const upcoming = dated.find((e) => matches(e) && !e.task.completedAt && e.day >= today);
   const remaining = standalone.filter((e) => e !== upcoming);
   function position(day: string) {
@@ -262,7 +299,7 @@ export default function Season({
                       ))}
                   </div>
                   <div className="stage-key">
-                    {(['Start', 'Grow', 'Harvest'] as const)
+                    {(['Start', 'Harden', 'Grow', 'Harvest'] as const)
                       .filter((stage) =>
                         rounds.some(({ spans }) => spans.some((phase) => phase.name === stage)),
                       )
@@ -274,6 +311,22 @@ export default function Season({
                       ))}
                   </div>
                 </>
+              )}
+              {count === 1 && !selected && rounds[0]!.prep.length > 0 && (
+                <div className="season-windows">
+                  {rounds[0]!.prep.map(({ task, day }) => {
+                    const plant = plants.get(row.plantId);
+                    return (
+                      <div key={task.id}>
+                        <span>
+                          {(plant && taskWindow(task.type, row, plant, garden)) ||
+                            taskTypeLabels[task.type]}
+                        </span>
+                        <time dateTime={day}>{short(day)}</time>
+                      </div>
+                    );
+                  })}
+                </div>
               )}
               <div className="crop-next">
                 {count > 1 ? 'View round dates' : 'View growing dates'}
@@ -307,7 +360,14 @@ export default function Season({
           </details>
         ))}
         {!cards.length && !standalone.length && (
-          <p className="season-empty">No plantings or tasks for these months.</p>
+          <div className="season-empty">
+            No plantings or tasks for these months.
+            {jump && (
+              <button onClick={() => move(month(jump.day, 0))}>
+                Show {jump.task.title} · {short(jump.day)}, {jump.day.slice(0, 4)}
+              </button>
+            )}
+          </div>
         )}
       </div>
       {upcoming && (

@@ -83,11 +83,31 @@ function Editor({ area, garden, metric }: { area: Area; garden: Garden; metric: 
     }
   }, [series, draft, shape, bed.neighbors, bed.relations, garden]);
   const active = bed.markers.find((m) => m.row.id === selected);
+  const rotationYear = Number(date.slice(0, 4));
+  const history = new Map<string, (typeof bed.markers)[number]>();
+  const warnings = bed.markers.filter(
+    (m) =>
+      occupancy(m.row)?.start.startsWith(String(rotationYear)) &&
+      bed.reports.get(m.row.id)?.rotationWarnings.length,
+  );
+  for (const marker of bed.markers) {
+    const interval = occupancy(marker.row);
+    if (
+      !interval ||
+      Number(interval.start.slice(0, 4)) >= rotationYear ||
+      Number(interval.end.slice(0, 4)) < rotationYear - 3
+    )
+      continue;
+    history.set(marker.row.plantId + interval.start.slice(0, 4), marker);
+  }
   function rotation(ids: string[]) {
     if (!ids.length) return null;
     return (
       <div>
-        Same family in this bed within three years
+        <strong>
+          Crop rotation · {bed.markers.find((m) => m.row.id === ids[0])?.plant.family}
+        </strong>
+        <p>Same family in this bed within three years. Consider another bed.</p>
         {ids.map((id) => {
           const prior = bed.markers.find((m) => m.row.id === id);
           if (!prior) return null;
@@ -116,7 +136,10 @@ function Editor({ area, garden, metric }: { area: Area; garden: Garden; metric: 
       const method =
         plant.lifeCycle === 'perennial'
           ? 'perennial_set'
-          : !calendar?.directSow && calendar?.transplant
+          : !calendar?.directSow &&
+              (calendar?.transplant ||
+                (typeof plant.sowIndoorWeeksBeforeFrost === 'number' &&
+                  typeof plant.sowDirectDaysRelativeLastFrost !== 'number'))
             ? 'transplant'
             : 'direct';
       pick(false);
@@ -124,10 +147,10 @@ function Editor({ area, garden, metric }: { area: Area; garden: Garden; metric: 
       update({
         plant,
         point: { x: w / 2, y: h / 2 },
-        plan: suggestDates(plant, garden.hardinessZone, date, method),
+        plan: suggestDates(plant, garden.hardinessZone, date, method, garden.lastSpringFrost),
       });
     },
-    [date, garden.hardinessZone, h, w],
+    [date, garden.hardinessZone, garden.lastSpringFrost, h, w],
   );
   useEffect(() => {
     if (!requestedPlant || bed.loading || bed.failed) return;
@@ -585,6 +608,38 @@ function Editor({ area, garden, metric }: { area: Area; garden: Garden; metric: 
               <button className="primary bed-choose" onClick={() => pick(true)}>
                 <Plus aria-hidden="true" /> Choose a plant
               </button>
+              {area.kind === 'bed' && (
+                <details className="editor-options rotation-history">
+                  <summary>
+                    Crop rotation ·{' '}
+                    {warnings.length
+                      ? warnings.length + (warnings.length === 1 ? ' warning' : ' warnings')
+                      : '3-year history'}
+                  </summary>
+                  <p>
+                    For {rotationYear}, check families grown here in {rotationYear - 3}–
+                    {rotationYear - 1}. Missing dates or families can leave gaps in this check.
+                  </p>
+                  {warnings.map((m) => (
+                    <button key={m.row.id} onClick={() => select(m.row.id)}>
+                      ⚠ {m.row.label || m.plant.commonName} · {m.plant.family}
+                    </button>
+                  ))}
+                  {!history.size && <small>No dated plantings in those years.</small>}
+                  {Array.from(history.values(), (m) => (
+                    <button
+                      key={m.row.id}
+                      onClick={() => {
+                        select(m.row.id);
+                        setGardenDate(occupancy(m.row)!.start);
+                      }}
+                    >
+                      {occupancy(m.row)!.start.slice(0, 4)} · {m.row.label || m.plant.commonName} ·{' '}
+                      {m.plant.family || 'Unknown family'}
+                    </button>
+                  ))}
+                </details>
+              )}
               <section className="bed-growing">
                 <h2>Growing here</h2>
                 {!bed.markers.length && <p className="muted">No plantings yet.</p>}
