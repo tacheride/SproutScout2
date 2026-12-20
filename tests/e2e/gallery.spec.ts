@@ -43,16 +43,18 @@ test('plant details sheet opens and is announced as a dialog', async ({ page }) 
   ).toHaveLength(0);
 });
 
-test('four tab routes load directly and switch without losing the app shell', async ({ page }) => {
+test('five tab routes load directly and switch without losing the app shell', async ({ page }) => {
   await page.goto('/');
   const navigation = page.getByRole('navigation', { name: 'Main navigation' });
-  await expect(navigation.getByRole('link')).toHaveCount(4);
+  await expect(navigation.getByRole('link')).toHaveCount(5);
   await expect(page.getByRole('heading', { name: 'A good day to grow.' })).toBeVisible();
 
   await navigation.getByRole('link', { name: 'Plants' }).click();
   await expect(page.getByRole('heading', { name: 'Plant library' })).toBeVisible();
   await navigation.getByRole('link', { name: 'Plan', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Garden plan' })).toBeVisible();
+  await navigation.getByRole('link', { name: 'Journal' }).click();
+  await expect(page.getByRole('heading', { name: 'Garden journal' })).toBeVisible();
   await navigation.getByRole('link', { name: 'More' }).click();
   await expect(page.getByRole('heading', { name: 'More', exact: true })).toBeVisible();
 

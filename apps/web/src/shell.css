@@ -384,7 +384,7 @@ a {
   z-index: 5;
   inset: auto 0 0;
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   padding: 8px max(4px, calc((100% - 620px) / 2)) calc(8px + env(safe-area-inset-bottom));
   background: var(--shell-surface);
   border-top: 1px solid var(--shell-border);

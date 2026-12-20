@@ -1,13 +1,22 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { X } from 'lucide-react';
 import { newId, type Edit } from '@sproutscout/local-db';
 import { isoDateSchema, type Task } from '@sproutscout/shared';
 import './task-list.css';
+import {
+  WeightFields,
+  PhotoPicker,
+  preparePhotos,
+  readWeight,
+  type Photos,
+} from '../journal/HarvestFields.js';
+export type HarvestPhotos = Map<string, Awaited<ReturnType<typeof preparePhotos>>>;
 export function completionEdits(
   items: Task[],
   today: string,
   areaFor: (t: Task) => Task['areaId'],
   weights = new Map<string, number>(),
+  photos: HarvestPhotos = new Map(),
 ) {
   const now = new Date().toISOString();
   const edits: Edit[] = items.map((task) => ({
@@ -20,6 +29,7 @@ export function completionEdits(
     edits.push({
       table: 'journal_entries',
       id: newId(),
+      localPhotos: photos.get(task.id) ?? new Map(),
       patch: {
         gardenId: task.gardenId,
         areaId: areaFor(task),
@@ -27,7 +37,7 @@ export function completionEdits(
         date: isoDateSchema.parse(today),
         text: task.title,
         harvestWeightG: weights.get(task.id) ?? null,
-        photoIds: [],
+        photoIds: Array.from(photos.get(task.id)?.keys() ?? []),
         deletedAt: null,
       },
     });
@@ -48,10 +58,13 @@ export function HarvestSheet({
   busy: boolean;
   error: string;
   close: () => void;
-  save: (weights: Map<string, number>) => void;
+  save: (weights: Map<string, number>, photos: HarvestPhotos) => void;
 }) {
+  const [processing, setProcessing] = useState(false);
+  const [photoError, setPhotoError] = useState('');
+  busy = busy || processing;
   const dialog = useRef<HTMLDialogElement>(null);
-  const weightLabel = `Harvest weight (${metric ? 'g' : 'oz'})`;
+  const [photos, setPhotos] = useState(new Map<string, Photos>());
   useEffect(() => {
     dialog.current?.showModal();
   }, []);
@@ -83,27 +96,39 @@ export function HarvestSheet({
           const data = new FormData(event.currentTarget);
           const weights = new Map<string, number>();
           for (const task of tasks) {
-            const value = String(data.get(task.id) ?? '');
-            if (value) weights.set(task.id, Number(value) * (metric ? 1 : 28.349523125));
+            const value = readWeight(data, task.id, metric);
+            if (value !== null) weights.set(task.id, value);
           }
-          save(weights);
+          setProcessing(true);
+          setPhotoError('');
+          void (async () => {
+            try {
+              const files: HarvestPhotos = new Map();
+              for (const [id, items] of photos) files.set(id, await preparePhotos(items));
+              save(weights, files);
+            } catch {
+              setPhotoError('Could not read the photo. Choose another image.');
+            } finally {
+              setProcessing(false);
+            }
+          })();
         }}
       >
         {tasks.map((task) => (
-          <label key={task.id}>
+          <div className="plan-task-sheet-fields" key={task.id}>
             <strong>{task.title}</strong>
-            <span>{weightLabel}</span>
-            <input
-              aria-label={tasks.length === 1 ? weightLabel : `${weightLabel} for ${task.title}`}
+            <WeightFields
+              metric={metric}
               name={task.id}
-              type="number"
-              min={0}
-              step="any"
-              placeholder="Optional"
+              suffix={tasks.length === 1 ? '' : ' for ' + task.title}
             />
-          </label>
+            <PhotoPicker
+              photos={photos.get(task.id) ?? new Map()}
+              update={(files) => setPhotos(new Map(photos).set(task.id, files))}
+            />
+          </div>
         ))}
-        {error && <p role="alert">{error}</p>}
+        {(error || photoError) && <p role="alert">{photoError || error}</p>}
         <div className="row">
           <button type="button" disabled={busy} onClick={() => dialog.current?.close()}>
             Cancel
