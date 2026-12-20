@@ -1,9 +1,16 @@
 import 'fake-indexeddb/auto';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import fc from 'fast-check';
-import { gardenSchema } from '@sproutscout/shared';
+import {
+  areaSchema,
+  gardenSchema,
+  plantingSchema,
+  type GardenBlocks,
+  type GrowingSettings,
+} from '@sproutscout/shared';
 import { db, SproutScoutDatabase } from './database.js';
 import { advanceHlc, tickHlc } from './clock.js';
+import { applyEdits } from './commands.js';
 import { mutate, observeHlc, savePlantOverride, removePlantOverride } from './mutate.js';
 
 const gardenId = '01JGFJJZ000000000000000000';
@@ -35,6 +42,39 @@ afterEach(async () => {
 });
 
 describe('local database mutations', () => {
+  it('syncs undo and redo of blocks on an area created before blocks existed', async () => {
+    const area = areaSchema.parse({
+      id: '01JGFJJZ000000000000000003',
+      gardenId,
+      kind: 'bed',
+      name: 'North bed',
+      shape: 'rect',
+      widthCm: 120,
+      heightCm: 240,
+      diameterCm: null,
+      pointsCm: null,
+      xCm: 0,
+      yCm: 0,
+      rotationDeg: 0,
+      sun: 'full',
+      notes: null,
+      createdAt: timestamp,
+      updatedAt: timestamp,
+      deletedAt: null,
+    });
+    await db.areas.put(area);
+
+    const blocks: GardenBlocks = { widths: [1, 2], seasons: { '2027': [null, null] } };
+    const undo = await applyEdits([{ table: 'areas', id: area.id, patch: { blocks } }]);
+    expect(await db.areas.get(area.id)).toMatchObject({ blocks });
+    const redo = await applyEdits(undo);
+    expect(await db.areas.get(area.id)).toMatchObject({ blocks: null });
+    const undoOps = JSON.parse(JSON.stringify(await db.outbox.toArray())) as unknown;
+    expect(undoOps).toMatchObject([{ patch: { blocks } }, { patch: { blocks: null } }]);
+    await applyEdits(redo);
+    expect(await db.areas.get(area.id)).toMatchObject({ blocks });
+  });
+
   it('writes the row and its outbox operation atomically', async () => {
     const result = await mutate('gardens', gardenId, garden);
 
@@ -55,6 +95,54 @@ describe('local database mutations', () => {
     const reopened = new SproutScoutDatabase('sproutscout');
     await expect(reopened.gardens.get(gardenId)).resolves.toMatchObject({ name: 'Kitchen garden' });
     reopened.close();
+  });
+
+  it('stores growing settings on a legacy planting and includes them in the outbox', async () => {
+    const planting = plantingSchema.parse({
+      id: '01JGFJJZ000000000000000002',
+      areaId: '01JGFJJZ000000000000000003',
+      plantId: 'tomato',
+      label: null,
+      method: 'transplant',
+      xCm: 20,
+      yCm: 30,
+      regionPointsCm: null,
+      regionPattern: null,
+      quantity: 1,
+      spacingCmOverride: null,
+      sowIndoorDate: null,
+      sowDate: null,
+      transplantDate: '2026-05-15',
+      harvestStart: null,
+      harvestEnd: null,
+      removeDate: null,
+      status: 'planned',
+      successionGroupId: null,
+      notes: null,
+      createdAt: timestamp,
+      updatedAt: timestamp,
+      deletedAt: null,
+    });
+    await db.plantings.put(planting);
+
+    const growing: GrowingSettings = {
+      mode: 'buy',
+      dates: { plant: '2026-05-15' },
+      skipped: ['harden_off'],
+      extra: [],
+      seedLead: null,
+    };
+    await expect(
+      mutate('plantings', planting.id, { growing: { ...growing, dates: { plant: '2026-02-29' } } }),
+    ).rejects.toThrow();
+    expect(await db.plantings.get(planting.id)).toEqual(planting);
+    expect(await db.outbox.count()).toBe(0);
+
+    await mutate('plantings', planting.id, { growing });
+    expect(await db.plantings.get(planting.id)).toMatchObject({ growing });
+    expect(await db.outbox.toArray()).toMatchObject([
+      { table: 'plantings', rowId: planting.id, kind: 'patch', patch: { growing } },
+    ]);
   });
 
   it('advances and persists the local clock when a remote clock is observed', async () => {

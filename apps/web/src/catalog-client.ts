@@ -6,7 +6,16 @@ import {
   type PlantOverride,
 } from '@sproutscout/local-db';
 
-export type CatalogPlant = {
+export type CatalogPlant = Pick<
+  Plant,
+  | 'daysToGermination'
+  | 'plantingDepthCm'
+  | 'germinationTemperatureC'
+  | 'seedingMethod'
+  | 'growthHabit'
+  | 'heatTolerant'
+  | 'coldTolerant'
+> & {
   slug: string;
   kind: 'species' | 'variety';
   parentId: string | null;

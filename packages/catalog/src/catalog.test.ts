@@ -1,6 +1,7 @@
 // @vitest-environment node
 import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
+import { primarySeeds } from './seeds.js';
 import { fillGaps, isGap } from './enrich.js';
 import { describe, expect, it } from 'vitest';
 import fc from 'fast-check';
@@ -131,6 +132,45 @@ describe('source parsing', () => {
     expect(byId.get('san-marzano')?.daysToMaturity).toBe(60);
     expect(byId.get('cherokee-purple')?.family).toBe('Solanaceae');
   }, 15000);
+  it('keeps explicit seed ranges, alternatives and existing facts separate', () => {
+    const plant = fixture('id,name,slug\n1,Bean,bean')[0]!;
+    const url = 'https://example.org/bean';
+    primarySeeds(
+      {
+        url,
+        days_to_germination: '5–10 days',
+        sowing_method: 'Direct sow 1/2 inch deep. Can also start indoors. Germinate at 68-86°F.',
+        description: 'Heat-tolerant. Less cold tolerant than other beans.',
+      },
+      plant,
+    );
+    expect(plant).toMatchObject({
+      daysToGermination: { min: 5, max: 10 },
+      plantingDepthCm: { min: 1.27, max: 1.27 },
+      germinationTemperatureC: { min: 20, max: 30 },
+      seedingMethod: 'either',
+      heatTolerant: true,
+      frostTolerant: null,
+    });
+    expect(plant.coldTolerant).toBeUndefined();
+    expect(plant.fieldSources.daysToGermination).toEqual([url]);
+    plant.coldTolerant = false;
+    primarySeeds({ url, days_to_germination: '2-3', description: 'Cold tolerant.' }, plant);
+    expect(plant.daysToGermination).toEqual({ min: 5, max: 10 });
+    expect(plant.coldTolerant).toBe(false);
+    const other = fixture('id,name,slug\n2,Tree,tree')[0]!;
+    primarySeeds(
+      {
+        url,
+        days_to_germination: '14-21 days (grafted)',
+        sowing_method: 'Transplant when soil reaches 70°F.',
+      },
+      other,
+    );
+    expect(other.daysToGermination).toBeUndefined();
+    expect(other.germinationTemperatureC).toBeUndefined();
+    expect(() => plantSchema.parse({ ...plant, daysToGermination: { min: 10, max: 2 } })).toThrow();
+  });
   it('rejects stale, duplicate, malformed and misidentified supplements', () => {
     const plant = fixture('id,name,slug\n1,Bean,bean')[0]!;
     const fact = {

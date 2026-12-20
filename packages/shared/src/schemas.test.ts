@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { z } from 'zod';
 import {
   areaSchema,
+  gardenBlocksSchema,
   gardenSchema,
   householdSchema,
   isoDateSchema,
@@ -26,6 +27,45 @@ const timestamps = {
   updatedAt: '2026-01-01T00:00:00.000Z',
   deletedAt: null,
 };
+
+describe('garden blocks', () => {
+  const assignment = {
+    planId: 'spring-to-fall',
+    shift: -7,
+    plantingIds: [id, '01ARZ3NDEKTSV4RRFFQ69G5FAW', '01ARZ3NDEKTSV4RRFFQ69G5FAX'],
+  };
+  const blocks = { widths: [0.5, 1], seasons: { '2027': [assignment, null] } };
+
+  it('preserves omitted, empty, and populated block settings in synced area rows', () => {
+    const fixture = rowFixtures.find(([table]) => table === 'areas')![2];
+    expect(areaSchema.parse(fixture).blocks).toBeUndefined();
+    expect(areaSchema.parse({ ...fixture, blocks: null }).blocks).toBeNull();
+    expect(areaSchema.parse({ ...fixture, blocks }).blocks).toEqual(blocks);
+    expect(serverSyncedTableSchemas.areas.parse({ ...fixture, blocks, clocks: {} }).blocks).toEqual(
+      blocks,
+    );
+  });
+
+  it('requires positive weights, matching yearly slots, and unique planting IDs', () => {
+    for (const invalid of [
+      { ...blocks, widths: [] },
+      { ...blocks, widths: [1, 2, 3, 4, 5] },
+      { ...blocks, widths: [0, 1] },
+      { ...blocks, seasons: { spring: [assignment, null] } },
+      { ...blocks, seasons: { '2027': [assignment] } },
+      { ...blocks, seasons: { '2027': [assignment, assignment] } },
+      { ...blocks, seasons: { ...blocks.seasons, '2028': [assignment, null] } },
+      { ...blocks, seasons: { '2027': [{ ...assignment, shift: 1.5 }, null] } },
+      { ...blocks, seasons: { '2027': [{ ...assignment, plantingIds: [id] }, null] } },
+      {
+        ...blocks,
+        seasons: { '2027': [{ ...assignment, plantingIds: [id, 'tomato', id] }, null] },
+      },
+    ]) {
+      expect(gardenBlocksSchema.safeParse(invalid).success, JSON.stringify(invalid)).toBe(false);
+    }
+  });
+});
 
 const rowFixtures = [
   ['households', householdSchema, { ...timestamps, name: 'Home', inviteCode: 'ABCD2345' }],
@@ -251,6 +291,36 @@ describe('cross-field validation', () => {
     expect(fixture).toBeDefined();
     if (fixture === undefined) return;
     expect(plantingSchema.safeParse({ ...fixture, xCm: null, yCm: null }).success).toBe(false);
+  });
+
+  it('preserves optional growing settings in client and server planting rows', () => {
+    const fixture = rowFixtures.find(([name]) => name === 'plantings')![2];
+    const growing = {
+      mode: 'seed',
+      dates: { seed_start: '2026-03-01', plant: '2026-05-15' },
+      skipped: ['harden_off', 'custom0'],
+      extra: [{ title: 'Check ties', date: '2026-06-01' }],
+      seedLead: 75,
+    };
+    expect(plantingSchema.parse(fixture).growing).toBeUndefined();
+    expect(plantingSchema.parse({ ...fixture, growing: null }).growing).toBeNull();
+    expect(plantingSchema.parse({ ...fixture, growing }).growing).toEqual(growing);
+    expect(
+      serverSyncedTableSchemas.plantings.parse({ ...fixture, growing, clocks: {} }).growing,
+    ).toEqual(growing);
+
+    for (const patch of [
+      { mode: 'unknown' },
+      { dates: { plant: '2026-02-29' } },
+      { dates: { unsupported: '2026-04-15' } },
+      { skipped: ['unsupported'] },
+      { extra: [{ title: 'Check ties', date: 'June 1' }] },
+      { seedLead: -1 },
+    ]) {
+      expect(
+        plantingSchema.safeParse({ ...fixture, growing: { ...growing, ...patch } }).success,
+      ).toBe(false);
+    }
   });
 
   it('validates sync operation shape and table name', () => {

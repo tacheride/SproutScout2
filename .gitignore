@@ -17,3 +17,5 @@ data/dev/
 *.log
 test-results/
 playwright-report/
+docs/ST_data/
+/compose.override.yml

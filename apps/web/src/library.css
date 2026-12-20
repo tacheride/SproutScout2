@@ -220,3 +220,6 @@
   justify-content: flex-start;
   color: var(--shell-green);
 }
+.plant-field-source {
+  overflow-wrap: anywhere;
+}

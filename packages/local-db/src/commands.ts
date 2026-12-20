@@ -24,7 +24,9 @@ export async function applyEdits(batch: Batch) {
       for (const [index, edit] of edits.entries()) {
         const { prior } = changes[index]!;
         const patch = prior
-          ? Object.fromEntries(Object.keys(edit.patch).map((key) => [key, Reflect.get(prior, key)]))
+          ? Object.fromEntries(
+              Object.keys(edit.patch).map((key) => [key, Reflect.get(prior, key) ?? null]),
+            )
           : { deletedAt: new Date().toISOString() };
         inverse.push({ table: edit.table, id: edit.id, patch } as Edit);
       }

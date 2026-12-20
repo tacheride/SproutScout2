@@ -33,6 +33,7 @@ const rawVarieties = parseCsv(varietiesCsv);
 const rawOverrides = parseCsv(careOverridesCsv);
 const rawSources = parseCsv(sourcesCsv);
 const { plants, relations, unresolvedRelationTerms, issues } = normalizeCatalog({
+  includeSeedFacts: true,
   reviewedFactsJson: await readFile(
     join(rootDirectory, 'packages/catalog/data/reviewed-facts.json'),
     'utf8',
@@ -57,6 +58,13 @@ const fields = [
   ['rowSpacingCm', 'Row spacing', 'reviewed supplement'],
   ['containerFriendly', 'Container suitability', 'is_container_friendly'],
   ['daysToMaturity', 'Days to maturity', 'days_to_harvest'],
+  ['daysToGermination', 'Germination days', 'days_to_germination'],
+  ['plantingDepthCm', 'Seed depth', 'sowing_method'],
+  ['germinationTemperatureC', 'Germination temperature', 'sowing_method'],
+  ['seedingMethod', 'Seeding method', 'sowing_method'],
+  ['growthHabit', 'Growth habit', 'description'],
+  ['heatTolerant', 'Heat tolerance', 'explicit wording'],
+  ['coldTolerant', 'Cold tolerance', 'explicit wording'],
   ['sun', 'Sun', 'sun_requirement'],
   ['sunNotes', 'Sun source detail', 'sun_requirement'],
   ['waterNeeds', 'Water needs', 'water_requirement + care-overrides.csv'],
@@ -88,7 +96,8 @@ const categoryCoverageRows = [...new Set(varieties.map((plant) => plant.category
   .map((category) => {
     const categoryPlants = varieties.filter((plant) => plant.category === category);
     const counts = fields.map(
-      ([key]) => categoryPlants.filter((plant) => plant.quality[key] !== 'missing').length,
+      ([key]) =>
+        categoryPlants.filter((plant) => (plant.quality[key] ?? 'missing') !== 'missing').length,
     );
     return `| ${category} | ${categoryPlants.length} | ${counts.join(' | ')} |`;
   });

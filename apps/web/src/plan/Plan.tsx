@@ -124,6 +124,14 @@ function GardenPlan({ garden }: { garden: Garden }) {
         if (!field) return;
         const row = plantings.find((p) => p.id === id);
         if (!row || !row[field]) return;
+        if (
+          Object.values(areas.find((a) => a.id === row.areaId)?.blocks?.seasons ?? {}).some(
+            (slots) => slots.some((slot) => slot?.plantingIds.includes(row.id)),
+          )
+        ) {
+          setError('Open Garden Blocks in this bed to change the full crop sequence.');
+          return;
+        }
         const patch: Partial<Planting> = { [field]: date };
         if (shiftAll) {
           const delta = calendarDayDifference(String(row[field]), date);

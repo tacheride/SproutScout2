@@ -29,7 +29,8 @@ const [
   readFile(join(rootDirectory, 'data/core-crops.yml'), 'utf8'),
 ]);
 
-const catalog = normalizeCatalog({
+const inputs = {
+  includeSeedFacts: true,
   reviewedFactsJson: await readFile(
     join(rootDirectory, 'packages/catalog/data/reviewed-facts.json'),
     'utf8',
@@ -42,7 +43,35 @@ const catalog = normalizeCatalog({
   companionPlantsCsv,
   genusFamilyMapCsv,
   coreCropsYaml,
-});
+};
+let catalog = normalizeCatalog(inputs);
+if (process.argv.includes('--private-seeds')) {
+  const { reviewSeeds } = await import('./review-seeds.mjs');
+  const { parseCsv } = await import('../dist/src/index.js');
+  const source = await readFile(join(rootDirectory, 'docs/ST_data/seedtime_seeds_enriched.json'));
+  const hash = createHash('sha256').update(source).digest('hex');
+  if (hash !== 'a103bb4fca9e4bef0e30d63bee62a905c5ce4b5234a5740c34680f8bb80128fe')
+    throw new Error('Seed snapshot changed. Review the new input before importing.');
+  const review = reviewSeeds(
+    JSON.parse(source.toString('utf8')),
+    catalog.plants,
+    parseCsv(varietiesCsv),
+  );
+  // Pin the accepted identities AND values, so a catalog rename or a newly filled
+  // gap cannot silently redirect a product to a different plant.
+  const privateFactsJson = JSON.stringify(review.facts);
+  const acceptedHash = createHash('sha256').update(privateFactsJson).digest('hex');
+  if (acceptedHash !== 'c04b3972b543df442a2cac45a764e9285db056b97e36e296af902eb3dd09a864')
+    throw new Error(
+      'Private additions changed. Review identities and protected fields before rebuilding.',
+    );
+  catalog = normalizeCatalog({ ...inputs, privateFactsJson });
+  await writeFile(
+    join(rootDirectory, 'docs/ST_data/local-review.json'),
+    JSON.stringify({ hash, ...review }, null, 2) + '\n',
+  );
+  console.log('Private catalog additions:', review.facts.length);
+}
 const uniqueSlugs = new Set(catalog.plants.map((plant) => plant.slug));
 if (uniqueSlugs.size !== catalog.plants.length) {
   throw new Error('Catalog plant slugs must be unique for search and detail routes.');

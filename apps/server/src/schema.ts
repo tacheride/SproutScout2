@@ -1,3 +1,4 @@
+import type { GardenBlocks, GrowingSettings } from '@sproutscout/shared';
 import { sql } from 'drizzle-orm';
 import { uniqueIndex, integer, real, sqliteTable, text } from 'drizzle-orm/sqlite-core';
 
@@ -54,6 +55,7 @@ export const areas = sqliteTable('areas', {
   rotationDeg: real('rotation_deg').notNull(),
   sun: text('sun').notNull(),
   notes: text('notes'),
+  blocks: text('blocks', { mode: 'json' }).$type<GardenBlocks>(),
 });
 
 export const plantOverrides = sqliteTable('plant_overrides', {
@@ -88,6 +90,7 @@ export const plantings = sqliteTable('plantings', {
   status: text('status').notNull(),
   successionGroupId: text('succession_group_id'),
   notes: text('notes'),
+  growing: text('growing', { mode: 'json' }).$type<GrowingSettings>(),
 });
 
 export const tasks = sqliteTable(

@@ -1,3 +1,5 @@
+import type { GardenBlocks, GrowingSettings } from '@sproutscout/shared';
+import { eq } from 'drizzle-orm';
 import { mkdtemp, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -7,6 +9,7 @@ import { createApp } from './app.js';
 import { loadConfig } from './config.js';
 import { openDatabase } from './database.js';
 import { isSecureRequest } from './request-security.js';
+import { areas, plantings } from './schema.js';
 
 const temporaryDirectories: string[] = [];
 
@@ -14,6 +17,23 @@ async function makeTempDirectory() {
   const path = await mkdtemp(join(tmpdir(), 'sproutscout-'));
   temporaryDirectories.push(path);
   return path;
+}
+
+async function previousMigrationsFolder(config: ReturnType<typeof loadConfig>, nextIndex: number) {
+  const previousMigrations = join(config.DATA_DIR, 'previous-migrations');
+  await mkdir(join(previousMigrations, 'meta'), { recursive: true });
+  const journal = JSON.parse(
+    await readFile(join(config.MIGRATIONS_DIR, 'meta', '_journal.json'), 'utf8'),
+  ) as { entries: { idx: number; tag: string }[] };
+  journal.entries = journal.entries.filter(({ idx }) => idx < nextIndex);
+  await writeFile(join(previousMigrations, 'meta', '_journal.json'), JSON.stringify(journal));
+  for (const { tag } of journal.entries) {
+    await writeFile(
+      join(previousMigrations, `${tag}.sql`),
+      await readFile(join(config.MIGRATIONS_DIR, `${tag}.sql`)),
+    );
+  }
+  return previousMigrations;
 }
 
 afterEach(async () => {
@@ -57,6 +77,77 @@ describe('server setup', () => {
     insert.run('replacement', 'a', 'generated');
     second.client.close();
     await expect(readFile(join(dataDir, 'sproutscout.db'))).resolves.toBeInstanceOf(Buffer);
+  });
+
+  it('preserves existing plantings when adding nullable growing settings', async () => {
+    const dataDir = await makeTempDirectory();
+    const config = loadConfig({ DATA_DIR: dataDir });
+    const previousMigrations = await previousMigrationsFolder(config, 3);
+
+    const before = openDatabase({ ...config, MIGRATIONS_DIR: previousMigrations });
+    try {
+      before.client.exec(`
+        INSERT INTO plantings(id,created_at,updated_at,area_id,plant_id,method,x_cm,y_cm,quantity,status)
+        VALUES ('legacy','now','now','area','tomato','transplant',10,20,1,'planned')
+      `);
+    } finally {
+      before.client.close();
+    }
+
+    const after = openDatabase(config);
+    try {
+      const legacy = eq(plantings.id, 'legacy');
+      expect(after.database.select().from(plantings).where(legacy).get()).toMatchObject({
+        plantId: 'tomato',
+        growing: null,
+      });
+
+      const growing: GrowingSettings = {
+        mode: 'buy',
+        dates: { plant: '2026-05-15' },
+        skipped: ['harden_off'],
+        extra: [{ title: 'Check ties', date: '2026-06-01' }],
+        seedLead: null,
+      };
+      after.database.update(plantings).set({ growing }).where(legacy).run();
+      expect(after.database.select({ growing: plantings.growing }).from(plantings).get()).toEqual({
+        growing,
+      });
+    } finally {
+      after.client.close();
+    }
+  });
+
+  it('preserves existing areas and round trips block settings after migration', async () => {
+    const config = loadConfig({ DATA_DIR: await makeTempDirectory() });
+    const previousMigrations = await previousMigrationsFolder(config, 4);
+    const before = openDatabase({ ...config, MIGRATIONS_DIR: previousMigrations });
+    try {
+      before.client.exec(`
+        INSERT INTO areas(id,created_at,updated_at,garden_id,kind,name,shape,width_cm,height_cm,x_cm,y_cm,rotation_deg,sun)
+        VALUES ('legacy','now','now','garden','bed','North bed','rect',120,240,0,0,0,'full')
+      `);
+    } finally {
+      before.client.close();
+    }
+
+    const after = openDatabase(config);
+    try {
+      const legacy = eq(areas.id, 'legacy');
+      expect(after.database.select().from(areas).where(legacy).get()).toMatchObject({
+        name: 'North bed',
+        blocks: null,
+      });
+      const blocks: GardenBlocks = { widths: [1, 2], seasons: { '2027': [null, null] } };
+      after.database.update(areas).set({ blocks }).where(legacy).run();
+      expect(
+        after.database.select({ blocks: areas.blocks }).from(areas).where(legacy).get(),
+      ).toEqual({
+        blocks,
+      });
+    } finally {
+      after.client.close();
+    }
   });
 
   it('validates environment settings', () => {

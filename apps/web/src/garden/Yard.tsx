@@ -1,3 +1,4 @@
+import { hasPlans, blockArt, memberships } from './blockGeometry.js';
 import { completionEdits, HarvestSheet } from '../plan/Completion.js';
 import { useGardenDate } from './Timeline.js';
 import { GardenEdge, YardDefs } from './YardArt.js';
@@ -95,12 +96,17 @@ export function Yard({ garden, metric }: { garden: Garden; metric: boolean }) {
     [data, overrides],
   );
   const crops = useMemo(() => {
+    const layouts = new Map(
+      (rows ?? []).filter(hasPlans).map((area) => [area.id, { area, members: memberships(area) }]),
+    );
     const byArea = new Map<
       string,
       Array<{
         id: string;
         name: string;
         botanical: string;
+        quantity: number;
+        art: ReturnType<typeof blockArt>;
         kind: string;
         x: number;
         y: number;
@@ -111,12 +117,16 @@ export function Yard({ garden, metric }: { garden: Garden; metric: boolean }) {
     >();
     for (const p of plants ?? []) {
       if (p.deletedAt || p.xCm === null || p.yCm === null) continue;
+      const layout = layouts.get(p.areaId);
+      const member = layout?.members.get(p.id);
       const plant = catalog.get(p.plantId);
       const name = plant?.commonName ?? p.plantId;
       const list = byArea.get(p.areaId) ?? [];
       list.push({
         id: p.id,
         name,
+        quantity: p.quantity,
+        art: layout && member ? blockArt(layout.area, member.index, p.quantity) : [],
         botanical: plant?.botanicalName ?? '',
         kind: plantKind(name + ' ' + (plant?.botanicalName ?? '')),
         x: p.xCm,
@@ -128,7 +138,7 @@ export function Yard({ garden, metric }: { garden: Garden; metric: boolean }) {
     }
     for (const list of byArea.values()) list.sort((a, b) => Number(b.ghost) - Number(a.ghost));
     return byArea;
-  }, [plants, catalog, date]);
+  }, [plants, catalog, date, rows]);
   const [adding, add] = useState(false);
   const [failedAdd, failAdd] = useState(false);
   useEffect(() => {
@@ -150,8 +160,19 @@ export function Yard({ garden, metric }: { garden: Garden; metric: boolean }) {
   if (!rows) return <p>Loading areas…</p>;
   const save = async (patch: AreaDraft) => {
     const id = form === 'edit' && active ? active.id : newId();
-    const fields: Partial<AreaDraft> = { ...patch };
+    const fields: Partial<Area> = { ...patch };
     if (form === 'edit') {
+      if (active && hasPlans(active)) {
+        if (
+          patch.shape !== active.shape ||
+          patch.kind !== active.kind ||
+          Math.abs(dimensions(active).w - dimensions(patch).w) > 0.01 ||
+          Math.abs(dimensions(active).h - dimensions(patch).h) > 0.01
+        )
+          throw new RangeError(
+            'Clear assigned Garden Blocks before resizing or changing this growing area.',
+          );
+      } else if (active?.blocks) fields.blocks = null;
       delete fields.rotationDeg;
       delete fields.xCm;
       delete fields.yCm;
@@ -402,6 +423,22 @@ export function Yard({ garden, metric }: { garden: Garden; metric: boolean }) {
                           </clipPath>
                           <g clipPath={'url(#yard-clip-' + a.id + ')'}>
                             {(crops.get(a.id) ?? []).map((p, i) => {
+                              if (p.art.length)
+                                return p.ghost ? null : (
+                                  <g key={p.id} pointerEvents="none">
+                                    {p.art.map(({ x, y, size }, j) => (
+                                      <use
+                                        key={j}
+                                        data-crop={p.name}
+                                        href={'#yard-crop-' + p.kind}
+                                        x={x - size / 2}
+                                        y={y - size / 2}
+                                        width={size}
+                                        height={size}
+                                      />
+                                    ))}
+                                  </g>
+                                );
                               const size = Math.min(w, h, Math.max(5, p.size * 0.98));
                               return (
                                 <use
@@ -480,11 +517,11 @@ export function Yard({ garden, metric }: { garden: Garden; metric: boolean }) {
                 <div className="yard-crops" aria-label="Plantings in selected area">
                   {[...new Set(selectedCrops.map((c) => c.name))].map((name) => {
                     const group = selectedCrops.filter((c) => c.name === name);
-                    const count = group.filter((c) => !c.ghost).length;
+                    const count = group.reduce((n, c) => n + (c.ghost ? 0 : c.quantity), 0);
                     return (
                       <span key={name}>
                         <PlantArt plant={name + ' ' + group[0]?.botanical} size={25} />
-                        {name} × {count || group.length}
+                        {name} × {count || group.reduce((n, c) => n + c.quantity, 0)}
                         {!count ? ' · Out of season' : ''}
                       </span>
                     );
@@ -500,7 +537,12 @@ export function Yard({ garden, metric }: { garden: Garden; metric: boolean }) {
               )}
               {editing && (
                 <div className="layout-tools">
-                  {active.kind !== 'bed' && (
+                  {hasPlans(active) && (
+                    <small>
+                      Clear plans in Garden Blocks before resizing or removing this area.
+                    </small>
+                  )}
+                  {active.kind !== 'bed' && !hasPlans(active) && (
                     <div className="row">
                       <button
                         className="icon"
@@ -548,6 +590,7 @@ export function Yard({ garden, metric }: { garden: Garden; metric: boolean }) {
                     <button
                       className="icon"
                       aria-label="Remove area"
+                      disabled={hasPlans(active)}
                       onClick={() =>
                         edit(active, { deletedAt: new Date().toISOString() }, 'Area removed')
                       }

@@ -1,3 +1,5 @@
+import { GrowingPlan } from './GrowingPlan.js';
+import { newPlan, growingSteps, editStep } from './growing.js';
 import { SunHint } from './SunHint.js';
 import { useState } from 'react';
 import { type Planting, type Area, type Garden, plantingMethodSchema } from '@sproutscout/shared';
@@ -15,6 +17,7 @@ export interface Draft {
   plant: CatalogPlant;
   point: Point;
   plan: Schedule;
+  alternative?: Schedule;
   move?: Marker;
   fill?: { pattern: 'grid' | 'staggered'; region: Point[] } | null;
   copy?: Planting;
@@ -31,6 +34,7 @@ export function readout(point: Point, metric: boolean) {
   return one(point.x) + ' across · ' + one(point.y) + ' down';
 }
 interface Props {
+  block: string | undefined;
   draft: Draft;
   fillStats: { count: number; skipped: number; error: string };
   update: (next: Draft) => void;
@@ -47,6 +51,7 @@ interface Props {
   nudge: (x: number, y: number) => void;
 }
 export function PlacementPanel({
+  block,
   draft,
   fillStats,
   rotation,
@@ -68,7 +73,7 @@ export function PlacementPanel({
   const fill = draft.fill;
   const blocked =
     (fill ? !fillStats.count : report.outOfBounds) ||
-    (!draft.move && !dates) ||
+    (!draft.move && (!dates || !!(plan.growing && growingSteps(plan, plant, garden).error))) ||
     busy ||
     !plant.spacingCm;
   const state = condition(report);
@@ -89,7 +94,9 @@ export function PlacementPanel({
         <PlantArt plant={plant.slug} size={40} />
         <div>
           <h2>{plant.commonName}</h2>
-          <small>{spacing} spacing</small>
+          <small>
+            {spacing} spacing{plan.growing && plan.start ? ' · ' + plan.start : ''}
+          </small>
         </div>
         {!draft.move && !draft.copy && (
           <button className="icon" aria-label="Change plant" onClick={choosePlant}>
@@ -100,39 +107,52 @@ export function PlacementPanel({
           <X aria-hidden="true" />
         </button>
       </header>
-      {!draft.move && (
-        <div className="pair">
-          <label>
-            Plant date
-            <input
-              type="date"
-              value={plan.start}
-              onChange={(e) => update({ ...draft, plan: { ...plan, start: e.target.value } })}
-            />
-          </label>
-          <label>
-            Planting method
-            <select
-              value={plan.method}
-              onChange={(e) =>
-                update({
-                  ...draft,
-                  plan: suggestDates(
-                    plant,
-                    garden.hardinessZone,
-                    date,
-                    plantingMethodSchema.parse(e.target.value),
-                    garden.lastSpringFrost,
-                  ),
-                })
+
+      {!draft.move && !plan.growing && (
+        <>
+          {!draft.alternative && (
+            <button
+              type="button"
+              onClick={() =>
+                update({ ...draft, alternative: plan, plan: newPlan(plant, garden, date) })
               }
             >
-              <option value="direct">Direct sow</option>
-              <option value="transplant">Transplant</option>
-              <option value="perennial_set">Perennial set</option>
-            </select>
-          </label>
-        </div>
+              Review growing plan
+            </button>
+          )}
+          <div className="pair">
+            <label>
+              Plant date
+              <input
+                type="date"
+                value={plan.start}
+                onChange={(e) => update({ ...draft, plan: { ...plan, start: e.target.value } })}
+              />
+            </label>
+            <label>
+              Planting method
+              <select
+                value={plan.method}
+                onChange={(e) =>
+                  update({
+                    ...draft,
+                    plan: suggestDates(
+                      plant,
+                      garden.hardinessZone,
+                      date,
+                      plantingMethodSchema.parse(e.target.value),
+                      garden.lastSpringFrost,
+                    ),
+                  })
+                }
+              >
+                <option value="direct">Direct sow</option>
+                <option value="transplant">Transplant</option>
+                <option value="perennial_set">Perennial set</option>
+              </select>
+            </label>
+          </div>
+        </>
       )}
       <div role="status" className="placement-feedback" data-condition={state}>
         {fill ? (
@@ -141,14 +161,22 @@ export function PlacementPanel({
           </strong>
         ) : (
           <>
-            <strong>{statusText[state]}</strong>
+            <strong>
+              {block
+                ? 'Reserved by Block ' + block + ' · Move this planting or change its dates.'
+                : statusText[state]}
+            </strong>
             {!!report.rotationWarnings.length && <small> · Rotation warning</small>}
           </>
         )}
       </div>
       {rotation}
       {!draft.move && !dates && (
-        <small>Check the plant date and harvest end in Placement options.</small>
+        <small>
+          {plan.growing
+            ? 'Choose planting and harvest or removal dates in your growing plan.'
+            : 'Check the plant date and harvest end in Placement options.'}
+        </small>
       )}
       <div className="row editor-actions">
         {!draft.move && !draft.copy && !fill && plan.method !== 'perennial_set' && (
@@ -164,6 +192,22 @@ export function PlacementPanel({
                 : 'Place with warning'}
         </button>
       </div>
+      {!draft.move && draft.alternative && (
+        <button
+          type="button"
+          onClick={() => update({ ...draft, plan: draft.alternative!, alternative: plan })}
+        >
+          {plan.growing ? 'Use basic dates' : 'Review growing plan'}
+        </button>
+      )}
+      {!draft.move && plan.growing && (
+        <GrowingPlan
+          plant={plant}
+          garden={garden}
+          plan={plan}
+          onChange={(plan) => update({ ...draft, plan })}
+        />
+      )}
       <details className="editor-options">
         <summary>Placement options</summary>
         <div className="editor-options-content">
@@ -235,7 +279,7 @@ export function PlacementPanel({
             <small>Step {metric ? '7.62 cm' : '3 in'}</small>
           </div>
           <small>{readout(point, metric)}</small>
-          {!draft.move && (
+          {!draft.move && (!plan.growing || plant.daysToMaturity || plan.growing.dates.harvest) && (
             <>
               <small>{plan.source}</small>
               <label>
@@ -243,7 +287,14 @@ export function PlacementPanel({
                 <input
                   type="date"
                   value={plan.end}
-                  onChange={(e) => update({ ...draft, plan: { ...plan, end: e.target.value } })}
+                  onChange={(e) =>
+                    update({
+                      ...draft,
+                      plan: plan.growing
+                        ? editStep(plan, 'clear', e.target.value)
+                        : { ...plan, end: e.target.value },
+                    })
+                  }
                 />
               </label>
               {!dates ? (
@@ -253,7 +304,8 @@ export function PlacementPanel({
                     : 'Choose a plant date and check the end date.'}
                 </p>
               ) : (
-                !plan.end && (
+                !plan.end &&
+                !plan.growing && (
                   <small>
                     Estimated end {dates.end} from days to maturity. Enter your own end date to
                     change it.

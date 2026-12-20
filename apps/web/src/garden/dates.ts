@@ -3,11 +3,18 @@ import type { Plant, PlantingMethod, Planting, Garden, Task } from '@sproutscout
 import { isoDateSchema } from '@sproutscout/shared';
 import type { CatalogPlant } from '../catalog-client.js';
 
-export type Schedule = { method: PlantingMethod; start: string; end: string; source: string };
+export type Schedule = {
+  growing?: import('@sproutscout/shared').GrowingSettings;
+  season?: string;
+  method: PlantingMethod;
+  start: string;
+  end: string;
+  source: string;
+};
 export function shiftDay(date: string, days: number) {
   return format(addDays(parseISO(date), days), 'yyyy-MM-dd');
 }
-function monthNumber(name: string | null | undefined) {
+export function monthNumber(name: string | null | undefined) {
   if (!name) return null;
   return (
     [
@@ -26,7 +33,7 @@ function monthNumber(name: string | null | undefined) {
     ].indexOf(name) + 1 || null
   );
 }
-function zoneWindows(plant: CatalogPlant, zone: string | null) {
+export function zoneWindows(plant: CatalogPlant, zone: string | null) {
   return plant.zoneCalendars?.[String(parseInt(zone ?? '', 10))] as
     Plant['zoneCalendars'][string] | undefined;
 }
@@ -153,7 +160,12 @@ export function planDates(plan: Schedule, plant: CatalogPlant) {
   if (!start.success) return null;
   const end = isoDateSchema.safeParse(
     plan.end ||
-      (plant.daysToMaturity ? shiftDay(start.data, Math.round(plant.daysToMaturity)) : null),
+      (plan.growing && plan.growing.dates.harvest
+        ? shiftDay(plan.growing.dates.harvest, 13)
+        : null) ||
+      (plant.daysToMaturity
+        ? shiftDay(start.data, Math.round(plant.daysToMaturity) + (plan.growing ? 13 : 0))
+        : null),
   );
   if (!end.success || end.data < start.data) return null;
   return { start: start.data, end: end.data };

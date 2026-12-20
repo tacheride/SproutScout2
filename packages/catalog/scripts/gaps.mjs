@@ -6,7 +6,7 @@ const readJson = async (path) => JSON.parse(await readFile(new URL(path, root), 
 const { plants, version } = await readJson('apps/web/public/catalog/catalog.json');
 const facts = await readJson('packages/catalog/data/reviewed-facts.json');
 const out = new URL('docs/plant-gaps/current/', root);
-const fields = Object.keys(plants[0]).filter(
+const fields = [...new Set(plants.flatMap(Object.keys))].filter(
   (k) => !['parentId', 'quality', 'fieldSources'].includes(k),
 );
 const missing = (v) => isGap(v) || (typeof v === 'object' && !Object.keys(v).length);

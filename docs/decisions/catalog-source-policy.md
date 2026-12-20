@@ -71,3 +71,5 @@ The current inventory lives under `docs/plant-gaps/current/`.
 See [catalog coverage](../catalog-coverage.md) for counts, unmapped fields, and
 the existing care-supplement contribution. The raw snapshot and its file list
 are documented in [data/source/README.md](../../data/source/README.md).
+
+See the [seed data review](../seed-review.md) for seed field provenance, local-only review, and release exclusions.

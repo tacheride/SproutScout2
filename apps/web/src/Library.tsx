@@ -1,3 +1,13 @@
+import { GrowingPlan } from './garden/GrowingPlan.js';
+import { newPlan, growingSteps } from './garden/growing.js';
+import { useGardenDate } from './garden/Timeline.js';
+import type { Schedule } from './garden/dates.js';
+import type { Garden } from '@sproutscout/shared';
+declare module '@tanstack/react-router' {
+  interface HistoryState {
+    growingPlan?: Schedule;
+  }
+}
 import { createPlantSearchIndex } from './plantSearch.js';
 import { flushSync } from 'react-dom';
 import { Link, useNavigate, useParams, useSearch } from '@tanstack/react-router';
@@ -25,6 +35,12 @@ import {
 
 import { CareEditor, fieldLabel } from './CareEditor.js';
 import { PlantArt } from './PlantArt.js';
+import {
+  formatGerminationDays,
+  formatGerminationTemperature,
+  formatPlantingDepth,
+  seedingMethodLabel,
+} from './seedDetails.js';
 import './library.css';
 
 const lightOptions = ['full', 'part_sun', 'part_shade', 'shade'];
@@ -427,6 +443,7 @@ function PlantDetails({ slug }: { slug: string }) {
   const zone =
     calendarZone ?? (filters.zone === 'all' ? defaultZone : (filters.zone ?? defaultZone));
   const [choosingBed, setChoosingBed] = useState(false);
+  const garden = useSyncedRows('gardens')?.find((g) => !g.deletedAt);
   const [detail, setDetail] = useState<Awaited<ReturnType<typeof loadCatalogPlant>> | null>(null);
   const [error, setError] = useState(false);
   const [field, setField] = useState<CareField>('spacingCm');
@@ -471,6 +488,33 @@ function PlantDetails({ slug }: { slug: string }) {
   const plant = resolvePlants([detail.plant], plantOverrides)[0]!;
   const missing = missingPlacement(plant);
   const calendar = detail.plant.zoneCalendars[zone];
+  const seedFields = [
+    {
+      key: 'daysToGermination',
+      label: 'Days to germination',
+      value: plant.daysToGermination && formatGerminationDays(plant.daysToGermination),
+    },
+    {
+      key: 'plantingDepthCm',
+      label: 'Seed depth',
+      value: plant.plantingDepthCm && formatPlantingDepth(plant.plantingDepthCm),
+    },
+    {
+      key: 'germinationTemperatureC',
+      label: 'Germination temperature',
+      value:
+        plant.germinationTemperatureC &&
+        formatGerminationTemperature(plant.germinationTemperatureC),
+    },
+    {
+      key: 'seedingMethod',
+      label: 'Planting method',
+      value: plant.seedingMethod && seedingMethodLabel[plant.seedingMethod],
+    },
+    { key: 'growthHabit', label: 'Growth habit', value: plant.growthHabit },
+    { key: 'heatTolerant', label: 'Heat tolerant', value: plant.heatTolerant },
+    { key: 'coldTolerant', label: 'Cold tolerant', value: plant.coldTolerant },
+  ].filter(({ value }) => value !== undefined && value !== null);
   const labels = {
     indoorSow: 'Sow indoors',
     transplant: 'Transplant',
@@ -527,10 +571,18 @@ function PlantDetails({ slug }: { slug: string }) {
           {plant.botanicalName && <p className="plant-botanical">{plant.botanicalName}</p>}
         </div>
       </div>
-      {missing.length === 0 && (
-        <Button type="button" className="library-plant-action" onClick={() => setChoosingBed(true)}>
-          <Plus size={19} aria-hidden="true" /> Plant in a bed
-        </Button>
+      {garden ? (
+        <LibraryPlan key={slug} plant={plant} garden={garden} />
+      ) : (
+        missing.length === 0 && (
+          <Button
+            type="button"
+            className="library-plant-action"
+            onClick={() => setChoosingBed(true)}
+          >
+            <Plus size={19} aria-hidden="true" /> Plant in a bed
+          </Button>
+        )
       )}
       {choosingBed && <BedChooser plant={plant} onClose={() => setChoosingBed(false)} />}
       {missing.length > 0 && (
@@ -565,6 +617,34 @@ function PlantDetails({ slug }: { slug: string }) {
                 <Chip tone={quality === 'not_listed' ? 'neutral' : 'success'}>
                   {categoryLabel(quality)}
                 </Chip>
+              </Card>
+            );
+          })}
+          {seedFields.map(({ key, label, value: formatted }) => {
+            const { value, quality } = displayValue(key, formatted);
+            const sources = detail.plant.fieldSources?.[key] ?? [];
+            return (
+              <Card key={key} className="plant-detail-field">
+                <small>{label}</small>
+                <strong>{value}</strong>
+                <Chip tone={quality === 'not_listed' ? 'neutral' : 'success'}>
+                  {categoryLabel(quality)}
+                </Chip>
+                {sources.map((source, index) => {
+                  const hostname = new URL(source).hostname;
+                  return (
+                    <small key={source} className="plant-field-source">
+                      <a
+                        href={source}
+                        target="_blank"
+                        rel="noreferrer"
+                        aria-label={`${label} source ${index + 1} from ${hostname}`}
+                      >
+                        {hostname}
+                      </a>
+                    </small>
+                  );
+                })}
               </Card>
             );
           })}
@@ -633,7 +713,46 @@ function PlantDetails({ slug }: { slug: string }) {
   );
 }
 
-function BedChooser({ plant, onClose }: { plant: CatalogPlant; onClose: () => void }) {
+function LibraryPlan({ plant, garden }: { plant: CatalogPlant; garden: Garden }) {
+  const day = useGardenDate(garden);
+  const [draft, setDraft] = useState<Schedule>();
+  const plan = draft ?? newPlan(plant, garden, day);
+  const [review, setReview] = useState(false);
+  return (
+    <section className="library-growing">
+      <h2>Growing plan</h2>
+      <p>
+        {garden.hardinessZone ? 'Zone ' + garden.hardinessZone + ' · ' : ''}
+        {garden.lastSpringFrost
+          ? 'Last spring frost ' + garden.lastSpringFrost
+          : 'Last spring frost not set'}
+      </p>
+      <GrowingPlan {...{ plan, plant, garden }} onChange={setDraft} />
+      {plant.spacingCm ? (
+        <Button
+          type="button"
+          className="library-plant-action"
+          disabled={!!growingSteps(plan, plant, garden).error}
+          onClick={() => setReview(true)}
+        >
+          Review planting <ChevronRight size={19} />
+        </Button>
+      ) : (
+        <p>Add spacing in plant care to place this plant on the map.</p>
+      )}
+      {review && <BedChooser plant={plant} plan={plan} onClose={() => setReview(false)} />}
+    </section>
+  );
+}
+function BedChooser({
+  plant,
+  onClose,
+  plan,
+}: {
+  plant: CatalogPlant;
+  onClose: () => void;
+  plan?: Schedule;
+}) {
   const gardens = useSyncedRows('gardens');
   const areas = useSyncedRows('areas');
   const garden = gardens?.find((row) => !row.deletedAt);
@@ -670,7 +789,10 @@ function BedChooser({ plant, onClose }: { plant: CatalogPlant; onClose: () => vo
           <X aria-hidden="true" size={19} />
         </button>
       </div>
-      <p>Plant {plant.commonName}</p>
+      <p>
+        Plant {plant.commonName}
+        {plan && ' · ' + plan.start}
+      </p>
       {!gardens || !areas ? (
         <p role="status">Loading beds…</p>
       ) : beds.length ? (
@@ -682,6 +804,7 @@ function BedChooser({ plant, onClose }: { plant: CatalogPlant; onClose: () => vo
                 to="/garden/area/$id"
                 params={{ id: bed.id }}
                 search={{ plant: plant.slug }}
+                state={plan ? { growingPlan: plan } : {}}
               >
                 {bed.name} <ChevronRight size={18} aria-hidden="true" />
               </Link>

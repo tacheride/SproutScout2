@@ -3265,5 +3265,23 @@
     "value": true,
     "quality": "derived",
     "url": "https://www.theseedcollection.com.au/lettuce-australian-yellow-leaf"
+  },
+  {
+    "slug": "chioggia-beet",
+    "varietyId": "135",
+    "botanicalName": "Beta vulgaris",
+    "field": "rowSpacingCm",
+    "value": 30.48,
+    "quality": "derived",
+    "url": "https://plants.windrivergreens.com/root-vegetable/chioggia-beet"
+  },
+  {
+    "slug": "french-breakfast-radish",
+    "varietyId": "133",
+    "botanicalName": "Raphanus sativus",
+    "field": "rowSpacingCm",
+    "value": 15.24,
+    "quality": "derived",
+    "url": "https://plants.windrivergreens.com/root-vegetable/french-breakfast-radish"
   }
 ]

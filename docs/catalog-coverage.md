@@ -1,6 +1,6 @@
 # Plant catalog coverage
 
-Generated from the owner-supplied snapshot, GardenTrack core crops and reviewed facts on 2026-12-16.
+Generated from the owner-supplied snapshot, GardenTrack core crops and reviewed facts on 2026-12-19.
 This report describes SproutScout's normalized fields, not every column in the
 source CSVs. Source text is not treated as fact unless it maps unambiguously.
 
@@ -39,9 +39,16 @@ the cited additions in `packages/catalog/data/reviewed-facts.json` where primary
 | Life cycle | life_cycle | 1972 (100.0%) | 465 | 1357 | 150 | 0 |
 | Plant height | plant_height | 1833 (93.0%) | 0 | 0 | 1833 | 139 |
 | Plant spacing | plant_spacing | 1743 (88.4%) | 0 | 0 | 1743 | 229 |
-| Row spacing | reviewed supplement | 450 (22.8%) | 0 | 0 | 450 | 1522 |
+| Row spacing | reviewed supplement | 452 (22.9%) | 0 | 0 | 452 | 1520 |
 | Container suitability | is_container_friendly | 1288 (65.3%) | 0 | 1288 | 0 | 684 |
 | Days to maturity | days_to_harvest | 1584 (80.3%) | 0 | 336 | 1248 | 388 |
+| Germination days | days_to_germination | 1601 (81.2%) | 0 | 1601 | 0 | 371 |
+| Seed depth | sowing_method | 213 (10.8%) | 0 | 0 | 213 | 1759 |
+| Germination temperature | sowing_method | 2 (0.1%) | 0 | 0 | 2 | 1970 |
+| Seeding method | sowing_method | 1273 (64.6%) | 0 | 0 | 1273 | 699 |
+| Growth habit | description | 45 (2.3%) | 0 | 45 | 0 | 1927 |
+| Heat tolerance | explicit wording | 34 (1.7%) | 0 | 34 | 0 | 1938 |
+| Cold tolerance | explicit wording | 6 (0.3%) | 0 | 6 | 0 | 1966 |
 | Sun | sun_requirement | 1303 (66.1%) | 770 | 533 | 0 | 669 |
 | Sun source detail | sun_requirement | 1972 (100.0%) | 0 | 1972 | 0 | 0 |
 | Water needs | water_requirement + care-overrides.csv | 1200 (60.9%) | 727 | 451 | 22 | 772 |
@@ -62,14 +69,14 @@ Counts show records with non-missing normalized values. Category classification
 is the catalog's normalized category, including unknown where source text did
 not support a safe mapping.
 
-| Category | Records | Scientific name | Family | SproutScout category | Life cycle | Plant height | Plant spacing | Row spacing | Container suitability | Days to maturity | Sun | Sun source detail | Water needs | Water source detail | Soil type | Soil pH | Frost tolerance | Indoor sow timing | Direct sow timing | Transplant timing | Minimum USDA zone | Maximum USDA zone | Zone calendars |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| cool_season | 150 | 150 | 150 | 150 | 150 | 138 | 143 | 26 | 136 | 147 | 45 | 150 | 33 | 150 | 150 | 143 | 11 | 36 | 6 | 0 | 150 | 150 | 150 |
-| flower | 664 | 664 | 663 | 664 | 664 | 651 | 592 | 5 | 233 | 533 | 439 | 664 | 410 | 617 | 663 | 318 | 111 | 417 | 169 | 102 | 664 | 664 | 663 |
-| herb | 116 | 116 | 116 | 116 | 116 | 112 | 114 | 24 | 65 | 115 | 99 | 116 | 99 | 114 | 116 | 81 | 70 | 82 | 18 | 6 | 116 | 116 | 116 |
-| perennial | 440 | 440 | 440 | 440 | 440 | 423 | 361 | 134 | 419 | 216 | 269 | 440 | 299 | 438 | 440 | 421 | 149 | 111 | 5 | 48 | 440 | 440 | 359 |
-| unknown | 35 | 35 | 35 | 0 | 35 | 34 | 19 | 1 | 32 | 7 | 11 | 35 | 32 | 35 | 34 | 32 | 1 | 3 | 1 | 0 | 35 | 35 | 35 |
-| warm_season | 567 | 567 | 566 | 567 | 567 | 475 | 514 | 260 | 403 | 566 | 440 | 567 | 327 | 565 | 559 | 440 | 244 | 232 | 69 | 87 | 567 | 567 | 566 |
+| Category | Records | Scientific name | Family | SproutScout category | Life cycle | Plant height | Plant spacing | Row spacing | Container suitability | Days to maturity | Germination days | Seed depth | Germination temperature | Seeding method | Growth habit | Heat tolerance | Cold tolerance | Sun | Sun source detail | Water needs | Water source detail | Soil type | Soil pH | Frost tolerance | Indoor sow timing | Direct sow timing | Transplant timing | Minimum USDA zone | Maximum USDA zone | Zone calendars |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| cool_season | 150 | 150 | 150 | 150 | 150 | 138 | 143 | 26 | 136 | 147 | 146 | 44 | 0 | 133 | 0 | 15 | 1 | 45 | 150 | 33 | 150 | 150 | 143 | 11 | 36 | 6 | 0 | 150 | 150 | 150 |
+| flower | 664 | 664 | 663 | 664 | 664 | 651 | 592 | 5 | 233 | 533 | 487 | 16 | 1 | 443 | 0 | 4 | 0 | 439 | 664 | 410 | 617 | 663 | 318 | 111 | 417 | 169 | 102 | 664 | 664 | 663 |
+| herb | 116 | 116 | 116 | 116 | 116 | 112 | 114 | 24 | 65 | 115 | 113 | 0 | 0 | 78 | 0 | 0 | 0 | 99 | 116 | 99 | 114 | 116 | 81 | 70 | 82 | 18 | 6 | 116 | 116 | 116 |
+| perennial | 440 | 440 | 440 | 440 | 440 | 423 | 361 | 134 | 419 | 216 | 277 | 2 | 0 | 117 | 0 | 3 | 1 | 269 | 440 | 299 | 438 | 440 | 421 | 149 | 111 | 5 | 48 | 440 | 440 | 359 |
+| unknown | 35 | 35 | 35 | 0 | 35 | 34 | 19 | 1 | 32 | 7 | 31 | 0 | 0 | 3 | 0 | 0 | 0 | 11 | 35 | 32 | 35 | 34 | 32 | 1 | 3 | 1 | 0 | 35 | 35 | 35 |
+| warm_season | 567 | 567 | 566 | 567 | 567 | 475 | 514 | 262 | 403 | 566 | 547 | 151 | 1 | 499 | 45 | 12 | 4 | 440 | 567 | 327 | 565 | 559 | 440 | 244 | 232 | 69 | 87 | 567 | 567 | 566 |
 
 ## Existing care supplements
 
@@ -154,7 +161,7 @@ variety rows; species without varieties use the species record itself.
 | Herb (Cucumis sativus) | 29 | 29/29 | 29/29 | 29/29 | 29/29 | 29/29 | 29/29 | 29/29 | 29/29 | 29/29 |
 | Flower (Eustoma grandiflorum) | 25 | 25/25 | 25/25 | 24/25 | 0/25 | 25/25 | 25/25 | 5/25 | 0/25 | 25/25 |
 | Allium (Allium cepa) | 22 | 22/22 | 22/22 | 21/22 | 2/22 | 22/22 | 22/22 | 2/22 | 0/22 | 22/22 |
-| Root Vegetable (Raphanus sativus) | 22 | 22/22 | 22/22 | 15/22 | 2/22 | 22/22 | 22/22 | 0/22 | 0/22 | 22/22 |
+| Root Vegetable (Raphanus sativus) | 22 | 22/22 | 22/22 | 15/22 | 3/22 | 22/22 | 22/22 | 0/22 | 0/22 | 22/22 |
 | Root Vegetable (Lathyrus odoratus) | 21 | 21/21 | 21/21 | 21/21 | 0/21 | 20/21 | 21/21 | 3/21 | 0/21 | 21/21 |
 | Flower (Callistephus chinensis) | 19 | 19/19 | 19/19 | 13/19 | 0/19 | 19/19 | 19/19 | 0/19 | 0/19 | 19/19 |
 | Flower (Cosmos bipinnatus) | 17 | 17/17 | 17/17 | 17/17 | 0/17 | 16/17 | 17/17 | 17/17 | 17/17 | 17/17 |
@@ -174,7 +181,7 @@ variety rows; species without varieties use the species record itself.
 | Herb (Petroselinum crispum) | 9 | 9/9 | 9/9 | 9/9 | 1/9 | 9/9 | 9/9 | 9/9 | 9/9 | 9/9 |
 | Berry (Vaccinium corymbosum) | 8 | 8/8 | 8/8 | 8/8 | 8/8 | 3/8 | 8/8 | 8/8 | 8/8 | 8/8 |
 | Flower (Tagetes erecta) | 8 | 8/8 | 8/8 | 8/8 | 0/8 | 7/8 | 8/8 | 8/8 | 8/8 | 8/8 |
-| Root Vegetable (Beta vulgaris) | 8 | 8/8 | 8/8 | 6/8 | 0/8 | 8/8 | 8/8 | 0/8 | 0/8 | 8/8 |
+| Root Vegetable (Beta vulgaris) | 8 | 8/8 | 8/8 | 6/8 | 1/8 | 8/8 | 8/8 | 0/8 | 0/8 | 8/8 |
 | Allium (Allium fistulosum) | 7 | 7/7 | 7/7 | 7/7 | 7/7 | 7/7 | 7/7 | 7/7 | 7/7 | 7/7 |
 | Allium (Allium porrum) | 7 | 7/7 | 7/7 | 3/7 | 0/7 | 7/7 | 7/7 | 0/7 | 0/7 | 7/7 |
 | Bean (Phaseolus lunatus) | 7 | 7/7 | 7/7 | 7/7 | 7/7 | 7/7 | 7/7 | 7/7 | 7/7 | 7/7 |

@@ -1,6 +1,6 @@
 # Plant catalog gaps
 
-Catalog 2026.12.15-bedae2dc7357 contains 2581 plants. The reviewed supplement fills 363 fields across 246 plants. 20936 gaps remain.
+Catalog 2026.12.15-ed82319773ce contains 2581 plants. The reviewed supplement fills 365 fields across 248 plants. 35827 gaps remain.
 
 The companion plants.jsonl lists every plant by slug. Report a proposed value, matching slug, field, source URL and supporting evidence. Leave uncertain or inapplicable methods empty. Species can be intentionally sparse. A missing parent is flagged separately. Empty source lists and zone calendars each count as one gap. Personal overrides are excluded.
 
@@ -11,7 +11,7 @@ Distances use centimeters. Indoor sowing uses weeks before the last spring frost
 | transplantDaysAfterLastFrost   |     95 |                 1729 |                581 |          2310 |
 | sowDirectDaysRelativeLastFrost |     50 |                 1704 |                571 |          2275 |
 | containerFriendly              |     44 |                  684 |                601 |          1285 |
-| rowSpacingCm                   |     27 |                 1522 |                534 |          2056 |
+| rowSpacingCm                   |     29 |                 1520 |                534 |          2054 |
 | soilPh                         |     19 |                  537 |                521 |          1058 |
 | family                         |     17 |                    2 |                 38 |            40 |
 | sowIndoorWeeksBeforeFrost      |     15 |                 1091 |                579 |          1670 |
@@ -28,6 +28,13 @@ Distances use centimeters. Indoor sowing uses weeks before the last spring frost
 | sun                            |      4 |                  669 |                470 |          1139 |
 | waterNeeds                     |      3 |                  772 |                475 |          1247 |
 | category                       |      1 |                   35 |                 71 |           106 |
+| germinationTemperatureC        |      0 |                 1970 |                609 |          2579 |
+| coldTolerant                   |      0 |                 1966 |                609 |          2575 |
+| heatTolerant                   |      0 |                 1938 |                609 |          2547 |
+| growthHabit                    |      0 |                 1927 |                609 |          2536 |
+| plantingDepthCm                |      0 |                 1759 |                609 |          2368 |
+| seedingMethod                  |      0 |                  699 |                609 |          1308 |
+| daysToGermination              |      0 |                  371 |                609 |           980 |
 | zoneCalendars                  |      0 |                   83 |                609 |           692 |
 | sources                        |      0 |                    0 |                 13 |            13 |
 | slug                           |      0 |                    0 |                  0 |             0 |

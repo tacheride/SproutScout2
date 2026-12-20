@@ -1,3 +1,7 @@
+import { GrowingPlan } from './GrowingPlan.js';
+import { fromPlanting, growingSteps } from './growing.js';
+import { plantingDates } from './growingTasks.js';
+import { planDates, type Schedule } from './dates.js';
 import { SunHint } from './SunHint.js';
 import { useId, useMemo, useState, type FocusEvent } from 'react';
 import { Link } from '@tanstack/react-router';
@@ -21,6 +25,7 @@ export interface Inspection {
 }
 
 interface InspectorProps {
+  garden: import('@sproutscout/shared').Garden;
   exposure: Sun;
   marker: Marker;
   rotation: React.ReactNode;
@@ -154,6 +159,7 @@ function Nearby({ label, neighbors }: { label: string; neighbors: Neighbor[] }) 
 }
 
 function InspectorSheet({
+  garden,
   marker,
   exposure,
   feedback,
@@ -165,6 +171,7 @@ function InspectorSheet({
   onMove,
   patch,
 }: InspectorProps) {
+  const [draft, setDraft] = useState<Schedule>();
   const [height, setHeight] = useState(0);
   const [quantity, setQuantity] = useState<string | null>(null);
   const [notes, setNotes] = useState<string | null>(null);
@@ -286,10 +293,34 @@ function InspectorSheet({
           <>
             <section className="inspector-section inspector-edit">
               <h3>Planting details</h3>
+              {(row.sowDate || row.transplantDate) &&
+                (draft ? (
+                  <>
+                    <GrowingPlan {...{ garden, plant }} plan={draft} onChange={setDraft} />
+                    <button
+                      disabled={
+                        !planDates(draft, plant) || !!growingSteps(draft, plant, garden).error
+                      }
+                      onClick={() =>
+                        void patch(plantingDates(draft, plant, garden))
+                          .then(() => setDraft(undefined))
+                          .catch(() => setError('Check your plan and try again.'))
+                      }
+                    >
+                      Review changes
+                    </button>
+                    <button onClick={() => setDraft(undefined)}>Close plan</button>
+                  </>
+                ) : (
+                  <button onClick={() => setDraft(fromPlanting(row, plant, garden))}>
+                    Review growing plan
+                  </button>
+                ))}
               <div className="inspector-method-row">
                 <label>
                   Method
                   <select
+                    disabled={!!row.growing}
                     value={row.method}
                     onChange={(event) =>
                       void save({ method: plantingMethodSchema.parse(event.currentTarget.value) })
@@ -330,16 +361,18 @@ function InspectorSheet({
                   }}
                 />
               </label>
-              {dateKeys.map((field) => (
-                <DateEditor
-                  key={field}
-                  label={dateFields[field]}
-                  date={row[field]}
-                  onChange={(value) => {
-                    if (value !== row[field]) void save({ [field]: value });
-                  }}
-                />
-              ))}
+              {dateKeys
+                .filter((key) => !row.growing || (key === 'removeDate' && !!row.harvestStart))
+                .map((field) => (
+                  <DateEditor
+                    key={field}
+                    label={dateFields[field]}
+                    date={row[field]}
+                    onChange={(value) => {
+                      if (value !== row[field]) void save({ [field]: value });
+                    }}
+                  />
+                ))}
             </section>
             {marker.hints.length > 0 && (
               <section className="inspector-section">

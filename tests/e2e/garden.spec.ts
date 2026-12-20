@@ -191,6 +191,8 @@ async function choosePlant(page: Page, name: string) {
     .getByRole('button', { name: 'Choose ' + name, exact: true })
     .first()
     .click();
+  // Preserve coverage of the original quick placement and legacy schedule path.
+  await page.getByRole('button', { name: 'Use basic dates' }).click();
 }
 async function datesForTest(page: Page) {
   await page.getByLabel('Plant date', { exact: true }).fill('2026-05-01');

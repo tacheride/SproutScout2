@@ -37,7 +37,7 @@ export type GeneratedTaskCreate = Omit<Task, 'id' | 'createdAt' | 'updatedAt' | 
   plantingId: Planting['id'];
   areaId: Planting['areaId'];
   source: 'generated';
-  type: TaskRule;
+  type: Task['type'];
   ruleKey: string;
 };
 
@@ -196,6 +196,17 @@ export function generateTasks({
     }
   }
 
+  return reconcileTasks({ planting, garden, year, existingTasks }, candidates, missingData);
+}
+
+export function reconcileTasks(
+  { planting, garden, year, existingTasks }: Omit<GenerateTasksInput, 'plant'>,
+  candidates: Map<string, GeneratedTaskCreate>,
+  missingData: TaskMissingData[] = [],
+  planned = false,
+): GeneratedTaskDiff {
+  const inspectionKey = 'inspect:' + String(year).padStart(4, '0');
+  const removed = planting.deletedAt !== null || planting.status === 'removed';
   const update: GeneratedTaskUpdate[] = [];
   const remove: Task['id'][] = [];
   const matched = new Set<string>();
@@ -212,7 +223,7 @@ export function generateTasks({
     }
     const candidate = candidates.get(key);
     if (candidate) matched.add(key);
-    if (task.completedAt !== null || task.userEdited) continue;
+    if (task.completedAt !== null || task.userEdited || (planned && task.snoozedUntil)) continue;
     if (candidate) {
       const patch: GeneratedTaskUpdate['patch'] = {};
       if (task.areaId !== candidate.areaId) patch.areaId = candidate.areaId;
@@ -222,6 +233,7 @@ export function generateTasks({
       if (task.notes !== candidate.notes) patch.notes = candidate.notes;
       if (Object.keys(patch).length > 0) update.push({ id: task.id, patch });
     } else if (
+      (planned && /^(check_germination|support|care:\d+|custom\d+)$/.test(key)) ||
       (key !== 'inspect' && Object.hasOwn(titles, key)) ||
       key === inspectionKey ||
       (removed && (key === 'inspect' || /^inspect:\d{4}$/.test(key)))

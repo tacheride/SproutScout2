@@ -1,9 +1,7 @@
 import { z } from 'zod';
 
-export const ulidSchema = z
-  .string()
-  .regex(/^[0-7][0-9A-HJKMNP-TV-Z]{25}$/)
-  .brand<'Ulid'>();
+const ulidStringSchema = z.string().regex(/^[0-7][0-9A-HJKMNP-TV-Z]{25}$/);
+export const ulidSchema = ulidStringSchema.brand<'Ulid'>();
 export const isoDateSchema = z.iso.date().brand<'IsoDate'>();
 export const monthDaySchema = z
   .string()
@@ -137,6 +135,46 @@ export const gardenSchema = syncedBaseSchema.extend({
   frostAlertThresholdC: z.number().finite(),
 });
 
+const blockAssignmentSchema = z.object({
+  planId: z.string().min(1),
+  shift: z.number().int(),
+  plantingIds: z.array(ulidStringSchema).length(3),
+});
+
+export const gardenBlocksSchema = z
+  .object({
+    widths: z.array(z.number().positive()).min(1).max(4),
+    seasons: z.record(z.string().regex(/^\d{4}$/), z.array(blockAssignmentSchema.nullable())),
+  })
+  .superRefine(({ widths, seasons }, context) => {
+    const plantingIds = new Set<string>();
+    for (const [year, assignments] of Object.entries(seasons)) {
+      if (assignments.length !== widths.length) {
+        context.addIssue({
+          code: 'custom',
+          path: ['seasons', year],
+          message: 'Each season needs an assignment slot for every block.',
+        });
+      }
+      for (const [blockIndex, assignment] of assignments.entries()) {
+        if (!assignment) continue;
+        for (const [plantingIndex, id] of assignment.plantingIds.entries()) {
+          if (plantingIds.has(id)) {
+            context.addIssue({
+              code: 'custom',
+              path: ['seasons', year, blockIndex, 'plantingIds', plantingIndex],
+              message: 'Each planting can belong to only one block assignment in an area.',
+            });
+          }
+          plantingIds.add(id);
+        }
+      }
+    }
+  });
+
+export type BlockAssignment = z.infer<typeof blockAssignmentSchema>;
+export type GardenBlocks = z.infer<typeof gardenBlocksSchema>;
+
 export const areaSchema = syncedBaseSchema
   .extend({
     gardenId: ulidSchema,
@@ -153,6 +191,7 @@ export const areaSchema = syncedBaseSchema
     rotationDeg: z.number().finite(),
     sun: sunSchema,
     notes: nullableString,
+    blocks: gardenBlocksSchema.nullish(),
   })
   .superRefine((area, context) => {
     if (
@@ -196,7 +235,23 @@ export const zoneCalendarSchema = z.object({
   harvest: monthWindowSchema.nullable(),
 });
 
+function orderedRange(value: z.ZodNumber) {
+  return z
+    .object({ min: value, max: value })
+    .refine(({ min, max }) => min <= max, 'Inverted range');
+}
+export const germinationDaysSchema = orderedRange(z.number().int().positive().max(365));
+export const seedFields = z.object({
+  daysToGermination: germinationDaysSchema,
+  plantingDepthCm: orderedRange(z.number().nonnegative().max(30)),
+  germinationTemperatureC: orderedRange(z.number().min(-10).max(60)),
+  seedingMethod: z.enum(['direct', 'transplant', 'either']),
+  growthHabit: z.enum(['Bush', 'Pole', 'Vining', 'Indeterminate', 'Determinate']),
+  heatTolerant: z.boolean(),
+  coldTolerant: z.boolean(),
+});
 export const plantSchema = z.object({
+  ...seedFields.partial().shape,
   slug: z.string().min(1),
   kind: plantKindSchema,
   parentId: z.string().min(1).nullable(),
@@ -286,6 +341,27 @@ export const plantOverrideSchema = syncedBaseSchema
     path: ['value'],
   });
 
+const growingStepKeySchema = z
+  .string()
+  .regex(
+    /^(?:seed_start|check_germination|bed_prep|harden_off|plant|support|care|harvest|clear|inspect|custom\d+)$/,
+  );
+
+export const growingSettingsSchema = z.object({
+  mode: z.enum(['seed', 'buy', 'direct', 'perennial']),
+  dates: z.record(growingStepKeySchema, z.iso.date()),
+  skipped: z.array(growingStepKeySchema),
+  extra: z.array(
+    z.object({
+      title: z.string().refine((title) => title.trim().length > 0, 'Enter a task title.'),
+      date: z.iso.date(),
+    }),
+  ),
+  seedLead: z.number().int().nonnegative().nullable(),
+  germinationDays: germinationDaysSchema.optional(),
+});
+export type GrowingSettings = z.infer<typeof growingSettingsSchema>;
+
 export const plantingSchema = syncedBaseSchema
   .extend({
     areaId: ulidSchema,
@@ -307,6 +383,7 @@ export const plantingSchema = syncedBaseSchema
     status: plantingStatusSchema,
     successionGroupId: ulidSchema.nullable(),
     notes: nullableString,
+    growing: growingSettingsSchema.nullish(),
   })
   .superRefine((planting, context) => {
     const hasPoint = planting.xCm !== null && planting.yCm !== null;

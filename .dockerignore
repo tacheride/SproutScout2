@@ -11,3 +11,5 @@ playwright-report
 !/data/source/
 apps/web/public/catalog
 *.log
+docs/ST_data/
+compose.override.yml

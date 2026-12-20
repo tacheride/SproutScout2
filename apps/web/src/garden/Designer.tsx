@@ -1,3 +1,8 @@
+import { lazy, Suspense } from 'react';
+import { memberships, reservations, reserved } from './blockGeometry.js';
+import { plantingDates } from './growingTasks.js';
+import { growingSteps, newPlan, movePlan } from './growing.js';
+import { useLocation } from '@tanstack/react-router';
 import { Succession } from './Succession.js';
 import { bedFill, proposeSuccession } from '@sproutscout/core';
 import { Inspector } from './Inspector.js';
@@ -22,6 +27,7 @@ import { HistoryTools } from './history.js';
 import { planDates, suggestDates } from './dates.js';
 import './editor.css';
 
+const GardenBlocks = lazy(() => import('./GardenBlocks.js'));
 const emptyPreview: { point: Point; valid: boolean }[] = [];
 const emptyRegion: Point[] = [];
 type Props = { id: string; garden: Garden; metric: boolean };
@@ -44,6 +50,9 @@ function Editor({ area, garden, metric }: { area: Area; garden: Garden; metric: 
   const date = useGardenDate(garden);
   const bed = useBed(area, date, garden);
   const navigate = useNavigate({ from: '/garden/area/$id' });
+  // Keep the incoming draft while the router clears the placement query.
+  const incoming = useLocation({ select: (l) => l.state.growingPlan });
+  const [requestedPlan] = useState(incoming);
   const requestedPlant = useSearch({ from: '/garden/area/$id', select: (search) => search.plant });
   const [selected, select] = useState<string | null>(() =>
     new URLSearchParams(window.location.search).get('planting'),
@@ -54,35 +63,60 @@ function Editor({ area, garden, metric }: { area: Area; garden: Garden; metric: 
   const map = useRef<HTMLDivElement>(null);
   const { w, h } = dimensions(area);
   const shape = useMemo(() => shapeOf(area), [area]);
+  const [blocks, setBlocks] = useState<{ year: number; index: number } | null>(null);
+  const members = useMemo(() => memberships(area), [area]);
+  const booked = useMemo(() => reservations(area, bed.rows ?? []), [area, bed.rows]);
   const series = draft?.series;
   const planning = series !== undefined;
   const { proposal, error } = useMemo(() => {
     if (!series || !draft) return { proposal: [], error: '' };
     const { plant } = draft;
     try {
-      return {
-        proposal: proposeSuccession({
-          ...series,
-          area: shape,
-          others: bed.neighbors,
-          relations: bed.relations,
-          lastSpringFrost: garden.lastSpringFrost,
-          firstFallFrost: garden.firstFallFrost,
-          plant: {
-            ...plant,
-            frostTolerant: typeof plant.frostTolerant === 'boolean' ? plant.frostTolerant : null,
-            ...(typeof plant.harvestWindowDays === 'number'
+      const proposal = proposeSuccession({
+        ...series,
+        area: shape,
+        others: bed.neighbors,
+        relations: bed.relations,
+        lastSpringFrost: garden.lastSpringFrost,
+        firstFallFrost: garden.firstFallFrost,
+        plant: {
+          ...plant,
+          frostTolerant: typeof plant.frostTolerant === 'boolean' ? plant.frostTolerant : null,
+          ...(draft.plan.growing
+            ? { harvestWindowDays: 13 }
+            : typeof plant.harvestWindowDays === 'number'
               ? { harvestWindowDays: plant.harvestWindowDays }
               : {}),
-          },
-        }),
-        error: '',
-      };
+        },
+      });
+      if (
+        proposal.some(
+          (r) => r.point && reserved(area, booked, r.point, (plant.spacingCm ?? 0) / 2, r),
+        )
+      )
+        return {
+          proposal: [],
+          error:
+            'One or more rounds overlap a Garden Block. Choose different dates or a different bed.',
+        };
+      if (draft.plan.growing) {
+        for (const round of proposal) {
+          const plan = movePlan(draft.plan, plant, garden, round.start);
+          const issue = growingSteps(plan, plant, garden).error;
+          if (issue || plan.growing?.dates.harvest || plan.end)
+            return {
+              proposal: [],
+              error: issue || 'Use suggested harvest and end dates for succession rounds.',
+            };
+        }
+      }
+      return { proposal, error: '' };
     } catch (e) {
       return { proposal: [], error: e instanceof Error ? e.message : 'Check planting dates.' };
     }
-  }, [series, draft, shape, bed.neighbors, bed.relations, garden]);
+  }, [series, draft, shape, bed.neighbors, bed.relations, garden, area, booked]);
   const active = bed.markers.find((m) => m.row.id === selected);
+  const member = selected ? members.get(selected) : undefined;
   const rotationYear = Number(date.slice(0, 4));
   const history = new Map<string, (typeof bed.markers)[number]>();
   const warnings = bed.markers.filter(
@@ -147,10 +181,17 @@ function Editor({ area, garden, metric }: { area: Area; garden: Garden; metric: 
       update({
         plant,
         point: { x: w / 2, y: h / 2 },
-        plan: suggestDates(plant, garden.hardinessZone, date, method, garden.lastSpringFrost),
+        plan: (requestedPlant === plant.slug && requestedPlan) || newPlan(plant, garden, date),
+        alternative: suggestDates(
+          plant,
+          garden.hardinessZone,
+          date,
+          method,
+          garden.lastSpringFrost,
+        ),
       });
     },
-    [date, garden.hardinessZone, garden.lastSpringFrost, h, w],
+    [date, garden, h, w, requestedPlan, requestedPlant],
   );
   useEffect(() => {
     if (!requestedPlant || bed.loading || bed.failed) return;
@@ -169,6 +210,7 @@ function Editor({ area, garden, metric }: { area: Area; garden: Garden; metric: 
   const [snapEnabled, snapToggle] = useState(true);
   const [dragging, drag] = useState(false);
   function startEdit(id: string, copy = false) {
+    if (members.has(id)) return;
     const marker = bed.markers.find((m) => m.row.id === id);
     if (!marker) return;
     const { row, point, plant } = marker;
@@ -186,6 +228,13 @@ function Editor({ area, garden, metric }: { area: Area; garden: Garden; metric: 
         end: range?.end ?? '',
         method: row.method,
         source: 'Copied from this planting',
+        ...(row.growing
+          ? {
+              growing: row.growing,
+              season: range?.start.slice(0, 4) ?? date.slice(0, 4),
+              end: row.growing.dates.clear ?? '',
+            }
+          : {}),
       },
     });
   }
@@ -199,6 +248,7 @@ function Editor({ area, garden, metric }: { area: Area; garden: Garden; metric: 
     update(null);
   }
   function remove(id: string) {
+    if (members.has(id)) return;
     void change('Plant removed', [
       { table: 'plantings', id, patch: { deletedAt: new Date().toISOString() } },
     ]);
@@ -210,8 +260,9 @@ function Editor({ area, garden, metric }: { area: Area; garden: Garden; metric: 
       ? planDates(draft.plan, draft.plant)
       : null;
   const others = bed.neighbors.filter((n) => n.id !== draft?.move?.row.id);
-  const check = (point: Point) =>
-    checkPlacement({
+  const check = (point: Point) => {
+    const block = reserved(area, booked, point, (draft!.plant.spacingCm ?? 0) / 2, dates);
+    const result = checkPlacement({
       area: shape,
       plant: draft!.plant,
       positionCm: point,
@@ -219,6 +270,10 @@ function Editor({ area, garden, metric }: { area: Area; garden: Garden; metric: 
       others,
       relations: bed.relations,
     });
+    return block
+      ? { ...result, valid: false, outOfBounds: true, block: 'ABCD'[block.index] }
+      : { ...result, block: undefined };
+  };
   const region = draft?.fill?.region ?? emptyRegion;
   const result = draft?.fill
     ? bedFill(shape, region, draft.plant.spacingCm ?? 0, draft.fill.pattern)
@@ -288,6 +343,9 @@ function Editor({ area, garden, metric }: { area: Area; garden: Garden; metric: 
       status: 'planned',
       successionGroupId: null,
       notes: d.copy?.notes ?? null,
+      ...(d.plan.growing
+        ? plantingDates({ ...d.plan, start: interval.start }, d.plant, garden)
+        : {}),
     };
   }
   async function applySeries() {
@@ -300,7 +358,13 @@ function Editor({ area, garden, metric }: { area: Area; garden: Garden; metric: 
               table: 'plantings' as const,
               id: newId(),
               patch: {
-                ...createRow(draft, round.point, round),
+                ...createRow(
+                  draft.plan.growing
+                    ? { ...draft, plan: movePlan(draft.plan, draft.plant, garden, round.start) }
+                    : draft,
+                  round.point,
+                  round,
+                ),
                 harvestStart: round.harvest,
                 successionGroupId: group,
               },
@@ -321,6 +385,7 @@ function Editor({ area, garden, metric }: { area: Area; garden: Garden; metric: 
       update(null);
       return;
     }
+    if (draft?.plan.growing && growingSteps(draft.plan, draft.plant, garden).error) return;
     const scheduled = draft && planDates(draft.plan, draft.plant);
     if (draft?.fill && scheduled) {
       if (!available.length) return;
@@ -415,6 +480,24 @@ function Editor({ area, garden, metric }: { area: Area; garden: Garden; metric: 
       </section>
     );
   if (bed.loading) return <p role="status">Loading your bed…</p>;
+  if (blocks)
+    return (
+      <Suspense fallback={<p role="status">Opening Garden Blocks…</p>}>
+        <GardenBlocks
+          area={area}
+          garden={garden}
+          year={blocks.year}
+          initialIndex={blocks.index}
+          rows={bed.rows ?? []}
+          plants={bed.lookup}
+          metric={metric}
+          close={() => {
+            setBlocks(null);
+            select(null);
+          }}
+        />
+      </Suspense>
+    );
   return (
     <section className="studio designer" data-garden-date={date} data-placing={placing}>
       {dialog}
@@ -451,6 +534,10 @@ function Editor({ area, garden, metric }: { area: Area; garden: Garden; metric: 
             {...(!draft || dragging
               ? {
                   onPickup: (id: string) => {
+                    if (members.has(id)) {
+                      select(id);
+                      return;
+                    }
                     drag(true);
                     startEdit(id);
                   },
@@ -549,7 +636,8 @@ function Editor({ area, garden, metric }: { area: Area; garden: Garden; metric: 
                     select(m.row.id);
                   }}
                 >
-                  {m.plant.commonName} · {readout(m.point, metric)} · {statusText[m.conflict]}
+                  {members.has(m.row.id) ? m.row.label : m.plant.commonName} ·{' '}
+                  {readout(m.point, metric)} · {statusText[m.conflict]}
                   {bed.reports.get(m.row.id)?.rotationWarnings.length ? ' · Rotation warning' : ''}
                   {m.hints.map((h) => (
                     <small key={h}>? {h}</small>
@@ -581,14 +669,27 @@ function Editor({ area, garden, metric }: { area: Area; garden: Garden; metric: 
             />
           ) : draft && report ? (
             <PlacementPanel
+              block={report.block}
               rotation={rotation(report.rotationWarnings)}
               {...{ draft, update, report, fillStats, metric, date, garden, area, nudge, place }}
               choosePlant={() => pick(true)}
               showMap={() => map.current?.scrollIntoView({ block: 'nearest' })}
               cancel={() => update(null)}
             />
+          ) : active && member ? (
+            <section className="garden-form">
+              <h2>{active.row.label}</h2>
+              <p>
+                {active.row.quantity} plants · {member.year}
+              </p>
+              <button className="primary" onClick={() => setBlocks(member)}>
+                Open Garden Blocks
+              </button>
+              <button onClick={() => select(null)}>Close</button>
+            </section>
           ) : active ? (
             <Inspector
+              garden={garden}
               rotation={rotation(bed.reports.get(active.row.id)!.rotationWarnings)}
               exposure={area.sun}
               key={active.row.id}
@@ -608,6 +709,16 @@ function Editor({ area, garden, metric }: { area: Area; garden: Garden; metric: 
               <button className="primary bed-choose" onClick={() => pick(true)}>
                 <Plus aria-hidden="true" /> Choose a plant
               </button>
+              {(area.kind === 'bed' || area.kind === 'pot') && (
+                <button
+                  onClick={() => {
+                    setBlocks({ year: rotationYear, index: 0 });
+                    window.scrollTo(0, 0);
+                  }}
+                >
+                  Garden Blocks
+                </button>
+              )}
               {area.kind === 'bed' && (
                 <details className="editor-options rotation-history">
                   <summary>

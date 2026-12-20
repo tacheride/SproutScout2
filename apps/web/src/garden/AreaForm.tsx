@@ -101,9 +101,11 @@ export function AreaForm({
           });
         } catch (cause) {
           setError(
-            cause instanceof Error && cause.name === 'QuotaExceededError'
-              ? 'This browser is out of storage. Free up space and try again.'
-              : 'Could not save on this device. Check that your browser allows site storage and try again.',
+            cause instanceof RangeError
+              ? cause.message
+              : cause instanceof Error && cause.name === 'QuotaExceededError'
+                ? 'This browser is out of storage. Free up space and try again.'
+                : 'Could not save on this device. Check that your browser allows site storage and try again.',
           );
         } finally {
           setBusy(false);

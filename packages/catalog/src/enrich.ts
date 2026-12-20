@@ -1,6 +1,10 @@
-import { careFields, plantCategorySchema, type Plant } from '@sproutscout/shared';
+import { careFields, seedFields, plantCategorySchema, type Plant } from '@sproutscout/shared';
 
-const fields = { ...careFields.shape, category: plantCategorySchema.exclude(['unknown']) };
+const fields = {
+  ...careFields.shape,
+  ...seedFields.shape,
+  category: plantCategorySchema.exclude(['unknown']),
+};
 type Field = keyof typeof fields;
 interface Fact {
   slug: string;
