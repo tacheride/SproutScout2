@@ -1,79 +1,119 @@
 # SproutScout
 
-SproutScout is a mobile-first home garden planner. The app includes an offline plant library and local care overrides. Garden and planning screens are prototypes. The staged product plan is in
-[SproutScout 2.0 — Agent Build Handoff.md](SproutScout%202.0%20%E2%80%94%20Agent%20Build%20Handoff.md).
+SproutScout is a self-hosted garden planner for phones and desktops. Map your beds, choose what to grow and turn your local frost dates into a calendar of planting and harvest tasks.
+
+You can plan a single plant or give a section of a bed a whole season of crops. For example, **Tomato season** starts with French Breakfast radishes, follows with Cherokee Purple tomatoes and finishes with Grand Rapids lettuce. Preview when to start seeds indoors and when each crop needs the space before you commit.
+
+[Run with Docker Compose](#run-with-docker-compose) · [Plan your first bed](#map-first) · [Browse all 13 Garden Block plans](docs/garden-blocks.md) · [Develop locally](#local-development)
+
+<p align="center">
+  <img src="tests/e2e/snapshots/chromium-mobile/plants-mobile.png" width="245" alt="Plant library with search, filters and variety spacing" />
+  <img src="tests/e2e/snapshots/chromium-mobile/plan-season.png" width="245" alt="Season calendar showing indoor sowing, hardening and transplant dates for Cherokee Purple" />
+</p>
+
+## Run with Docker Compose
+
+Install Git and Docker with Compose v2. The included [compose.yml](compose.yml) builds the app from source. You don't need Node.js on the host.
+
+```sh
+git clone https://github.com/tacheride/SproutScout2.git
+cd SproutScout2
+docker compose up -d --build --wait sproutscout
+```
+
+Open [SproutScout](http://localhost:3000). Check [server health](http://localhost:3000/healthz) or the [catalog version](http://localhost:3000/api/catalog/version) if the app doesn't load. Run `docker compose logs --tail 50 sproutscout` for recent logs.
+
+**Network access.** The default port is 3000 on all host interfaces. For access from this computer only, set `BIND_ADDRESS=127.0.0.1` in a project-root `.env` before starting. Set `HOST_PORT` to change the published port. For a phone on a trusted home network, use the host's LAN address. See [HTTPS and PWA installation](docs/deploy.md) for a reverse proxy or Tailscale.
+
+<details>
+<summary>View the Docker Compose configuration</summary>
+
+Save this as `compose.yml` in the repository root if you need to recreate the included file. It uses the repository's [Dockerfile](Dockerfile) and source tree.
+
+```yaml
+services:
+  sproutscout:
+    image: sproutscout:local
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - '${BIND_ADDRESS:-0.0.0.0}:${HOST_PORT:-3000}:3000'
+    environment:
+      PORT: '3000'
+      DATA_DIR: /data
+      WEB_DIST_DIR: /app/web/dist
+      MIGRATIONS_DIR: /app/server/migrations
+      LOG_LEVEL: info
+      WEATHER_ENABLED: ${WEATHER_ENABLED:-true}
+      TRUST_PROXY: ${TRUST_PROXY:-false}
+    volumes:
+      - ./data:/data
+    restart: unless-stopped
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - "fetch('http://127.0.0.1:3000/healthz').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"
+      interval: 30s
+      timeout: 3s
+      retries: 3
+      start_period: 10s
+```
+
+</details>
+
+The container runs as UID 1000. On Linux, make sure it can write to `./data`. Stop the service with `docker compose down`. The server files stay on the host. See [Docker operations](docs/docker.md) for local catalog mounts and architecture-specific builds.
+
+## Where your garden lives
+
+**Garden edits are saved in this browser on this device.** SproutScout uses IndexedDB. Opening the app in another browser, on another device, or at a different protocol, hostname or port gives you separate storage. A phone and a laptop connected to the same server do not yet sync gardens.
+
+- Choose a stable address before entering your garden. Avoid clearing site data or using a private browsing session for a garden you want to keep.
+- The Docker volume at `./data` holds server data, including SQLite. A server backup alone cannot restore browser-only garden edits.
+- For offline use, open **Plants** while connected, wait for the catalog to load and check readiness under **More**. Use trusted HTTPS or localhost for service worker installation.
 
 ## Map first
 
-Use **Add area → Bed style** to choose a raised or ground bed. The first bed in setup and existing beds default to raised. To change a bed, select it and use **Edit layout → Edit**. Raised beds have timber frames and ground beds have dotted soil edges. Both use the same planting and spacing rules.
+1. **Set up your garden.** Enter your timezone, hardiness zone and frost dates, then create your first bed. Use **Add area** for raised beds, in-ground beds, pots, trees, paths and structures.
+2. **Arrange the yard.** In **Edit layout**, drag to move and use the size controls for adjustments. **Growing areas** keeps beds and pots in view. **Whole yard** includes landscaping.
+3. **Choose a crop.** Open a bed or search **Plants**. Review spacing, light, maturity and available seed details. Add missing care values for your household or adjust suggestions before placing the plant.
+4. **Review your schedule.** Open **Plan** to see tasks and the calendar. Expand a crop for dates and notes, move a task, or export an iCalendar file.
 
-The yard shows crops at their planting positions. Faded plants are outside the selected date's growing window. Select an area to see its name and crops below or beside the map. **Add area** offers one-tap placement for a tree, path, structure or pot. In **Edit layout**, drag anywhere on an object to move it. Use **−** and **+** to resize or **Edit** for precise measurements.
+### Three ways to plan a season
 
-**Growing areas** fits beds and pots. **Whole yard** also includes paths, structures and trees. Placing a landscape object opens the wide view for editing. Finish editing to return to the growing areas.
+| Goal                              | Use                                     | What happens                                                                                                                                              |
+| --------------------------------- | --------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Grow a specific variety           | [Growing Plan](docs/plant-task-plan.md) | Choose a planting method and review linked tasks. Eligible seeded plans include a germination check. You can fix individual dates or skip optional tasks. |
+| Stagger harvests of one crop      | **Plan succession**                     | Set an interval and preview up to 12 rounds. Apply or undo the series together.                                                                           |
+| Grow different crops in one space | [Garden Blocks](docs/garden-blocks.md)  | Search 13 spring-to-fall sequences by plan, crop or variety. Preview fit, indoor starts, harvests and tasks before reserving the block.                   |
 
-Select an area in **Garden** and use **Open bed** or **Open area** below the map. The date button expands the shared yard and bed timeline. **Edit layout** unlocks dragging, step controls, rotation and area editing. **Today** shows up to three due or overdue items. Matching tasks for the same crop, area and date show a remaining count. Tap the circle to complete one task, or tap its title to review it in Plan.
+**Crop rotation** shows related plantings from the previous three years. Warnings are advisory. Suggested dates use catalog and frost information and cannot predict actual soil conditions. The forecast service does not currently send frost alerts.
 
-Use **Plants** to search the catalog. The result count shows how many entries match. Remove the zone chip or choose **Show all** to broaden results. Select a planting location from a plant with spacing and maturity data. The bed editor opens with that plant selected.
+## Plant catalog
 
-**More** contains profile settings, catalog attribution and offline readiness. A phone on a plain HTTP network address needs trusted HTTPS for service worker installation. Garden data is browser- and origin-specific. Changing protocol, host or port does not transfer a garden.
+The standard build includes **2,581 entries** covering 1,972 varieties and 609 species. Availability varies by plant. Open **More** for attribution or review [catalog coverage](docs/catalog-coverage.md), [source credits](data/source/ATTRIBUTION.md) and the [data policy](docs/decisions/catalog-source-policy.md).
 
-To refresh app icons after changing the supplied logo, run `node scripts/render-pwa-icons.mjs` from the repository root with Playwright Chromium installed. The icon frame uses the compass mark in `examples/00_sprout_scout_logo.jpg`.
+The standard catalog builds from files included in this repository. An optional [local enrichment workflow](docs/seed-review.md) uses private inputs that are excluded from Git and the Docker image. You do not need those files to run the app.
 
-## Calendar
+## Local development
 
-Open **Plan → Calendar** to see four months of plantings and garden tasks. Filter by the task types scheduled in those months. Expand a crop to see growing dates and tasks, then select a task to read notes or reschedule it. **Up next** opens the first unfinished task due today or later in the filtered view.
-
-The season calendar and Tasks show zone windows where available alongside due dates. For **Transplant**, seed starting uses an explicit indoor date first, then the spring frost date and crop offset. If neither gives a date, the app can schedule an opening reminder on the first day of the zone's indoor window. Hardening runs from seven days before transplant through the preceding day. **Direct sow** skips indoor starting and hardening. An expanded season card can include earlier preparation tasks outside the displayed months.
-
-Use **Calendar views and tools** in the plan header to switch to Month, Week, Agenda or Bed timeline, export the calendar or access history.
-
-## Succession planting and rotation
-
-Open a bed, tap **Choose a plant**, select a crop and choose **Plan succession** for direct sowing or transplanting. Set a first planting date, interval and up to 12 rounds. Preview the numbered locations and dates before applying. Skipped rounds are excluded. One undo removes the whole series and its generated tasks. When no harvest duration is available, the planner assumes 14 days after maturity. A frost warning means the crop tolerance or garden dates are incomplete.
-
-Open a bed and expand **Crop rotation** below **Choose a plant** to see family history for the selected year. The placement preview and expanded inspector link to earlier plantings from the same family in the previous three calendar years. These warnings do not prevent placement.
-
-The server has a forecast service for future frost checks. It does not poll or send notifications. When called, it uses garden coordinates and caches each Open-Meteo request attempt for three hours. Set `WEATHER_ENABLED=false` to disable it.
-
-## Run locally
-
-Use Node.js 26 LTS and pnpm 11.25.0, then run:
+Use Node.js 26 and pnpm 11.25.0 as pinned in [package.json](package.json).
 
 ```sh
-pnpm install
+pnpm install --frozen-lockfile
 pnpm dev
 ```
 
-Open the local URL printed by Vite. The command builds the catalog and starts both Vite and the API. Vite proxies /api and /healthz to 127.0.0.1 on port 3001. The development database defaults to data/dev. Visit Plants online and wait for the plant count before testing offline access with a production build.
+Open the URL printed by Vite. The dev command builds the catalog and starts the web app and API. Vite proxies API requests to port 3001. Server development data defaults to `data/dev`.
 
-To build the web app and server workspace:
+| Command                                        | Purpose                                                                                           |
+| ---------------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| `pnpm catalog:build`                           | Rebuild the standard catalog and search index                                                     |
+| `pnpm test`                                    | Run unit and integration tests                                                                    |
+| `pnpm build`                                   | Build the production app and server                                                               |
+| `pnpm exec playwright install chromium webkit` | Install browser test dependencies when missing                                                    |
+| `pnpm check`                                   | Verify sources, lint, types, coverage, builds, size budgets, performance and mobile browser flows |
 
-```sh
-pnpm build
-```
-
-## Local verification
-
-Install browser binaries once, then run the local checks.
-
-```sh
-pnpm exec playwright install chromium webkit
-pnpm check
-```
-
-The checks cover source integrity, lint, TypeScript, tests and coverage, production builds, size budgets and Chromium and WebKit at 390 × 844. The screenshot baselines in tests/e2e/snapshots were captured on Windows. Review differences before intentionally updating baselines with `pnpm test:e2e --update-snapshots`.
-
-See [catalog coverage](docs/catalog-coverage.md), [data decisions](docs/decisions/catalog-source-policy.md), [Docker](docs/docker.md) and [deployment](docs/deploy.md).
-
-## Workspace
-
-- `apps/web` — Vite web app
-- `apps/server` — Node server workspace
-- `packages/local-db` — IndexedDB catalog, household edits and outbox
-- `packages/shared` — shared types and schemas
-- `packages/core` — pure garden domain logic
-- `packages/ui` — shared interface components and tokens
-- `packages/catalog` — plant data pipeline
-- `examples` — supplied design references
-
-The workspace foundation and stack pins are documented in [docs/stack.md](docs/stack.md).
+The web app and API live in [apps/web](apps/web) and [apps/server](apps/server). [Shared packages](packages) contain garden logic, schemas, UI components, browser persistence and catalog processing. See [AGENTS.md](AGENTS.md) and the [project skills](.agents/skills) for repository workflows.
