@@ -28,9 +28,13 @@ export function createPlantSearchIndex(plants: CatalogPlant[]) {
     })),
   );
   return (query: string): CatalogPlant[] => {
-    if (!normalize(query)) return plants;
-    return index
-      .search(normalize(query), { prefix: true, fuzzy: 0.2 })
+    const term = normalize(query);
+    if (!term) return plants;
+    // Avoid a fuzzy walk of the full vocabulary when a single prefix already
+    // matches. Keep fuzzy scoring across terms for mixed queries and typos.
+    const direct = /^\p{L}+$/u.test(term) ? index.search(term, { fuzzy: false }) : [];
+    const matches = direct.length ? direct : index.search(term);
+    return matches
       .map((result) => bySlug.get(String(result.id)))
       .filter((plant): plant is CatalogPlant => plant !== undefined);
   };

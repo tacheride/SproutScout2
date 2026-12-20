@@ -5,7 +5,10 @@ import { createHash } from 'node:crypto';
 import { gzipSync } from 'node:zlib';
 import { Hono, type Context } from 'hono';
 import type { Logger } from 'pino';
+import { localForecastService } from './weather.js';
 import type { ServerConfig } from './config.js';
+import { addOwnerAuth, type Database } from './owner-auth.js';
+import { addGardenSync } from './garden-sync.js';
 
 const contentTypes: Record<string, string> = {
   '.css': 'text/css; charset=utf-8',
@@ -33,7 +36,7 @@ interface CatalogDocument {
   relations: Array<{ plantId: string; otherPlantId: string | null }>;
 }
 
-export function createApp(config: ServerConfig, logger: Logger) {
+export function createApp(config: ServerConfig, logger: Logger, database?: Database) {
   const app = new Hono();
   const webRoot = resolve(
     config.WEB_DIST_DIR ?? fileURLToPath(new URL('../../web/dist', import.meta.url)),
@@ -87,6 +90,18 @@ export function createApp(config: ServerConfig, logger: Logger) {
   });
 
   app.get('/healthz', (context) => context.json({ status: 'ok' }));
+
+  if (database) addGardenSync(app, database, addOwnerAuth(app, database, config));
+
+  const forecast = localForecastService(config);
+  app.post('/api/weather/forecast', async (context) => {
+    context.header('Cache-Control', 'no-store');
+    if (!config.WEATHER_ENABLED) return context.json({ error: 'Weather disabled' }, 403);
+    if (context.req.header('content-type')?.split(';')[0] !== 'application/json')
+      return context.json({ error: 'Expected JSON' }, 415);
+    const data = await forecast(await context.req.json().catch(() => null));
+    return data ? context.json(data) : context.json({ error: 'Forecast unavailable' }, 503);
+  });
 
   app.get('/api/catalog/version', async (context) => {
     try {

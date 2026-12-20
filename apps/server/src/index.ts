@@ -11,7 +11,7 @@ export function startServer(hostname = '0.0.0.0') {
   const config = loadConfig();
   const logger = createLogger(config);
   const { client, database, databasePath } = openDatabase(config);
-  const app = createApp(config, logger);
+  const app = createApp(config, logger, database);
   const stopRecurringTaskSchedule = startRecurringTaskSchedule(database, logger);
   const server = serve({ hostname, fetch: app.fetch, port: config.PORT }, (info) => {
     logger.info({ port: info.port, databasePath }, 'server listening');

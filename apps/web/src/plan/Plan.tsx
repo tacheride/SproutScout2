@@ -1,6 +1,6 @@
-import { useEffect, useRef, useState } from 'react';
+import { lazy, useEffect, useRef, useState } from 'react';
 import { getRouteApi, Link, useNavigate } from '@tanstack/react-router';
-import { CalendarDays, Download, Ellipsis, ListChecks, Plus } from 'lucide-react';
+import { Sun, CalendarDays, Download, Ellipsis, ListChecks, Plus } from 'lucide-react';
 import {
   calendarDayDifference,
   buildCalendarItems,
@@ -25,6 +25,7 @@ import TaskList from './TaskList.js';
 import Calendar, { calendarViews } from './Calendar.js';
 import './plan.css';
 
+const Today = lazy(() => import('./Today.js'));
 const planRoute = getRouteApi('/plan');
 const headingDate = new Intl.DateTimeFormat('en', {
   weekday: 'long',
@@ -53,6 +54,7 @@ export default function Plan() {
 function GardenPlan({ garden }: { garden: Garden }) {
   const navigate = useNavigate();
   const search: Record<string, unknown> = planRoute.useSearch();
+  const dashboard = search.panel === 'today';
   const calendar = search.panel === 'calendar';
   const view = calendarViews.find((name) => name === search.view) ?? 'Season';
   const tools = useRef<HTMLDialogElement>(null);
@@ -81,8 +83,13 @@ function GardenPlan({ garden }: { garden: Garden }) {
   }
   useEffect(() => {
     const refresh = () => setToday(calendarToday(garden.timezone));
+    refresh();
     const timer = setInterval(refresh, 60000);
-    return () => clearInterval(timer);
+    document.addEventListener('visibilitychange', refresh);
+    return () => {
+      clearInterval(timer);
+      document.removeEventListener('visibilitychange', refresh);
+    };
   }, [garden.timezone]);
   const {
     lookup: plants,
@@ -225,8 +232,15 @@ function GardenPlan({ garden }: { garden: Garden }) {
       </header>
       <div className="plan-tabs" role="group" aria-label="Plan view">
         <button
-          aria-pressed={!calendar}
-          onClick={() => calendar && updateSearch({ panel: undefined })}
+          aria-pressed={dashboard}
+          onClick={() => !dashboard && updateSearch({ panel: 'today' })}
+        >
+          <Sun aria-hidden="true" />
+          Today
+        </button>
+        <button
+          aria-pressed={!calendar && !dashboard}
+          onClick={() => (calendar || dashboard) && updateSearch({ panel: undefined })}
         >
           <ListChecks aria-hidden="true" />
           Tasks
@@ -284,7 +298,13 @@ function GardenPlan({ garden }: { garden: Garden }) {
       )}
       {scheduleError && <p role="alert">Could not refresh missing tasks. Reload to retry.</p>}
       {error && <p role="alert">{error}</p>}
-      {calendar ? (
+      {dashboard ? (
+        <Today
+          {...common}
+          onOpenPlanting={openPlanting}
+          showTasks={() => updateSearch({ panel: undefined, area: undefined, type: undefined })}
+        />
+      ) : calendar ? (
         <Calendar
           {...common}
           view={view}
@@ -364,7 +384,9 @@ function TaskDetails({
             ? 'Repeating task'
             : task.source === 'generated'
               ? 'Planting task'
-              : 'Garden task'}{' '}
+              : task.source === 'weather'
+                ? 'Frost warning'
+                : 'Garden task'}{' '}
           · Due {task.dueDate}
         </span>
         {!task.completedAt && task.snoozedUntil && (

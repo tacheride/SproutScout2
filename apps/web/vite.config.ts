@@ -45,7 +45,8 @@ export default defineConfig({
             },
           },
           {
-            urlPattern: ({ request }) => request.destination === 'image',
+            urlPattern: ({ request, url }) =>
+              request.destination === 'image' && !url.pathname.startsWith('/api/photos/'),
             handler: 'CacheFirst',
             options: {
               cacheName: 'sproutscout-images',

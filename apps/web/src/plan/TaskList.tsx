@@ -20,7 +20,7 @@ import { change } from '../garden/history.js';
 import { taskTypeLabels } from './TaskAddSheet.js';
 import './task-list.css';
 
-type TaskListProps = {
+export type TaskData = {
   garden: Garden;
   areas: Area[];
   plantings: Planting[];
@@ -28,11 +28,24 @@ type TaskListProps = {
   tasks: Task[];
   today: string;
   onOpenTask: (id: string) => void;
-  areaFilter: string;
-  typeFilter: Task['type'] | undefined;
-  onAreaFilter: (area: string) => void;
-  onTypeFilter: (type: string) => void;
 };
+type TaskListProps = TaskData &
+  (
+    | {
+        dashboard: () => void;
+        areaFilter?: never;
+        typeFilter?: never;
+        onAreaFilter?: never;
+        onTypeFilter?: never;
+      }
+    | {
+        dashboard?: never;
+        areaFilter: string;
+        typeFilter: Task['type'] | undefined;
+        onAreaFilter: (area: string) => void;
+        onTypeFilter: (type: string) => void;
+      }
+  );
 
 function dayInZone(date: Date, formatter: Intl.DateTimeFormat) {
   const parts = new Map(formatter.formatToParts(date).map(({ type, value }) => [type, value]));
@@ -289,6 +302,9 @@ export default function TaskList(props: TaskListProps) {
       items: pending.filter(({ date }) => date > tomorrow && date > endOfWeek),
     },
   ];
+  const end = shiftDay(today, 6);
+  const upcoming = props.dashboard ? pending.filter(({ date }) => date > today && date <= end) : [];
+  const summary = [groups[0]!, groups[1]!, { name: 'Next six days', items: upcoming }];
   const selectedTasks = pending.filter(({ task }) => selected.has(task.id)).map(({ task }) => task);
 
   async function save(label: string, edits: Edit[], after?: () => void) {
@@ -378,88 +394,101 @@ export default function TaskList(props: TaskListProps) {
 
   return (
     <section className="plan-task-list" aria-label="Task list">
-      <div className="plan-task-toolbar">
-        <div className="row">
-          {areaFilter && (
-            <button
-              onClick={() => {
-                onAreaFilter('');
-                clearSelection();
-              }}
-              aria-label={`Clear area filter: ${names.get(areaFilter)}`}
-            >
-              {names.get(areaFilter)} <X aria-hidden="true" />
-            </button>
-          )}
-          {typeFilter && (
-            <button
-              onClick={() => {
-                onTypeFilter('');
-                clearSelection();
-              }}
-              aria-label={`Clear type filter: ${taskTypeLabels[typeFilter]}`}
-            >
-              {taskTypeLabels[typeFilter]} <X aria-hidden="true" />
-            </button>
-          )}
-        </div>
-        <button type="button" aria-haspopup="dialog" onClick={() => filters.current?.showModal()}>
-          <SlidersHorizontal aria-hidden="true" /> Filters
-        </button>
-      </div>
-      <dialog className="history-sheet" aria-label="Task filters and selection" ref={filters}>
+      {props.dashboard ? (
         <div className="bar">
-          <h2>Task filters</h2>
-          <button type="button" onClick={() => filters.current?.close()}>
-            Close
-          </button>
+          <h2>Garden tasks</h2>
+          <button onClick={props.dashboard}>All tasks</button>
         </div>
-        <label>
-          Filter by area
-          <select
-            value={areaFilter}
-            onChange={(event) => {
-              onAreaFilter(event.target.value);
-              clearSelection();
-            }}
-          >
-            <option value="">All areas</option>
-            {areas.map((area) => (
-              <option key={area.id} value={area.id}>
-                {area.name}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label>
-          Filter by type
-          <select
-            value={typeFilter ?? ''}
-            onChange={(event) => {
-              onTypeFilter(event.target.value);
-              clearSelection();
-            }}
-          >
-            <option value="">All types</option>
-            {Object.entries(taskTypeLabels).map(([type, label]) => (
-              <option key={type} value={type}>
-                {label}
-              </option>
-            ))}
-          </select>
-        </label>
-        {pending.length > 0 && !selecting && (
-          <button
-            type="button"
-            onClick={() => {
-              setSelecting(true);
-              filters.current?.close();
-            }}
-          >
-            <ListChecks aria-hidden="true" /> Select tasks
-          </button>
-        )}
-      </dialog>
+      ) : (
+        <>
+          <div className="plan-task-toolbar">
+            <div className="row">
+              {areaFilter && (
+                <button
+                  onClick={() => {
+                    onAreaFilter('');
+                    clearSelection();
+                  }}
+                  aria-label={`Clear area filter: ${names.get(areaFilter)}`}
+                >
+                  {names.get(areaFilter)} <X aria-hidden="true" />
+                </button>
+              )}
+              {typeFilter && (
+                <button
+                  onClick={() => {
+                    onTypeFilter('');
+                    clearSelection();
+                  }}
+                  aria-label={`Clear type filter: ${taskTypeLabels[typeFilter]}`}
+                >
+                  {taskTypeLabels[typeFilter]} <X aria-hidden="true" />
+                </button>
+              )}
+            </div>
+            <button
+              type="button"
+              aria-haspopup="dialog"
+              onClick={() => filters.current?.showModal()}
+            >
+              <SlidersHorizontal aria-hidden="true" /> Filters
+            </button>
+          </div>
+          <dialog className="history-sheet" aria-label="Task filters and selection" ref={filters}>
+            <div className="bar">
+              <h2>Task filters</h2>
+              <button type="button" onClick={() => filters.current?.close()}>
+                Close
+              </button>
+            </div>
+            <label>
+              Filter by area
+              <select
+                value={areaFilter}
+                onChange={(event) => {
+                  onAreaFilter?.(event.target.value);
+                  clearSelection();
+                }}
+              >
+                <option value="">All areas</option>
+                {areas.map((area) => (
+                  <option key={area.id} value={area.id}>
+                    {area.name}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label>
+              Filter by type
+              <select
+                value={typeFilter ?? ''}
+                onChange={(event) => {
+                  onTypeFilter?.(event.target.value);
+                  clearSelection();
+                }}
+              >
+                <option value="">All types</option>
+                {Object.entries(taskTypeLabels).map(([type, label]) => (
+                  <option key={type} value={type}>
+                    {label}
+                  </option>
+                ))}
+              </select>
+            </label>
+            {pending.length > 0 && !selecting && (
+              <button
+                type="button"
+                onClick={() => {
+                  setSelecting(true);
+                  filters.current?.close();
+                }}
+              >
+                <ListChecks aria-hidden="true" /> Select tasks
+              </button>
+            )}
+          </dialog>
+        </>
+      )}
       {selecting && (
         <div className="bar plan-task-select-bar">
           <button type="button" disabled={busy} onClick={clearSelection}>
@@ -477,7 +506,10 @@ export default function TaskList(props: TaskListProps) {
         </div>
       )}
       {error && !completing.length && <p role="alert">{error}</p>}
-      {!pending.length && (
+      {props.dashboard && !pending.some((item) => item.date <= today) && (
+        <p className="muted">Nothing overdue or due today.</p>
+      )}
+      {!props.dashboard && !pending.length && (
         <div className="plan-task-empty">
           <CircleCheck aria-hidden="true" />
           <p>
@@ -487,17 +519,22 @@ export default function TaskList(props: TaskListProps) {
           </p>
         </div>
       )}
-      {groups
+      {(props.dashboard ? summary : groups)
         .filter(({ items }) => items.length > 0)
         .map(({ name, items }) => (
           <section key={name} aria-label={name} className="plan-task-group">
             <h3>
               {name} <span aria-label={`${items.length} tasks`}>{items.length}</span>
             </h3>
-            <ul>{items.map(renderRow)}</ul>
+            <ul>{(props.dashboard ? items.slice(0, 3) : items).map(renderRow)}</ul>
+            {props.dashboard && items.length > 3 && (
+              <button onClick={props.dashboard}>
+                View {items.length - 3} more · {name}
+              </button>
+            )}
           </section>
         ))}
-      {completed.length > 0 && (
+      {!props.dashboard && completed.length > 0 && (
         <details className="plan-task-group plan-task-done">
           <summary>
             Completed <span>{completed.length}</span>

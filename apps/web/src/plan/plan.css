@@ -42,14 +42,21 @@
 }
 .plan-tabs {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 4px;
   padding: 3px;
   border: 1px solid var(--shell-border);
   border-radius: 14px;
   background: var(--shell-surface);
 }
+@media (max-width: 374px) {
+  .studio .plan-tabs button svg.lucide {
+    display: none;
+  }
+}
 .studio .plan-tabs button {
+  padding-inline: 3px;
+  gap: 4px;
   border-radius: 10px;
   border-color: transparent;
 }

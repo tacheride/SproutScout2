@@ -1,6 +1,15 @@
 import type { GardenBlocks, GrowingSettings } from '@sproutscout/shared';
 import { sql } from 'drizzle-orm';
-import { uniqueIndex, integer, real, sqliteTable, text } from 'drizzle-orm/sqlite-core';
+import {
+  blob,
+  index,
+  integer,
+  primaryKey,
+  real,
+  sqliteTable,
+  text,
+  uniqueIndex,
+} from 'drizzle-orm/sqlite-core';
 
 const baseColumns = () => ({
   id: text('id').primaryKey(),
@@ -140,16 +149,47 @@ export const photos = sqliteTable('photos', {
   path: text('path'),
 });
 
-export const ops = sqliteTable('ops', {
-  seq: integer('seq').primaryKey({ autoIncrement: true }),
-  id: text('id').notNull().unique(),
-  deviceId: text('device_id').notNull(),
-  hlc: text('hlc').notNull(),
-  table: text('table_name').notNull(),
-  rowId: text('row_id').notNull(),
-  kind: text('kind').notNull(),
-  patch: text('patch', { mode: 'json' }).$type<Record<string, unknown>>().notNull(),
-});
+export const ops = sqliteTable(
+  'ops',
+  {
+    seq: integer('seq').primaryKey({ autoIncrement: true }),
+    id: text('id').notNull().unique(),
+    householdId: text('household_id').references(() => households.id),
+    deviceId: text('device_id').notNull(),
+    hlc: text('hlc').notNull(),
+    table: text('table_name').notNull(),
+    rowId: text('row_id').notNull(),
+    kind: text('kind').notNull(),
+    patch: text('patch', { mode: 'json' }).$type<Record<string, unknown>>().notNull(),
+  },
+  (table) => [index('ops_household_seq').on(table.householdId, table.seq)],
+);
+
+export const syncRows = sqliteTable(
+  'sync_rows',
+  {
+    householdId: text('household_id')
+      .notNull()
+      .references(() => households.id),
+    table: text('table_name').notNull(),
+    rowId: text('row_id').notNull(),
+    data: text('data', { mode: 'json' }).$type<Record<string, unknown>>().notNull(),
+    clocks: text('clocks', { mode: 'json' }).$type<Record<string, string>>().notNull(),
+  },
+  (table) => [primaryKey({ columns: [table.householdId, table.table, table.rowId] })],
+);
+
+export const photoBlobs = sqliteTable(
+  'photo_blobs',
+  {
+    householdId: text('household_id')
+      .notNull()
+      .references(() => households.id),
+    id: text('id').notNull(),
+    jpeg: blob('jpeg', { mode: 'buffer' }).notNull(),
+  },
+  (table) => [primaryKey({ columns: [table.householdId, table.id] })],
+);
 
 export const sessions = sqliteTable('sessions', {
   id: text('id').primaryKey(),
@@ -193,6 +233,8 @@ export const schema = {
   journalEntries,
   photos,
   ops,
+  syncRows,
+  photoBlobs,
   sessions,
   pushSubscriptions,
   weatherCache,

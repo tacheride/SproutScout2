@@ -1,3 +1,4 @@
+import { availableParallelism } from 'node:os';
 import { defineConfig, devices } from '@playwright/test';
 
 const mobileChromium = {
@@ -12,6 +13,9 @@ export default defineConfig({
   snapshotPathTemplate: '{testDir}/snapshots/{projectName}/{arg}{ext}',
   expect: { toHaveScreenshot: { maxDiffPixelRatio: 0.002, animations: 'disabled' } },
   fullyParallel: false,
+  // Sync and restore each open a second browser context. Bound contention
+  // with mobile WebKit and the CPU-throttled catalog search on large hosts.
+  workers: Math.max(1, Math.min(6, Math.floor(availableParallelism() / 2))),
   reporter: 'list',
   globalSetup: './tests/e2e/global-setup.ts',
   use: {

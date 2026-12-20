@@ -9,12 +9,14 @@
   `docs/ux-audit/` alone. The tracked gap inventory is in `docs/plant-gaps/current/`.
 - Read the relevant section of the [roadmap](SproutScout%202.0%20%E2%80%94%20Agent%20Build%20Handoff.md)
   and the feature notes below. Check the implementation for later changes.
-  Matt deferred P4 sync and chose P5-01 through P5-04, Growing Plans (P5A)
-  and Garden Blocks. The forecast service caches requests. P5-05 frost
-  notifications still depend on P4-01. No next feature has been selected.
+  Matt chose P5-01 through P5-04, Growing Plans (P5A), Garden Blocks,
+  the local journal and harvests, in-app frost warnings, browser ZIP backups
+  and optional single-owner sync. Background push and multi-user households
+  are still deferred. See [backup and sync](docs/backup-restore.md).
 - Garden edits live in browser IndexedDB per device, browser and origin.
   Keep the same protocol, host and port when testing existing gardens.
-  A server SQLite backup cannot restore browser-only edits. Preserve LAN
+  Only synced edits and their journal photos reach server SQLite. Preserve
+  local ZIP export, restore preview and the pre-restore safety copy. Preserve LAN
   HTTP support, including the ID fallback. PWA installation needs a secure context.
 
 ### Product decisions to preserve

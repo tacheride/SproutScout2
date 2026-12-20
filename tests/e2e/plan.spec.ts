@@ -194,3 +194,40 @@ test('plan tasks and calendar have no serious accessibility violations', async (
     }
   }
 });
+
+test('Today dashboard connects tasks and journal and fits small screens', async ({ page }) => {
+  await start(page);
+  await button(page, 'Today').click();
+  await expect(page.getByText('Set up weather')).toBeVisible();
+  await add(page, 'Water mint');
+  await button(page, 'Snooze Water mint for a day').click();
+  await expect(page.getByText('Next six days', { exact: false })).toBeVisible();
+  await expect(page.locator('a.today-line')).toHaveCount(3);
+  await button(page, 'Log watering').click();
+  await button(page, 'Save entry').click();
+  await expect(page.getByRole('dialog', { name: 'Log watering' })).toBeHidden();
+  await expect(page.getByText('Watered', { exact: true })).toBeVisible();
+  await page.reload();
+  await expect(button(page, 'Today')).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByText('Watered', { exact: true })).toBeVisible();
+  await page.screenshot({
+    path: test.info().outputPath('today.png'),
+    scale: 'css',
+    fullPage: true,
+  });
+  const scan = await new AxeBuilder({ page })
+    .include('.plan')
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
+    .analyze();
+  expect(scan.violations.map((v) => [v.id, v.nodes.map((n) => n.target)])).toEqual([]);
+  for (const width of [320, 1280]) {
+    await page.setViewportSize({ width, height: 800 });
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
+      width,
+    );
+  }
+  await button(page, 'Complete Water mint').click();
+  await expect(button(page, 'Complete Water mint')).toHaveCount(0);
+  await button(page, 'All tasks').click();
+  await expect(page.locator('.plan-task-done')).toContainText('1');
+});

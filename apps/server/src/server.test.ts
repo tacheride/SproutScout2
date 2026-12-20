@@ -52,7 +52,7 @@ describe('server setup', () => {
       first.client
         .prepare("SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%'")
         .all(),
-    ).toHaveLength(15);
+    ).toHaveLength(17);
     first.client.close();
 
     const second = openDatabase(config);
@@ -65,7 +65,7 @@ describe('server setup', () => {
       second.client
         .prepare("SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%'")
         .all(),
-    ).toHaveLength(15);
+    ).toHaveLength(17);
     const insert = second.client.prepare(
       "INSERT INTO tasks(id,created_at,updated_at,garden_id,planting_id,type,title,due_date,source,rule_key,user_edited) VALUES (?, 'now','now','garden',?,'water','Water','2026-04-01',?,'water-1',0)",
     );

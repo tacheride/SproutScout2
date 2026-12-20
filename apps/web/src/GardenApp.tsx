@@ -9,15 +9,16 @@ import {
 } from '@tanstack/react-router';
 import { lazy, Suspense, useEffect, useState } from 'react';
 import { BookOpen, House, Leaf, ListChecks, Menu } from 'lucide-react';
-import { Timeline } from './garden/Timeline.js';
+
 import { EmptyState } from '@sproutscout/ui';
-import { useProfile, useSyncedRows } from '@sproutscout/local-db';
+import { useProfile, useSyncedRows, useSyncEnabled } from '@sproutscout/local-db';
 import { prepareCatalog } from './catalog-client.js';
 import { ZoneContext } from './libraryContext.js';
 const PlantsPage = lazy(() => import('./Library.js').then((m) => ({ default: m.PlantsPage })));
 const PlantDetailPage = lazy(() =>
   import('./Library.js').then((m) => ({ default: m.PlantDetailPage })),
 );
+const Timeline = lazy(() => import('./garden/Timeline.js').then((m) => ({ default: m.Timeline })));
 const GardenScreen = lazy(() => import('./garden/GardenScreen.js'));
 function GardenPage() {
   return (
@@ -69,6 +70,8 @@ const planRoute = createRoute({
   path: '/plan',
   component: PlanPage,
 });
+const SyncRunner = lazy(() => import('./sync/Sync.js').then((m) => ({ default: m.SyncRunner })));
+const Weather = lazy(() => import('./weather/Weather.js'));
 const MorePage = lazy(() => import('./More.js'));
 const moreRoute = createRoute({
   getParentRoute: () => rootRoute,
@@ -130,6 +133,7 @@ export function GardenApp() {
 }
 
 function AppLayout() {
+  const syncEnabled = useSyncEnabled();
   const profile = useProfile();
   const garden = useSyncedRows('gardens')?.find((g) => !g.deletedAt);
   const path = useLocation({ select: (l) => l.pathname });
@@ -169,7 +173,9 @@ function AppLayout() {
           <strong>Sprout Scout</strong>
         </Link>
         {garden && isGarden ? (
-          <Timeline key={path} garden={garden} />
+          <Suspense fallback={null}>
+            <Timeline key={path} garden={garden} />
+          </Suspense>
         ) : (
           profile && <span className="header-profile">{profile.name}</span>
         )}
@@ -180,6 +186,16 @@ function AppLayout() {
         </p>
       )}
       <main className="app-content">
+        {syncEnabled && (
+          <Suspense fallback={null}>
+            <SyncRunner />
+          </Suspense>
+        )}
+        {garden && path !== '/more' && path !== '/onboarding' && (
+          <Suspense fallback={null}>
+            <Weather key={garden.id} garden={garden} metric={profile?.units === 'metric'} />
+          </Suspense>
+        )}
         {planError && <p role="alert">Could not refresh recurring tasks. Reload to retry.</p>}
         <Suspense fallback={<p role="status">Loading…</p>}>
           <Outlet />

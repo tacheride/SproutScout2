@@ -68,18 +68,26 @@ The container runs as UID 1000. On Linux, make sure it can write to `./data`. St
 
 ## Where your garden lives
 
-**Garden edits are saved in this browser on this device.** SproutScout uses IndexedDB. Opening the app in another browser, on another device, or at a different protocol, hostname or port gives you separate storage. A phone and a laptop connected to the same server do not yet sync gardens.
+**Garden edits are saved in this browser on this device.** SproutScout uses IndexedDB. Opening the app in another browser, on another device, or at a different protocol, hostname or port gives you separate storage. To share one garden between devices, enable [local device sync](#backups-and-device-sync).
 
 - Choose a stable address before entering your garden. Avoid clearing site data or using a private browsing session for a garden you want to keep.
 - The Docker volume at `./data` holds server data, including SQLite. A server backup alone cannot restore browser-only garden edits.
 - For offline use, open **Plants** while connected, wait for the catalog to load and check readiness under **More**. Use trusted HTTPS or localhost for service worker installation.
+
+## Backups and device sync
+
+1. On the device that has your garden, open **More → Garden backup → Download garden backup**. Save the ZIP somewhere private, preferably on another drive. It contains notes, photos and any saved weather location.
+2. To share that garden through your own server, open **More → Device sync → Set up sync**. Create the server’s single owner account on a trusted network. Wait for **Synced at** before connecting a second device.
+3. On the second device, open the same SproutScout server in an empty browser profile. Choose **More → Sign in to sync** before creating a garden. Use the same account. Use HTTPS for credentials and private data.
+
+Sync is optional. Offline changes stay in the browser and upload when the app reconnects. A deletion can reach every signed-in device, so keep independent backups. See [backup, restore and sync](docs/backup-restore.md) for restore previews, sign-out behavior, conflict handling and limits.
 
 ## Map first
 
 1. **Set up your garden.** Enter your timezone, hardiness zone and frost dates, then create your first bed. Use **Add area** for raised beds, in-ground beds, pots, trees, paths and structures.
 2. **Arrange the yard.** In **Edit layout**, drag to move and use the size controls for adjustments. **Growing areas** keeps beds and pots in view. **Whole yard** includes landscaping.
 3. **Choose a crop.** Open a bed or search **Plants**. Review spacing, light, maturity and available seed details. Add missing care values for your household or adjust suggestions before placing the plant.
-4. **Review your schedule.** Open **Plan** to see tasks and the calendar. Expand a crop for dates and notes, move a task, or export an iCalendar file.
+4. **Review your schedule.** Open **Plan → Today** for the daily overview or choose **Tasks** or **Calendar** for the full schedule. Expand a crop for dates and notes, move a task, or export an iCalendar file.
 
 ### Three ways to plan a season
 
@@ -89,7 +97,18 @@ The container runs as UID 1000. On Linux, make sure it can write to `./data`. St
 | Stagger harvests of one crop      | **Plan succession**                     | Set an interval and preview up to 12 rounds. Apply or undo the series together.                                                                           |
 | Grow different crops in one space | [Garden Blocks](docs/garden-blocks.md)  | Search 13 spring-to-fall sequences by plan, crop or variety. Preview fit, indoor starts, harvests and tasks before reserving the block.                   |
 
-**Crop rotation** shows related plantings from the previous three years. Warnings are advisory. Suggested dates use catalog and frost information and cannot predict actual soil conditions. The forecast service does not currently send frost alerts.
+**Crop rotation** shows related plantings from the previous three years. Warnings are advisory. Suggested dates use catalog and frost information and cannot predict actual soil conditions.
+
+## Weather and frost warnings
+
+**Plan → Today** shows overdue work, today’s tasks and the next six days in your garden’s timezone. Check estimated harvest windows, explore planting ideas from your zone calendar and review recent activity. Log watering, notes or harvests directly to the journal. Use **Log** beside a crop to preselect its bed and planting. Watering logs are journal notes and leave scheduled tasks open.
+
+Open **More → Weather & frost**. Weather starts off. Choose **Enter overnight lows** for a fully offline check for tonight and tomorrow. Alternatively, save **Open-Meteo forecast** to request 48 hours of temperatures and rain. Today shows the forecast for the current hour and totals rain and showers over 24 hours starting at the top of that hour when all readings are available. Only this option sends a location. The browser rounds coordinates to two decimals and sends them through your server to [Open-Meteo](https://open-meteo.com/). Use a nearby town if preferred. Set `WEATHER_ENABLED=false` to disable live requests on the server.
+
+- The default warning threshold is 1 °C (33.8 °F). A banner links to affected crops and areas. An assumed risk marks a warm-season crop with unknown frost tolerance.
+- Nights run from noon to the next noon in the garden timezone. When enabled, Plan adds one frost-protection task per affected night for sensitive or assumed-sensitive crops. Existing tasks remain if forecasts change or you switch weather off. Recheck conditions before acting.
+- Warnings run while the app is open. There are no background push messages. Live requests for the same rounded location share a three-hour server cache, including failed attempts. The browser labels stale forecasts and skips creating tasks from them.
+- Weather preferences and the last successful forecast stay in this browser. No garden records are sent to the weather provider.
 
 ## Journal and harvests
 
@@ -97,7 +116,7 @@ Open **Journal → New entry** to record a note, take or select photos, or weigh
 
 **Journal → Harvests** totals recorded weights by plant, area or year using the current filters. Unlinked weights appear separately. Use pounds and ounces or grams according to your profile. Entries without weights stay in the timeline.
 
-Photos are saved as JPEGs up to 2,048 pixels on the long side. Keep original photos separately. Clearing site data removes the journal and its photos. They are never uploaded or included in a server backup.
+Photos are saved as JPEGs up to 2,048 pixels on the long side. Keep original photos separately. Clearing site data removes the journal and its photos. With device sync enabled, the saved JPEGs also travel to your own server and connected devices.
 
 ## Plant catalog
 
