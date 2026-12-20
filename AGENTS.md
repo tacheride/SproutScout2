@@ -1,5 +1,56 @@
 # SproutScout
 
+## Start here in a new chat
+
+- Run `git status -sb` and `git log -3 --oneline`. The app is on [main](https://github.com/tacheride/SproutScout2/tree/main)
+  following [PR #1](https://github.com/tacheride/SproutScout2/pull/1).
+  Check current refs before switching branches or merging.
+  Stage explicit files. Leave untracked research in `docs/plant-gaps/` and
+  `docs/ux-audit/` alone. The tracked gap inventory is in `docs/plant-gaps/current/`.
+- Read the relevant section of the [roadmap](SproutScout%202.0%20%E2%80%94%20Agent%20Build%20Handoff.md)
+  and the feature notes below. Check the implementation for later changes.
+  Matt deferred P4 sync and chose P5-01 through P5-04, Growing Plans (P5A)
+  and Garden Blocks. The forecast service caches requests. P5-05 frost
+  notifications still depend on P4-01. No next feature has been selected.
+- Garden edits live in browser IndexedDB per device, browser and origin.
+  Keep the same protocol, host and port when testing existing gardens.
+  A server SQLite backup cannot restore browser-only edits. Preserve LAN
+  HTTP support, including the ID fallback. PWA installation needs a secure context.
+
+### Product decisions to preserve
+
+- Keep the [map-first workflow](README.md#map-first) mobile-friendly.
+  Default framing fits growing areas. Keep labels off crops, drag to move,
+  and use +/− to resize. Raised and ground beds belong in Add area and
+  editing. Keep first-time setup simple.
+- [Growing Plans](docs/plant-task-plan.md) link indoor sowing, hardening,
+  planting and harvest to local dates. Preserve fixed edits, shared bed prep
+  and legacy plans. New seeded plans with known germination days get one
+  editable check. Purchased starts do not. Keep tasks and Calendar aligned.
+- [Garden Blocks](docs/garden-blocks.md) offers 13 searchable three-crop plans.
+  Keep stored plan IDs stable. Check spacing, sun, frost dates and occupancy.
+  Family rotation warnings cover three prior years and remain advisory.
+  Preserve grouped undo, completed work and user edits. Recipes live in
+  `apps/web/src/garden/blockPlans.ts`. Update fixtures and browser assertions
+  when expanding the library.
+
+### Catalog and local data
+
+- Matt wants **one merged catalog** in local Docker. Follow the
+  [source policy](docs/decisions/catalog-source-policy.md) and
+  [seed review](docs/seed-review.md). Fill only missing fields. Preserve
+  existing evidence, false, zero, variety identity and household overrides.
+  Keep conflicting or ambiguous matches out. Cold tolerance is distinct
+  from frost tolerance.
+- Last verified deployment used image `b04394315caf` and merged catalog
+  `2026.12.15-9194496cfda9` with 2,581 plants and 21,880 relations.
+  Its 3,518 additions include 342 local-only facts. Verify current versions
+  against the new build each time.
+- A fresh clone lacks the ignored `compose.override.yml` and `docs/ST_data/`.
+  Keep the raw snapshot, generated private files, override, databases and
+  backups out of Git and image layers. If the local mount or source is
+  missing, flag it before replacing Matt's app. Never silently drop those facts.
+
 ## Deployment routing
 
 For every authorized deployment, delegate the entire routine workflow to one
@@ -57,8 +108,8 @@ An empty process list or failed PATH lookup in the sandbox is inconclusive.
   If the tested image is already tagged `sproutscout:local`, use
   `--no-build --pull never` in place of `--build`. Reserve multi-platform builds for NAS
   releases, architecture-specific changes or explicit verification requests.
-- Preserve the existing `./data` bind mount. Before applying a migration to
-  an existing database, use SQLite's online backup API for
+- Preserve the existing `./data` bind mount. Before replacing an existing
+  local app, use SQLite's online backup API for
   `/data/sproutscout.db`, verify the backup with `PRAGMA integrity_check`,
   and retain the prior image ID under a rollback tag.
 - Verify Compose health, `/healthz` and `/api/catalog/version`. When checking
@@ -69,6 +120,20 @@ An empty process list or failed PATH lookup in the sandbox is inconclusive.
   assigned ports with `docker port` after each restart.
 
 See [Docker testing](docs/docker.md) and [NAS deployment](docs/deploy.md).
+
+## Project skills
+
+Use the relevant [project skill](.agents/skills) for repeatable work. Load only
+the matching instructions. Keep deployment routing above in force.
+
+| Task                                   | Skill                                                                          |
+| -------------------------------------- | ------------------------------------------------------------------------------ |
+| Local status or authorized deployment  | [sproutscout-docker](.agents/skills/sproutscout-docker/SKILL.md)               |
+| Plant data review or enrichment        | [sproutscout-catalog](.agents/skills/sproutscout-catalog/SKILL.md)             |
+| Linked tasks and planting schedules    | [sproutscout-growing-plans](.agents/skills/sproutscout-growing-plans/SKILL.md) |
+| Seasonal recipes and block assignments | [sproutscout-garden-blocks](.agents/skills/sproutscout-garden-blocks/SKILL.md) |
+| Mobile mockups and garden interactions | [sproutscout-map-ux](.agents/skills/sproutscout-map-ux/SKILL.md)               |
+| Local checks and test recovery         | [sproutscout-verification](.agents/skills/sproutscout-verification/SKILL.md)   |
 
 ## Agent routing and usage
 
@@ -112,6 +177,11 @@ with a concise reproducer. Avoid restarting the investigation from scratch.
 - Read the relevant handoff section, decisions and changed files first.
   Search narrowly. Summarize long outputs and retain failure details locally.
   Update durable docs when behavior, decisions or procedures change.
+- Use Node 26 and the pnpm version pinned in `package.json`. Check
+  `pnpm exec node -v` if the launcher reports another version. On Matt's PC,
+  set `$env:PLAYWRIGHT_BROWSERS_PATH = Join-Path $env:USERPROFILE 'AppData\Local\ms-playwright'`
+  in the same PowerShell session as browser tests. Use host execution when
+  sandbox access fails. Check installed browsers before downloading more.
 - Run focused checks during development. Reuse passing results for unchanged
   inputs. Assign one owner to shared resources such as the Playwright server.
 - For a phase or cross-cutting change, run `pnpm check` on the integrated
