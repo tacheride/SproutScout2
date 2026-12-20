@@ -1,0 +1,77 @@
+.studio.plan {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  padding-top: 14px;
+  max-width: 980px;
+  margin-inline: auto;
+}
+.plan-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.plan-heading > div:first-child {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.studio .plan-heading h1 {
+  font-size: clamp(20px, 6vw, 28px);
+}
+.plan-heading p {
+  color: var(--shell-muted);
+  margin-block-start: 3px;
+}
+.plan-heading-actions {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.plan-heading-actions button {
+  padding-inline: 8px;
+}
+.plan-heading-actions .primary svg {
+  display: none;
+}
+@media (min-width: 380px) {
+  .plan-heading-actions .primary svg {
+    display: block;
+  }
+}
+.plan-tabs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px;
+  padding: 3px;
+  border: 1px solid var(--shell-border);
+  border-radius: 14px;
+  background: var(--shell-surface);
+}
+.studio .plan-tabs button {
+  border-radius: 10px;
+  border-color: transparent;
+}
+.studio .plan-tabs button[aria-pressed='false'] {
+  background: transparent;
+}
+.plan .history-sheet[open] {
+  display: grid;
+  gap: 14px;
+}
+.plan-tools-dialog .garden-toast {
+  display: none;
+}
+.plan .history-sheet h2 {
+  overflow-wrap: anywhere;
+}
+.plan .bar > div:first-child {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+/* Switch text and background together to preserve contrast throughout selection. */
+.studio.plan button {
+  transition-property: border-color;
+}

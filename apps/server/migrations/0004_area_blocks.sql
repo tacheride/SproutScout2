@@ -1,0 +1,1 @@
+ALTER TABLE `areas` ADD `blocks` text;

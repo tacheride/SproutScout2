@@ -1,0 +1,728 @@
+{"index":0,"slug":"nasturtium-alaska-mix","field":"rowSpacingCm","status":"held","reason":"Two listings of Tropaeolum majus Alaska Mix give widely different row distances, 30–45 cm and 36–48 inches."}
+{"index":1,"slug":"zinnia-state-fair-mix","field":"rowSpacingCm","status":"held","reason":"The 24-inch row recommendation pairs with 12-inch in-row spacing in a market cut-flower system. Catalog spacing is 9 inches."}
+{"index":2,"slug":"straight-eight","field":"sowDirectDaysRelativeLastFrost","status":"held","reason":"The cited page was inaccessible, so the timing could not be verified."}
+{"index":7,"slug":"english-telegraph","field":"sowDirectDaysRelativeLastFrost","status":"held","reason":"The cited page was inaccessible, so the timing could not be verified."}
+{"index":11,"slug":"telegraph-improved","field":"sowDirectDaysRelativeLastFrost","status":"accepted","reason":"The cultivar guide sets outdoor sowing one to two weeks after last frost once soil reaches 60°F. The midpoint rounds to 11 days in place of 10."}
+{"index":14,"slug":"calathea-rattlesnake","field":"family","status":"accepted","reason":"Taxon and family matched."}
+{"index":15,"slug":"haworthia-cooperi","field":"family","status":"accepted","reason":"Taxon and family matched."}
+{"index":16,"slug":"haworthia-fasciata-zebra-haworthia","field":"family","status":"accepted","reason":"Taxon and family matched."}
+{"index":17,"slug":"haworthia-zebra-plant","field":"family","status":"accepted","reason":"Taxon and family matched."}
+{"index":18,"slug":"lacy-lavender-blue","field":"family","status":"accepted","reason":"Taxon and family matched."}
+{"index":19,"slug":"lacy-pink","field":"family","status":"accepted","reason":"Taxon and family matched."}
+{"index":20,"slug":"lacy-white","field":"family","status":"accepted","reason":"Taxon and family matched."}
+{"index":21,"slug":"lithops-living-stones","field":"family","status":"accepted","reason":"Taxon and family matched."}
+{"index":22,"slug":"majesty-palm","field":"family","status":"accepted","reason":"Taxon and family matched."}
+{"index":23,"slug":"paper-flower-double-mixture","field":"family","status":"accepted","reason":"Taxon and family matched."}
+{"index":24,"slug":"scindapsus-pictus","field":"family","status":"accepted","reason":"Taxon and family matched."}
+{"index":25,"slug":"silver-tip","field":"family","status":"accepted","reason":"Taxon and family matched."}
+{"index":26,"slug":"sun-ball","field":"family","status":"held","reason":"Could not confirm the supplied taxon citation."}
+{"index":27,"slug":"winged-everlasting","field":"family","status":"accepted","reason":"Taxon and family matched."}
+{"index":28,"slug":"zebra-plant","field":"family","status":"accepted","reason":"Taxon and family matched."}
+{"index":29,"slug":"zz-plant","field":"family","status":"accepted","reason":"Taxon and family matched."}
+{"index":31,"slug":"ace-55","field":"transplantDaysAfterLastFrost","status":"accepted","reason":"The seed guide gives two weeks after the last frost as the earliest outdoor transplant time."}
+{"index":35,"slug":"agave","field":"containerFriendly","status":"held","reason":"The cultivar is listed, while the container advice covers zinnias as a group."}
+{"index":36,"slug":"allium-schoenoprasum-purly","field":"rowSpacingCm","status":"accepted","reason":"The Purly grower guide specifies 18-inch rows for transplanted clusters."}
+{"index":39,"slug":"ambrosia-cantaloupe","field":"transplantDaysAfterLastFrost","status":"accepted","reason":"The live-plant guide places garden planting one to two weeks after the last frost. The supported calculation gives 11 in place of 10."}
+{"index":41,"slug":"amish-paste","field":"transplantDaysAfterLastFrost","status":"accepted","reason":"The seed guide gives two weeks after the last frost as the earliest outdoor transplant time."}
+{"index":47,"slug":"arkansas-traveler","field":"transplantDaysAfterLastFrost","status":"accepted","reason":"The seed guide gives two weeks after the last frost as the earliest outdoor transplant time."}
+{"index":48,"slug":"armenian-cucumber","field":"sowDirectDaysRelativeLastFrost","status":"accepted","reason":"The cited grower gives a one- to two-week direct-sowing window after last frost. The supported calculation gives 11 in place of 14."}
+{"index":49,"slug":"armenian-cucumber","field":"transplantDaysAfterLastFrost","status":"accepted","reason":"The seed guide specifies planting out indoor-grown seedlings two weeks after last frost."}
+{"index":50,"slug":"ashley-cucumber","field":"sowIndoorWeeksBeforeFrost","status":"accepted","reason":"The cultivar guide specifies starting seed indoors three weeks ahead of last frost."}
+{"index":51,"slug":"ashley-cucumber","field":"sowDirectDaysRelativeLastFrost","status":"held","reason":"The stated delay is tied to when frost danger has passed, without a numerical offset from the last spring frost date."}
+{"index":53,"slug":"atomic-grape","field":"transplantDaysAfterLastFrost","status":"accepted","reason":"The live-plant guide places garden planting one to two weeks after the last frost. The supported calculation gives 11 in place of 10."}
+{"index":55,"slug":"aurora","field":"containerFriendly","status":"held","reason":"Height, suggested uses, and missing container labels do not establish unsuitability."}
+{"index":57,"slug":"ballerina","field":"containerFriendly","status":"held","reason":"Height, suggested uses, and missing container labels do not establish unsuitability."}
+{"index":60,"slug":"banana-melon","field":"sowDirectDaysRelativeLastFrost","status":"accepted","reason":"The seed guide gives a one- to two-week direct-sowing window after last frost, once soil reaches 70°F. The supported calculation gives 11 in place of 10."}
+{"index":63,"slug":"banana-pepper-sweet-banana","field":"transplantDaysAfterLastFrost","status":"held","reason":"The listing is for Sweet Sunset. It does not establish applicability to the catalog's Sweet Banana cultivar."}
+{"index":68,"slug":"beefsteak","field":"sowDirectDaysRelativeLastFrost","status":"held","reason":"The Beefsteak section covers indoor initiation and transplanting and gives no dated direct-sowing window."}
+{"index":69,"slug":"beefsteak","field":"transplantDaysAfterLastFrost","status":"accepted","reason":"The outdoor transplant window spans one to three weeks after the last spring frost, with settled warm nights."}
+{"index":70,"slug":"bell-pepper-big-bertha","field":"sowDirectDaysRelativeLastFrost","status":"accepted","reason":"The cultivar listing gives one week after last frost as the earliest outdoor seeding date in the specified climate."}
+{"index":71,"slug":"bell-pepper-big-bertha","field":"transplantDaysAfterLastFrost","status":"accepted","reason":"The live-plant guide places garden planting one to two weeks after the last frost. The supported calculation gives 11 in place of 10."}
+{"index":72,"slug":"bell-pepper-california-wonder","field":"sowDirectDaysRelativeLastFrost","status":"accepted","reason":"The mild-climate direct-sowing window is two to four weeks after last frost when soil is at least 70°F."}
+{"index":73,"slug":"bell-pepper-california-wonder","field":"transplantDaysAfterLastFrost","status":"accepted","reason":"The cultivar guide gives a two- to four-week transplant window after last frost, subject to minimum day and night temperatures."}
+{"index":75,"slug":"bell-pepper-golden-california-wonder","field":"transplantDaysAfterLastFrost","status":"accepted","reason":"The cultivar guide gives two weeks after last frost for setting out transplants when frost risk has passed."}
+{"index":79,"slug":"bell-pepper-king-of-the-north","field":"transplantDaysAfterLastFrost","status":"accepted","reason":"The cultivar guide sets a two-week minimum after last frost for planting hardened seedlings into warm soil."}
+{"index":83,"slug":"bell-pepper-rainbow-bell","field":"transplantDaysAfterLastFrost","status":"accepted","reason":"The cultivar guide sets a two-week minimum after last frost for planting hardened seedlings into warm soil."}
+{"index":85,"slug":"bell-pepper-red-beauty","field":"transplantDaysAfterLastFrost","status":"held","reason":"The cited sunscald page gives no usable frost-relative transplant window."}
+{"index":87,"slug":"bell-pepper-red-knight","field":"transplantDaysAfterLastFrost","status":"held","reason":"The cited page was inaccessible, so the timing could not be verified."}
+{"index":89,"slug":"bell-pepper-sweet-chocolate","field":"transplantDaysAfterLastFrost","status":"accepted","reason":"The seed listing specifies setting out indoor starts two to four weeks after the last expected frost."}
+{"index":90,"slug":"amaranth-glitter-mix","field":"category","status":"held","reason":"Outside SproutScout category vocabulary."}
+{"index":91,"slug":"bahia-grass","field":"category","status":"held","reason":"Outside SproutScout category vocabulary."}
+{"index":92,"slug":"bermuda-grass","field":"category","status":"held","reason":"Outside SproutScout category vocabulary."}
+{"index":93,"slug":"boston-ivy","field":"category","status":"held","reason":"Outside SproutScout category vocabulary."}
+{"index":94,"slug":"bugleweed","field":"category","status":"held","reason":"Outside SproutScout category vocabulary."}
+{"index":95,"slug":"centipede-grass","field":"category","status":"held","reason":"Outside SproutScout category vocabulary."}
+{"index":96,"slug":"chia-microgreens","field":"category","status":"held","reason":"Outside SproutScout category vocabulary."}
+{"index":97,"slug":"clematis-jackmanii--1292","field":"category","status":"held","reason":"Outside SproutScout category vocabulary."}
+{"index":98,"slug":"creeping-juniper","field":"category","status":"held","reason":"Outside SproutScout category vocabulary."}
+{"index":99,"slug":"eco-lawn-mix","field":"category","status":"held","reason":"Outside SproutScout category vocabulary."}
+{"index":100,"slug":"english-ivy","field":"category","status":"held","reason":"Outside SproutScout category vocabulary."}
+{"index":101,"slug":"fine-fescue","field":"category","status":"held","reason":"Outside SproutScout category vocabulary."}
+{"index":102,"slug":"fountain-grass","field":"category","status":"held","reason":"Outside SproutScout category vocabulary."}
+{"index":103,"slug":"heuchera-coral-bells","field":"category","status":"accepted","reason":"Confirmed herbaceous perennial."}
+{"index":104,"slug":"ivy-english-ivy","field":"category","status":"held","reason":"Outside SproutScout category vocabulary."}
+{"index":105,"slug":"kentucky-bluegrass","field":"category","status":"held","reason":"Outside SproutScout category vocabulary."}
+{"index":106,"slug":"liriope-lilyturf","field":"category","status":"held","reason":"Outside SproutScout category vocabulary."}
+{"index":107,"slug":"little-bluestem","field":"category","status":"held","reason":"Outside SproutScout category vocabulary."}
+{"index":108,"slug":"maiden-grass","field":"category","status":"held","reason":"Outside SproutScout category vocabulary."}
+{"index":109,"slug":"monkey-grass","field":"category","status":"held","reason":"Outside SproutScout category vocabulary."}
+{"index":110,"slug":"northern-sea-oats","field":"category","status":"held","reason":"Outside SproutScout category vocabulary."}
+{"index":111,"slug":"pac-choi-red-choi","field":"category","status":"held","reason":"Outside SproutScout category vocabulary."}
+{"index":112,"slug":"pachysandra","field":"category","status":"held","reason":"Outside SproutScout category vocabulary."}
+{"index":113,"slug":"pampas-grass","field":"category","status":"held","reason":"Outside SproutScout category vocabulary."}
+{"index":114,"slug":"perennial-ryegrass","field":"category","status":"held","reason":"Outside SproutScout category vocabulary."}
+{"index":115,"slug":"purple-fountain-grass","field":"category","status":"held","reason":"Outside SproutScout category vocabulary."}
+{"index":116,"slug":"purple-radish-microgreens","field":"category","status":"held","reason":"Outside SproutScout category vocabulary."}
+{"index":117,"slug":"purple-top-timothy","field":"category","status":"held","reason":"Outside SproutScout category vocabulary."}
+{"index":118,"slug":"radish-daikon","field":"category","status":"held","reason":"Outside SproutScout category vocabulary."}
+{"index":119,"slug":"red-clover-microgreens","field":"category","status":"held","reason":"Outside SproutScout category vocabulary."}
+{"index":120,"slug":"seashore-paspalum","field":"category","status":"held","reason":"Outside SproutScout category vocabulary."}
+{"index":121,"slug":"st-augustine-grass","field":"category","status":"held","reason":"Outside SproutScout category vocabulary."}
+{"index":122,"slug":"vinca-minor","field":"category","status":"held","reason":"Outside SproutScout category vocabulary."}
+{"index":123,"slug":"wintercreeper-euonymus","field":"category","status":"held","reason":"Outside SproutScout category vocabulary."}
+{"index":124,"slug":"zebra-grass","field":"category","status":"held","reason":"Outside SproutScout category vocabulary."}
+{"index":125,"slug":"zoysia-grass","field":"category","status":"held","reason":"Outside SproutScout category vocabulary."}
+{"index":127,"slug":"bell-pepper-yellow-bell","field":"transplantDaysAfterLastFrost","status":"accepted","reason":"The live-plant guide places garden planting one to two weeks after the last frost."}
+{"index":128,"slug":"benary-s-giant-bright-pink","field":"rowSpacingCm","status":"held","reason":"The cited mix listing does not establish the proposed row distance. The alternate series recommendation uses a dense cut-flower layout."}
+{"index":129,"slug":"benary-s-giant-bright-pink","field":"containerFriendly","status":"held","reason":"Height, suggested uses, and missing container labels do not establish unsuitability."}
+{"index":130,"slug":"benary-s-giant-carmine-rose","field":"rowSpacingCm","status":"held","reason":"The cited mix listing does not establish the proposed row distance. The alternate series recommendation uses a dense cut-flower layout."}
+{"index":131,"slug":"benary-s-giant-carmine-rose","field":"containerFriendly","status":"held","reason":"Height, suggested uses, and missing container labels do not establish unsuitability."}
+{"index":132,"slug":"benary-s-giant-coral","field":"rowSpacingCm","status":"held","reason":"The cited mix listing does not establish the proposed row distance. The alternate series recommendation uses a dense cut-flower layout."}
+{"index":133,"slug":"benary-s-giant-coral","field":"containerFriendly","status":"held","reason":"Height, suggested uses, and missing container labels do not establish unsuitability."}
+{"index":134,"slug":"benary-s-giant-deep-red","field":"rowSpacingCm","status":"held","reason":"The cited mix listing does not establish the proposed row distance. The alternate series recommendation uses a dense cut-flower layout."}
+{"index":135,"slug":"benary-s-giant-deep-red","field":"containerFriendly","status":"held","reason":"Height, suggested uses, and missing container labels do not establish unsuitability."}
+{"index":136,"slug":"benary-s-giant-golden-yellow","field":"rowSpacingCm","status":"held","reason":"The cited mix listing does not establish the proposed row distance. The alternate series recommendation uses a dense cut-flower layout."}
+{"index":137,"slug":"benary-s-giant-golden-yellow","field":"containerFriendly","status":"held","reason":"Height, suggested uses, and missing container labels do not establish unsuitability."}
+{"index":138,"slug":"benary-s-giant-lime","field":"rowSpacingCm","status":"held","reason":"The cited mix listing does not establish the proposed row distance. The alternate series recommendation uses a dense cut-flower layout."}
+{"index":139,"slug":"benary-s-giant-lime","field":"containerFriendly","status":"held","reason":"Height, suggested uses, and missing container labels do not establish unsuitability."}
+{"index":140,"slug":"benary-s-giant-mix","field":"rowSpacingCm","status":"held","reason":"The cited mix listing does not establish the proposed row distance. The alternate series recommendation uses a dense cut-flower layout."}
+{"index":141,"slug":"benary-s-giant-mix","field":"containerFriendly","status":"held","reason":"Height, suggested uses, and missing container labels do not establish unsuitability."}
+{"index":142,"slug":"benary-s-giant-orange","field":"rowSpacingCm","status":"held","reason":"The cited mix listing does not establish the proposed row distance. The alternate series recommendation uses a dense cut-flower layout."}
+{"index":143,"slug":"benary-s-giant-orange","field":"containerFriendly","status":"held","reason":"Height, suggested uses, and missing container labels do not establish unsuitability."}
+{"index":144,"slug":"benary-s-giant-purple","field":"rowSpacingCm","status":"held","reason":"The cited grower article could not be verified. Other series recommendations use a dense cut-flower layout."}
+{"index":145,"slug":"benary-s-giant-purple","field":"containerFriendly","status":"held","reason":"Height, suggested uses, and missing container labels do not establish unsuitability."}
+{"index":146,"slug":"benary-s-giant-salmon-rose","field":"rowSpacingCm","status":"held","reason":"The cited mix listing does not establish the proposed row distance. The alternate series recommendation uses a dense cut-flower layout."}
+{"index":147,"slug":"benary-s-giant-salmon-rose","field":"containerFriendly","status":"held","reason":"Height, suggested uses, and missing container labels do not establish unsuitability."}
+{"index":148,"slug":"benary-s-giant-scarlet","field":"rowSpacingCm","status":"held","reason":"The cited mix listing does not establish the proposed row distance. The alternate series recommendation uses a dense cut-flower layout."}
+{"index":149,"slug":"benary-s-giant-scarlet","field":"containerFriendly","status":"held","reason":"Height, suggested uses, and missing container labels do not establish unsuitability."}
+{"index":150,"slug":"benary-s-giant-white","field":"rowSpacingCm","status":"held","reason":"The cited mix listing does not establish the proposed row distance. The alternate series recommendation uses a dense cut-flower layout."}
+{"index":151,"slug":"benary-s-giant-white","field":"containerFriendly","status":"held","reason":"Height, suggested uses, and missing container labels do not establish unsuitability."}
+{"index":152,"slug":"benary-s-giant-wine","field":"rowSpacingCm","status":"held","reason":"The cited mix listing does not establish the proposed row distance. The alternate series recommendation uses a dense cut-flower layout."}
+{"index":153,"slug":"benary-s-giant-wine","field":"containerFriendly","status":"held","reason":"Height, suggested uses, and missing container labels do not establish unsuitability."}
+{"index":155,"slug":"better-boy","field":"transplantDaysAfterLastFrost","status":"accepted","reason":"The live-plant guide places garden planting one to two weeks after the last frost. The supported calculation gives 11 in place of 10."}
+{"index":157,"slug":"better-bush","field":"transplantDaysAfterLastFrost","status":"accepted","reason":"The cultivar guide sets a three-week minimum after last frost for planting hardened seedlings into warm soil."}
+{"index":159,"slug":"big-beef","field":"transplantDaysAfterLastFrost","status":"accepted","reason":"The cultivar guide sets a one- to two-week transplant window after the expected last frost. The supported calculation gives 11 in place of 10."}
+{"index":161,"slug":"big-bertha-bell-pepper","field":"transplantDaysAfterLastFrost","status":"accepted","reason":"The cultivar guide sets a two-week minimum after last frost for planting hardened seedlings into warm soil."}
+{"index":164,"slug":"birdhouse-gourd","field":"sowDirectDaysRelativeLastFrost","status":"accepted","reason":"The cultivar guide sets outdoor sowing two to four weeks after last frost once soil reaches 60°F."}
+{"index":166,"slug":"bingo","field":"soilType","status":"accepted","reason":"The guide names Bingo Belgian endive and includes well-drained soil among its recommendations."}
+{"index":167,"slug":"blossom-pearl","field":"soilType","status":"accepted","reason":"The cultivar listing describes both drainage and fertility."}
+{"index":168,"slug":"dandelion-red","field":"soilType","status":"held","reason":"The linked evidence does not confirm the full candidate statement for this record."}
+{"index":169,"slug":"jumper","field":"soilType","status":"held","reason":"The cited cultivar listing was inaccessible and the proposed value combines separate sources."}
+{"index":170,"slug":"kalebration-kale-mix","field":"soilType","status":"held","reason":"The source is a general kale guide and the catalog record is a mixed-species blend."}
+{"index":171,"slug":"leek","field":"soilType","status":"held","reason":"The linked evidence does not confirm the full candidate statement for this record."}
+{"index":172,"slug":"mariachi-pure-white","field":"soilType","status":"held","reason":"The cited cultivar profile could not be retrieved. The supplier has a separate product page."}
+{"index":175,"slug":"shikibu","field":"soilType","status":"held","reason":"The extension source is for pak choi generally and omits the named Shikibu cultivar."}
+{"index":176,"slug":"sorrel-red-veined","field":"soilType","status":"accepted","reason":"The species description specifies moisture and good drainage."}
+{"index":179,"slug":"core-apricot","field":"lifeCycle","status":"accepted","reason":"Explicit life cycle for this crop."}
+{"index":180,"slug":"core-beets","field":"lifeCycle","status":"accepted","reason":"Explicit life cycle for this crop."}
+{"index":181,"slug":"core-bitter-melon","field":"lifeCycle","status":"accepted","reason":"Explicit life cycle for this crop."}
+{"index":182,"slug":"core-celeriac","field":"lifeCycle","status":"accepted","reason":"Explicit life cycle for this crop."}
+{"index":183,"slug":"core-grapefruit","field":"lifeCycle","status":"held","reason":"Source unavailable and alternate listing only describes woody growth."}
+{"index":184,"slug":"core-kale","field":"lifeCycle","status":"accepted","reason":"Explicit life cycle for this crop."}
+{"index":185,"slug":"core-lettuce-leaf","field":"lifeCycle","status":"accepted","reason":"Explicit life cycle for this crop."}
+{"index":186,"slug":"core-lemon","field":"lifeCycle","status":"held","reason":"Alternate source lists woody growth without explicit life cycle."}
+{"index":187,"slug":"core-mizuna","field":"lifeCycle","status":"held","reason":"Could not confirm cultivar group life cycle."}
+{"index":188,"slug":"core-onion","field":"lifeCycle","status":"held","reason":"Multiple life cycles stated for the species."}
+{"index":189,"slug":"core-orange","field":"lifeCycle","status":"accepted","reason":"Explicit life cycle for this crop."}
+{"index":190,"slug":"core-shallot","field":"lifeCycle","status":"held","reason":"Could not verify life cycle for the exact onion group."}
+{"index":191,"slug":"core-tatsoi","field":"lifeCycle","status":"accepted","reason":"Explicit life cycle for this crop."}
+{"index":193,"slug":"black-beauty","field":"transplantDaysAfterLastFrost","status":"accepted","reason":"The cultivar guide gives a one- to two-week transplant window after last frost with warm soil and nights. The supported calculation gives 11 in place of 10."}
+{"index":195,"slug":"black-beauty--333","field":"transplantDaysAfterLastFrost","status":"accepted","reason":"The live-plant guide places garden planting one to two weeks after the last frost. The supported calculation gives 11 in place of 10."}
+{"index":197,"slug":"black-cherry","field":"transplantDaysAfterLastFrost","status":"accepted","reason":"The cultivar guide gives a two-week post-frost window in its transplant steps."}
+{"index":199,"slug":"black-krim","field":"transplantDaysAfterLastFrost","status":"accepted","reason":"The cultivar guide places transplanting one to two weeks after last frost when air reaches 45°F. The supported calculation gives 11 in place of 10."}
+{"index":201,"slug":"black-pearl-ornamental-pepper","field":"transplantDaysAfterLastFrost","status":"held","reason":"The cited page was inaccessible, so the timing could not be verified."}
+{"index":202,"slug":"blacktail-mountain-watermelon","field":"sowDirectDaysRelativeLastFrost","status":"accepted","reason":"The cultivar guide sets outdoor sowing two to three weeks after last frost when soil reaches 70°F."}
+{"index":203,"slug":"blacktail-mountain-watermelon","field":"transplantDaysAfterLastFrost","status":"accepted","reason":"The cultivar guide specifies transplanting two to three weeks after last frost when soil warms."}
+{"index":204,"slug":"boston-pickling","field":"sowIndoorWeeksBeforeFrost","status":"accepted","reason":"The cultivar guide specifies an indoor seeding window three to four weeks before last frost. The supported calculation gives 3.5 in place of 3."}
+{"index":205,"slug":"boston-pickling","field":"sowDirectDaysRelativeLastFrost","status":"held","reason":"The cited page was inaccessible, so the timing could not be verified."}
+{"index":207,"slug":"boule-d-or-charentais","field":"transplantDaysAfterLastFrost","status":"held","reason":"The cited page was inaccessible, so the timing could not be verified."}
+{"index":209,"slug":"brandywine","field":"transplantDaysAfterLastFrost","status":"held","reason":"The listing is for a blend of Red and Yellow Brandywine, a separate product from the catalog's Brandywine cultivar."}
+{"index":211,"slug":"brandywine-pink","field":"transplantDaysAfterLastFrost","status":"accepted","reason":"The cultivar guide sets a three-week minimum after last frost for planting hardened seedlings into warm soil."}
+{"index":213,"slug":"brandywine-red","field":"transplantDaysAfterLastFrost","status":"accepted","reason":"The Brandywine Red guide specifies transplanting one to two weeks after the expected last frost. The supported calculation gives 11 in place of 10."}
+{"index":214,"slug":"burpee-ambrosia-hybrid-cantaloupe","field":"sowDirectDaysRelativeLastFrost","status":"held","reason":"The cited page was inaccessible, so the timing could not be verified."}
+{"index":216,"slug":"burpee-hybrid-cantaloupe","field":"sowDirectDaysRelativeLastFrost","status":"accepted","reason":"The seed guide gives a one- to two-week direct-sowing window after last frost, once soil reaches 70°F. The supported calculation gives 11 in place of 10."}
+{"index":219,"slug":"burpee-s-big-boy","field":"transplantDaysAfterLastFrost","status":"accepted","reason":"The cultivar guide recommends setting six-week-old seedlings out about two weeks after the average last frost once soil warms."}
+{"index":223,"slug":"burpless-beauty","field":"sowDirectDaysRelativeLastFrost","status":"accepted","reason":"The Burpee cultivar listing specifies outdoor seeding four weeks after the average last frost."}
+{"index":224,"slug":"butternut-squash","field":"sowDirectDaysRelativeLastFrost","status":"held","reason":"The cited page was inaccessible, so the timing could not be verified."}
+{"index":225,"slug":"butternut-squash","field":"transplantDaysAfterLastFrost","status":"held","reason":"The cited page was inaccessible, so the timing could not be verified."}
+{"index":229,"slug":"campari","field":"transplantDaysAfterLastFrost","status":"accepted","reason":"The cultivar guide gives a two-week post-frost window in its transplant steps."}
+{"index":230,"slug":"cantaloup-charentais","field":"sowDirectDaysRelativeLastFrost","status":"accepted","reason":"The library seed guide identifies this Charentais melon and sets outdoor seeding one to two weeks after last frost once soil reaches 70°F. The supported calculation gives 11 in place of 10."}
+{"index":231,"slug":"cantaloup-charentais","field":"transplantDaysAfterLastFrost","status":"held","reason":"The cited page was inaccessible, so the timing could not be verified."}
+{"index":232,"slug":"cantaloupe-athena","field":"sowDirectDaysRelativeLastFrost","status":"accepted","reason":"The seed guide gives a one- to two-week direct-sowing window after last frost, once soil reaches 70°F. The supported calculation gives 11 in place of 10."}
+{"index":234,"slug":"cantaloupe-burpee-hybrid","field":"sowDirectDaysRelativeLastFrost","status":"accepted","reason":"The cultivar guide specifies direct sowing one to two weeks after last frost. The supported calculation gives 11 in place of 10."}
+{"index":236,"slug":"cantaloupe-hales-best","field":"sowDirectDaysRelativeLastFrost","status":"accepted","reason":"The seed guide gives a one- to two-week direct-sowing window after last frost, once soil reaches 70°F. The supported calculation gives 11 in place of 10."}
+{"index":238,"slug":"cantaloupe-iroquois","field":"sowDirectDaysRelativeLastFrost","status":"accepted","reason":"The seed guide gives a one- to two-week direct-sowing window after last frost, once soil reaches 70°F. The supported calculation gives 11 in place of 10."}
+{"index":240,"slug":"cantaloupe-minnesota-midget","field":"sowDirectDaysRelativeLastFrost","status":"accepted","reason":"The cultivar guide specifies direct sowing two weeks after last frost once soil reaches 70°F."}
+{"index":243,"slug":"carmello","field":"transplantDaysAfterLastFrost","status":"accepted","reason":"The cultivar guide sets a three-week minimum after last frost for planting hardened seedlings into warm soil."}
+{"index":244,"slug":"carmine-splendor","field":"containerFriendly","status":"held","reason":"The article names the variety while summarizing other guides; direct recommendation needs verification."}
+{"index":246,"slug":"casaba-golden-beauty","field":"sowDirectDaysRelativeLastFrost","status":"accepted","reason":"The cultivar guide gives two weeks after last frost as the earliest direct-sowing date, with soil at 70°F."}
+{"index":249,"slug":"cayenne-long-red-cayenne","field":"transplantDaysAfterLastFrost","status":"accepted","reason":"The cultivar guide gives a two- to four-week window after last frost for transplanting outdoors."}
+{"index":251,"slug":"celebrity","field":"transplantDaysAfterLastFrost","status":"accepted","reason":"The cultivar guide gives a one- to two-week transplant window after last frost. The supported calculation gives 11 in place of 10."}
+{"index":253,"slug":"celosia","field":"containerFriendly","status":"held","reason":"This link describes New Look, a named cultivar absent from the catalog record."}
+{"index":255,"slug":"celosia-red-chief","field":"daysToMaturity","status":"accepted","reason":"Urban Farmer’s Chief Red listing gives 100 days to maturity."}
+{"index":257,"slug":"celway-trade-purple","field":"containerFriendly","status":"held","reason":"Height, suggested uses, and missing container labels do not establish unsuitability."}
+{"index":259,"slug":"celway-trade-red","field":"containerFriendly","status":"held","reason":"Height, suggested uses, and missing container labels do not establish unsuitability."}
+{"index":261,"slug":"celway-trade-terracotta","field":"containerFriendly","status":"held","reason":"Height, suggested uses, and missing container labels do not establish unsuitability."}
+{"index":263,"slug":"celway-trade-white","field":"containerFriendly","status":"held","reason":"Height, suggested uses, and missing container labels do not establish unsuitability."}
+{"index":265,"slug":"chief-carmine","field":"containerFriendly","status":"held","reason":"Height, suggested uses, and missing container labels do not establish unsuitability."}
+{"index":267,"slug":"chief-gold","field":"containerFriendly","status":"held","reason":"Height, suggested uses, and missing container labels do not establish unsuitability."}
+{"index":269,"slug":"chief-mix","field":"containerFriendly","status":"held","reason":"Height, suggested uses, and missing container labels do not establish unsuitability."}
+{"index":271,"slug":"chief-persimmon","field":"containerFriendly","status":"held","reason":"Height, suggested uses, and missing container labels do not establish unsuitability."}
+{"index":273,"slug":"cramer-s-burgundy","field":"containerFriendly","status":"held","reason":"Height, suggested uses, and missing container labels do not establish unsuitability."}
+{"index":275,"slug":"cramer-s-lemon-lime","field":"containerFriendly","status":"held","reason":"Height, suggested uses, and missing container labels do not establish unsuitability."}
+{"index":277,"slug":"cramer-s-rose","field":"containerFriendly","status":"held","reason":"Height, suggested uses, and missing container labels do not establish unsuitability."}
+{"index":278,"slug":"charentais-cantaloupe","field":"sowDirectDaysRelativeLastFrost","status":"held","reason":"The grower gives a delay after frost danger ends, alongside contradictory instructions, without a clear last-frost offset for outdoor sowing."}
+{"index":279,"slug":"charentais-cantaloupe","field":"transplantDaysAfterLastFrost","status":"accepted","reason":"The Charentais guide specifies setting out transplants two weeks after last frost in warm soil."}
+{"index":280,"slug":"charleston-gray-watermelon","field":"sowDirectDaysRelativeLastFrost","status":"accepted","reason":"The cultivar guide specifies direct sowing two weeks after last frost once soil reaches 70°F."}
+{"index":281,"slug":"charleston-gray-watermelon","field":"transplantDaysAfterLastFrost","status":"accepted","reason":"The cultivar guide specifies transplanting hardened seedlings one to two weeks after last frost. The supported calculation gives 11 in place of 10."}
+{"index":283,"slug":"cherry-bomb","field":"transplantDaysAfterLastFrost","status":"accepted","reason":"The cultivar guide puts transplanting two to three weeks after last frost once nights stay above 55°F."}
+{"index":284,"slug":"chicago-pickling","field":"sowIndoorWeeksBeforeFrost","status":"accepted","reason":"The cultivar guide specifies an indoor seeding window three to four weeks before last frost. The supported calculation gives 3.5 in place of 3."}
+{"index":285,"slug":"chicago-pickling","field":"sowDirectDaysRelativeLastFrost","status":"accepted","reason":"The cultivar guide sets outdoor seeding two to three weeks after last frost and specifies warm soil and air."}
+{"index":288,"slug":"collective-farm-woman-melon","field":"sowDirectDaysRelativeLastFrost","status":"accepted","reason":"The cultivar guide specifies direct sowing two weeks after last frost once soil reaches 70°F."}
+{"index":290,"slug":"common-chives","field":"rowSpacingCm","status":"accepted","reason":"The common chive grower guide specifies 18-inch rows for transplanted clusters."}
+{"index":291,"slug":"common-chives","field":"sowDirectDaysRelativeLastFrost","status":"accepted","reason":"The common chives guide specifies sowing outdoors three to five weeks before last spring frost."}
+{"index":292,"slug":"crenshaw-melon","field":"sowDirectDaysRelativeLastFrost","status":"accepted","reason":"The seed guide gives a one- to two-week direct-sowing window after last frost, once soil reaches 70°F. The supported calculation gives 11 in place of 10."}
+{"index":295,"slug":"cherokee-purple","field":"transplantDaysAfterLastFrost","status":"accepted","reason":"The cultivar guide gives a two-week post-frost window in its transplant steps."}
+{"index":299,"slug":"cherry-roma","field":"transplantDaysAfterLastFrost","status":"accepted","reason":"The seed guide gives two weeks after the last frost as the earliest outdoor transplant time."}
+{"index":303,"slug":"chocolate-cherry","field":"transplantDaysAfterLastFrost","status":"accepted","reason":"The seed guide gives two weeks after the last frost as the earliest outdoor transplant time."}
+{"index":305,"slug":"chocolate-stripes","field":"transplantDaysAfterLastFrost","status":"accepted","reason":"The seed guide gives two weeks after the last frost as the earliest outdoor transplant time."}
+{"index":311,"slug":"costoluto-genovese","field":"transplantDaysAfterLastFrost","status":"held","reason":"The cited page was inaccessible, so the timing could not be verified."}
+{"index":312,"slug":"crystal-apple-cucumber","field":"sowIndoorWeeksBeforeFrost","status":"accepted","reason":"The cultivar guide specifies starting seed indoors three weeks ahead of last frost."}
+{"index":313,"slug":"crystal-apple-cucumber","field":"sowDirectDaysRelativeLastFrost","status":"accepted","reason":"The cultivar guide sets outdoor seeding two to three weeks after last frost and specifies warm soil and air. The supported calculation gives 18 in place of 14."}
+{"index":315,"slug":"crystal-beauty","field":"containerFriendly","status":"accepted","reason":"The named seed listing recommends container growing."}
+{"index":316,"slug":"delicious-51-cantaloupe","field":"sowDirectDaysRelativeLastFrost","status":"held","reason":"The cited page was inaccessible, so the timing could not be verified."}
+{"index":333,"slug":"early-girl","field":"transplantDaysAfterLastFrost","status":"accepted","reason":"The cultivar guide sets a one- to two-week transplant window after the expected last frost. The supported calculation gives 11 in place of 10."}
+{"index":335,"slug":"epic-f1","field":"transplantDaysAfterLastFrost","status":"accepted","reason":"The cultivar guide gives a one- to two-week transplant window after last frost. The supported calculation gives 11 in place of 10."}
+{"index":337,"slug":"fairy-tale","field":"transplantDaysAfterLastFrost","status":"accepted","reason":"The live-plant guide places garden planting one to two weeks after the last frost. The supported calculation gives 11 in place of 10."}
+{"index":342,"slug":"flamingo-feather","field":"rowSpacingCm","status":"held","reason":"The source pairs 10-inch rows with 10-inch plant spacing. Existing plant spacing is 21 inches."}
+{"index":343,"slug":"flamingo-feather","field":"containerFriendly","status":"accepted","reason":"The named seed listing recommends container growing."}
+{"index":345,"slug":"flamingo-purple","field":"containerFriendly","status":"accepted","reason":"The named seed listing recommends container growing."}
+{"index":347,"slug":"fourth-of-july","field":"transplantDaysAfterLastFrost","status":"accepted","reason":"The live-plant guide places garden planting one to two weeks after the last frost. The supported calculation gives 11 in place of 10."}
+{"index":348,"slug":"galia-melon","field":"sowDirectDaysRelativeLastFrost","status":"held","reason":"The grower gives a delay after frost danger ends, alongside contradictory instructions, without a clear last-frost offset for outdoor sowing."}
+{"index":351,"slug":"garden-peach","field":"transplantDaysAfterLastFrost","status":"held","reason":"The cited page was inaccessible, so the timing could not be verified."}
+{"index":352,"slug":"german-chamomile","field":"frostTolerant","status":"accepted","reason":"The guide identifies German chamomile and reports tolerance of light frost."}
+{"index":355,"slug":"german-johnson","field":"transplantDaysAfterLastFrost","status":"accepted","reason":"The seed guide gives two weeks after the last frost as the earliest outdoor transplant time."}
+{"index":357,"slug":"german-pink","field":"transplantDaysAfterLastFrost","status":"accepted","reason":"The cultivar guide places outdoor transplanting two to four weeks after last frost once soil reaches 50°F."}
+{"index":359,"slug":"german-red-strawberry","field":"transplantDaysAfterLastFrost","status":"accepted","reason":"The cultivar guide gives a one- to two-week transplant window after last frost. The supported calculation gives 11 in place of 10."}
+{"index":360,"slug":"giant-dahlia-flowered-mix","field":"rowSpacingCm","status":"held","reason":"The 12-inch row advice names Benary’s Giant and Oklahoma varieties in a bouquet section."}
+{"index":361,"slug":"giant-dahlia-flowered-mix","field":"containerFriendly","status":"held","reason":"Height, suggested uses, and missing container labels do not establish unsuitability."}
+{"index":363,"slug":"graffiti-f1","field":"transplantDaysAfterLastFrost","status":"accepted","reason":"The cultivar guide gives two weeks after last frost for outdoor transplanting."}
+{"index":365,"slug":"grape","field":"transplantDaysAfterLastFrost","status":"held","reason":"The cited page was inaccessible, so the timing could not be verified."}
+{"index":367,"slug":"grape-tomato","field":"transplantDaysAfterLastFrost","status":"held","reason":"The cited page was inaccessible, so the timing could not be verified."}
+{"index":371,"slug":"greek-oregano","field":"transplantDaysAfterLastFrost","status":"accepted","reason":"The Greek oregano guide places seedling transplants two to four weeks after last frost in warm soil."}
+{"index":373,"slug":"green-zebra","field":"transplantDaysAfterLastFrost","status":"accepted","reason":"The cultivar guide places transplanting one to two weeks after last frost when air reaches 45°F. The supported calculation gives 11 in place of 14."}
+{"index":374,"slug":"hale-s-best-cantaloupe","field":"sowDirectDaysRelativeLastFrost","status":"held","reason":"The cited listing is for Hale's Best Jumbo. The catalog names Hale's Best without identifying the Jumbo strain."}
+{"index":375,"slug":"hale-s-best-cantaloupe","field":"transplantDaysAfterLastFrost","status":"held","reason":"The cited listing is for Hale's Best Jumbo. The catalog names Hale's Best without identifying the Jumbo strain."}
+{"index":378,"slug":"hearts-of-gold-cantaloupe","field":"sowDirectDaysRelativeLastFrost","status":"accepted","reason":"The cultivar guide gives two weeks after last frost for direct sowing when soil warms."}
+{"index":379,"slug":"hearts-of-gold-cantaloupe","field":"transplantDaysAfterLastFrost","status":"held","reason":"The source gives a two-week deadline for short-season transplants, leaving the recommended transplant day open."}
+{"index":381,"slug":"heirloom-beefsteak-mix","field":"transplantDaysAfterLastFrost","status":"accepted","reason":"The seed guide gives two weeks after the last frost as the earliest outdoor transplant time."}
+{"index":383,"slug":"heirloom-black-cherry","field":"transplantDaysAfterLastFrost","status":"accepted","reason":"The extension guide lists Black Cherry and recommends setting tomato plants out two weeks after last frost once nights exceed 50°F."}
+{"index":385,"slug":"heirloom-marriage-cherokee-green","field":"transplantDaysAfterLastFrost","status":"held","reason":"The cited seeds are Cherokee Green and do not establish the identity of the catalog's Heirloom Marriage entry."}
+{"index":387,"slug":"heirloom-marriage-genuwine","field":"transplantDaysAfterLastFrost","status":"accepted","reason":"The cultivar guide sets a three-week minimum after last frost for planting hardened seedlings into warm soil."}
+{"index":392,"slug":"homemade-pickles","field":"sowIndoorWeeksBeforeFrost","status":"accepted","reason":"The cultivar guide gives a two- to four-week indoor seed-starting window ahead of last frost."}
+{"index":393,"slug":"homemade-pickles","field":"sowDirectDaysRelativeLastFrost","status":"accepted","reason":"The cultivar guide places direct sowing one to two weeks after last frost once soil reaches 60°F. The supported calculation gives 11 in place of 10."}
+{"index":395,"slug":"homestead-24","field":"transplantDaysAfterLastFrost","status":"accepted","reason":"The cultivar guide sets a three-week minimum after last frost for planting hardened seedlings into warm soil."}
+{"index":398,"slug":"honeydew-melon","field":"sowDirectDaysRelativeLastFrost","status":"accepted","reason":"The honeydew guide recommends spring planting about two weeks after last frost once the soil has warmed."}
+{"index":399,"slug":"honeydew-melon","field":"transplantDaysAfterLastFrost","status":"accepted","reason":"The honeydew guide recommends spring planting about two weeks after last frost once the soil has warmed."}
+{"index":405,"slug":"hot-pepper-jalape-o-m","field":"transplantDaysAfterLastFrost","status":"held","reason":"The cited page was inaccessible, so the timing could not be verified."}
+{"index":409,"slug":"hot-pepper-numex-big-jim","field":"transplantDaysAfterLastFrost","status":"held","reason":"The cited page was inaccessible, so the timing could not be verified."}
+{"index":417,"slug":"ichiban","field":"transplantDaysAfterLastFrost","status":"accepted","reason":"The Ichiban guide gives a two- to three-week window after last frost for transplanting outdoors."}
+{"index":419,"slug":"indigo-rose","field":"transplantDaysAfterLastFrost","status":"held","reason":"The cited page was inaccessible, so the timing could not be verified."}
+{"index":421,"slug":"iron-lady","field":"transplantDaysAfterLastFrost","status":"held","reason":"The cited page was inaccessible, so the timing could not be verified."}
+{"index":425,"slug":"jalape-o-craig-s-grande","field":"transplantDaysAfterLastFrost","status":"held","reason":"The cited page was inaccessible, so the timing could not be verified."}
+{"index":427,"slug":"jalape-o-early-jalape-o","field":"transplantDaysAfterLastFrost","status":"accepted","reason":"The cultivar guide gives a two- to four-week transplant window after last frost, subject to minimum day and night temperatures."}
+{"index":429,"slug":"jalape-o-fooled-you","field":"transplantDaysAfterLastFrost","status":"accepted","reason":"The extension guide lists Fooled You and gives two to three weeks after the final spring frost for pepper transplants. The supported calculation gives 18 in place of 14."}
+{"index":433,"slug":"jalape-o-jalape-o-m","field":"transplantDaysAfterLastFrost","status":"held","reason":"The cited page was inaccessible, so the timing could not be verified."}
+{"index":435,"slug":"jalape-o-mucho-nacho","field":"transplantDaysAfterLastFrost","status":"held","reason":"The cited page was inaccessible, so the timing could not be verified."}
+{"index":441,"slug":"jalape-o-tam-mild-jalape-o","field":"transplantDaysAfterLastFrost","status":"held","reason":"The cited page was inaccessible, so the timing could not be verified."}
+{"index":442,"slug":"japanese-climbing","field":"sowIndoorWeeksBeforeFrost","status":"held","reason":"The cited page was inaccessible, so the timing could not be verified."}
+{"index":443,"slug":"japanese-climbing","field":"sowDirectDaysRelativeLastFrost","status":"accepted","reason":"The cultivar guide sets outdoor seeding two to three weeks after last frost and specifies warm soil and air."}
+{"index":445,"slug":"japanese-long","field":"transplantDaysAfterLastFrost","status":"accepted","reason":"The live-plant guide places garden planting one to two weeks after the last frost."}
+{"index":447,"slug":"japanese-long-purple","field":"transplantDaysAfterLastFrost","status":"held","reason":"The cited page was inaccessible, so the timing could not be verified."}
+{"index":450,"slug":"japanese-shiso-green","field":"rowSpacingCm","status":"held","reason":"Row distance conflicts with the existing planting scale."}
+{"index":451,"slug":"japanese-shiso-green","field":"transplantDaysAfterLastFrost","status":"held","reason":"The cited page was inaccessible, so the timing could not be verified."}
+{"index":452,"slug":"jenny-lind-melon","field":"sowDirectDaysRelativeLastFrost","status":"accepted","reason":"The cultivar guide specifies direct sowing two weeks after last frost once soil reaches 70°F."}
+{"index":455,"slug":"juliet","field":"transplantDaysAfterLastFrost","status":"accepted","reason":"The cultivar guide sets a one- to two-week transplant window after the expected last frost. The supported calculation gives 11 in place of 10."}
+{"index":457,"slug":"kellogg-s-breakfast","field":"transplantDaysAfterLastFrost","status":"accepted","reason":"The cultivar guide gives a two-week post-frost window in its transplant steps."}
+{"index":462,"slug":"lemon-cucumber","field":"sowIndoorWeeksBeforeFrost","status":"accepted","reason":"The cultivar guide specifies an indoor seeding window three to four weeks before last frost. The supported calculation gives 3.5 in place of 4."}
+{"index":463,"slug":"lemon-cucumber","field":"sowDirectDaysRelativeLastFrost","status":"held","reason":"The cited page was inaccessible, so the timing could not be verified."}
+{"index":465,"slug":"lemon-drop","field":"transplantDaysAfterLastFrost","status":"accepted","reason":"The seed guide gives two weeks after the last frost as the earliest outdoor transplant time."}
+{"index":469,"slug":"linen","field":"containerFriendly","status":"held","reason":"Height, suggested uses, and missing container labels do not establish unsuitability."}
+{"index":471,"slug":"listada-de-gandia","field":"transplantDaysAfterLastFrost","status":"accepted","reason":"The cultivar guide specifies transplanting seedlings outside two to three weeks after last frost. The supported calculation gives 18 in place of 14."}
+{"index":473,"slug":"little-fingers","field":"transplantDaysAfterLastFrost","status":"accepted","reason":"The cultivar guide specifies transplanting seedlings outside two to three weeks after last frost."}
+{"index":474,"slug":"long-purple","field":"sowDirectDaysRelativeLastFrost","status":"accepted","reason":"The cultivar guide places direct sowing two to four weeks after last frost when soil and nights are warm."}
+{"index":475,"slug":"long-purple","field":"transplantDaysAfterLastFrost","status":"accepted","reason":"The cultivar guide gives a one- to two-week transplant window after last frost with warm soil and nights. The supported calculation gives 11 in place of 10."}
+{"index":480,"slug":"marigold-african-crackerjack-mix","field":"rowSpacingCm","status":"held","reason":"Row distance conflicts with the existing planting scale."}
+{"index":481,"slug":"marigold-african-crackerjack-mix","field":"sowDirectDaysRelativeLastFrost","status":"accepted","reason":"The cultivar guide sets direct seeding two weeks after last frost."}
+{"index":483,"slug":"marketmore-80","field":"sowDirectDaysRelativeLastFrost","status":"accepted","reason":"The cultivar guide sets outdoor seeding two to three weeks after last frost and specifies warm soil and air."}
+{"index":484,"slug":"matt-s-wild-cherry","field":"sowDirectDaysRelativeLastFrost","status":"accepted","reason":"The cultivar guide gives a two- to three-week window after last frost for direct sowing."}
+{"index":485,"slug":"matt-s-wild-cherry","field":"transplantDaysAfterLastFrost","status":"accepted","reason":"The seed guide gives two weeks after the last frost as the earliest outdoor transplant time."}
+{"index":487,"slug":"millionaire","field":"transplantDaysAfterLastFrost","status":"accepted","reason":"The cultivar guide gives two weeks after last frost for outdoor transplanting."}
+{"index":488,"slug":"minnesota-midget-cantaloupe","field":"sowDirectDaysRelativeLastFrost","status":"accepted","reason":"The cultivar guide gives a one- to two-week outdoor sowing window after last frost in warm soil. The supported calculation gives 11 in place of 10."}
+{"index":489,"slug":"minnesota-midget-cantaloupe","field":"transplantDaysAfterLastFrost","status":"held","reason":"The source gives a two-week deadline for short-season transplants, leaving the recommended transplant day open."}
+{"index":490,"slug":"moneymaker","field":"sowDirectDaysRelativeLastFrost","status":"accepted","reason":"The cultivar guide specifies a one- to two-week direct-sowing window after last frost in mild climates with soil at least 60°F. The supported calculation gives 11 in place of 10."}
+{"index":491,"slug":"moneymaker","field":"transplantDaysAfterLastFrost","status":"accepted","reason":"The cultivar guide places transplanting one to two weeks after last frost when air reaches 45°F. The supported calculation gives 11 in place of 10."}
+{"index":493,"slug":"mortgage-lifter","field":"transplantDaysAfterLastFrost","status":"held","reason":"The guide ties transplanting to frost danger and night temperatures and supplies no numeric frost offset."}
+{"index":502,"slug":"muncher-cucumber","field":"sowIndoorWeeksBeforeFrost","status":"held","reason":"The indoor lead time is measured from the outdoor sowing date, which itself varies relative to last frost."}
+{"index":503,"slug":"muncher-cucumber","field":"sowDirectDaysRelativeLastFrost","status":"accepted","reason":"The cultivar guide specifies direct sowing one to two weeks after last frost. The supported calculation gives 11 in place of 10."}
+{"index":504,"slug":"national-pickling","field":"sowIndoorWeeksBeforeFrost","status":"accepted","reason":"The cultivar guide recommends starting seed indoors two to three weeks before last frost. The supported calculation gives 2.5 in place of 2."}
+{"index":508,"slug":"oklahoma-formula-mix-improved","field":"rowSpacingCm","status":"held","reason":"The cited source covers Oklahoma Mix in a dense cut-flower system. It does not establish the value for Improved Formula Mix at its existing spacing."}
+{"index":509,"slug":"oklahoma-formula-mix-improved","field":"containerFriendly","status":"accepted","reason":"The named seed listing recommends container growing."}
+{"index":511,"slug":"oklahoma-pink","field":"containerFriendly","status":"accepted","reason":"The named seed listing recommends container growing."}
+{"index":513,"slug":"oklahoma-salmon","field":"containerFriendly","status":"accepted","reason":"The named seed listing recommends container growing."}
+{"index":514,"slug":"oklahoma-scarlet","field":"rowSpacingCm","status":"held","reason":"The 30 cm axis belongs to a cut-flower bed grid. The source does not give a distance between cultivation rows."}
+{"index":515,"slug":"oklahoma-scarlet","field":"containerFriendly","status":"accepted","reason":"The named seed listing recommends container growing."}
+{"index":516,"slug":"orange-flesh-honeydew","field":"sowDirectDaysRelativeLastFrost","status":"accepted","reason":"The cultivar guide specifies direct sowing two weeks after last frost once soil reaches 70°F."}
+{"index":521,"slug":"orange-queen-improved","field":"containerFriendly","status":"accepted","reason":"The named seed listing recommends container growing."}
+{"index":525,"slug":"oxheart","field":"transplantDaysAfterLastFrost","status":"accepted","reason":"The cultivar guide places transplanting one to two weeks after last frost when air reaches 45°F. The supported calculation gives 11 in place of 14."}
+{"index":527,"slug":"padron-pepper","field":"transplantDaysAfterLastFrost","status":"accepted","reason":"The seed guide specifies planting out indoor-grown seedlings two weeks after last frost."}
+{"index":528,"slug":"painted-serpent-cucumber","field":"sowDirectDaysRelativeLastFrost","status":"accepted","reason":"The cultivar guide gives one or two weeks after last frost for direct sowing. The supported calculation gives 11 in place of 14."}
+{"index":530,"slug":"pampas-plume","field":"rowSpacingCm","status":"held","reason":"The two proposed row ranges differ. The overlap is an endpoint rather than a source-recommended typical distance."}
+{"index":531,"slug":"pampas-plume","field":"containerFriendly","status":"accepted","reason":"The named seed listing recommends container growing."}
+{"index":532,"slug":"parisian-pickling-gherkin","field":"sowIndoorWeeksBeforeFrost","status":"held","reason":"The cited page was inaccessible, so the timing could not be verified."}
+{"index":541,"slug":"paul-robeson","field":"transplantDaysAfterLastFrost","status":"accepted","reason":"The cultivar guide gives a one- to two-week transplant window after last frost. The supported calculation gives 11 in place of 14."}
+{"index":543,"slug":"pepperoncini-golden-greek","field":"transplantDaysAfterLastFrost","status":"held","reason":"The cited page was inaccessible, so the timing could not be verified."}
+{"index":549,"slug":"piccolo-grape-tomato","field":"transplantDaysAfterLastFrost","status":"accepted","reason":"The cultivar guide sets a one- to two-week transplant window after the expected last frost. The supported calculation gives 11 in place of 10."}
+{"index":550,"slug":"picklebush-cucumber","field":"sowIndoorWeeksBeforeFrost","status":"accepted","reason":"The cultivar guide specifies an indoor seeding window three to four weeks before last frost. The supported calculation gives 3.5 in place of 3."}
+{"index":553,"slug":"pineapple","field":"transplantDaysAfterLastFrost","status":"accepted","reason":"The cultivar guide places transplanting one to two weeks after last frost when air reaches 45°F. The supported calculation gives 11 in place of 10."}
+{"index":555,"slug":"ping-tung-long","field":"transplantDaysAfterLastFrost","status":"accepted","reason":"The cultivar guide specifies transplanting seedlings outside two to three weeks after last frost. The supported calculation gives 18 in place of 14."}
+{"index":557,"slug":"poblano-ancho-poblano","field":"transplantDaysAfterLastFrost","status":"accepted","reason":"The cultivar guide gives a two- to four-week transplant window after last frost, subject to minimum day and night temperatures."}
+{"index":559,"slug":"poblano-mulato-isleno","field":"transplantDaysAfterLastFrost","status":"held","reason":"The cited page was inaccessible, so the timing could not be verified."}
+{"index":563,"slug":"poblano-poblano-pepper","field":"transplantDaysAfterLastFrost","status":"held","reason":"The cited page was inaccessible, so the timing could not be verified."}
+{"index":569,"slug":"prince-rose","field":"containerFriendly","status":"accepted","reason":"The named seed listing recommends container growing."}
+{"index":571,"slug":"purple-beauty-bell-pepper","field":"transplantDaysAfterLastFrost","status":"accepted","reason":"The cultivar guide gives a two- to four-week transplant window after last frost, subject to minimum day and night temperatures."}
+{"index":575,"slug":"queeny-formula-mix","field":"containerFriendly","status":"held","reason":"Height, suggested uses, and missing container labels do not establish unsuitability."}
+{"index":576,"slug":"queeny-lemon-peach","field":"rowSpacingCm","status":"accepted","reason":"The Queeny Lemon Peach listing gives 12–18-inch rows. Rounded midpoint."}
+{"index":577,"slug":"queeny-lemon-peach","field":"containerFriendly","status":"accepted","reason":"The supplier identifies the cultivar as suitable for container planting."}
+{"index":578,"slug":"queeny-lime-orange","field":"rowSpacingCm","status":"accepted","reason":"The Queeny Lime Orange listing gives 12–18-inch rows. Rounded midpoint."}
+{"index":579,"slug":"queeny-lime-orange","field":"containerFriendly","status":"accepted","reason":"Burpee includes the named zinnia in its container collection."}
+{"index":580,"slug":"queeny-lime-with-blush","field":"rowSpacingCm","status":"held","reason":"The reported sources give competing distances and the cited 30 cm recommendation is for cut-flower rows."}
+{"index":581,"slug":"queeny-lime-with-blush","field":"containerFriendly","status":"held","reason":"The linked container collection did not confirm this cultivar."}
+{"index":583,"slug":"queeny-pure-orange","field":"containerFriendly","status":"accepted","reason":"The product specifications list container planting for this cultivar."}
+{"index":584,"slug":"queeny-red-lime","field":"rowSpacingCm","status":"held","reason":"The 30 cm rows are for cut-flower production with 20–25 cm between plants. Catalog plant spacing is 38 cm."}
+{"index":585,"slug":"queeny-red-lime","field":"containerFriendly","status":"accepted","reason":"Burpee includes the named zinnia in its container collection."}
+{"index":591,"slug":"red-robin","field":"transplantDaysAfterLastFrost","status":"accepted","reason":"The seed guide gives two weeks after the last frost as the earliest outdoor transplant time."}
+{"index":593,"slug":"reien","field":"containerFriendly","status":"accepted","reason":"The named seed listing recommends container growing."}
+{"index":595,"slug":"roma","field":"transplantDaysAfterLastFrost","status":"held","reason":"The cited page was inaccessible, so the timing could not be verified."}
+{"index":599,"slug":"rosa-bianca","field":"transplantDaysAfterLastFrost","status":"accepted","reason":"The eggplant guide includes Rosa Bianca and sets transplanting two to four weeks after last spring frost."}
+{"index":603,"slug":"ruby-parfait","field":"containerFriendly","status":"accepted","reason":"The named seed listing recommends container growing."}
+{"index":605,"slug":"rutgers","field":"transplantDaysAfterLastFrost","status":"held","reason":"The guide ties transplanting to frost danger and night temperatures and supplies no numeric frost offset."}
+{"index":610,"slug":"salvia-victoria-blue","field":"rowSpacingCm","status":"held","reason":"The source covers Salvia farinacea Victoria Blue. The catalog identifies this record as Salvia splendens."}
+{"index":613,"slug":"san-marzano","field":"transplantDaysAfterLastFrost","status":"accepted","reason":"The cultivar guide places transplanting one to two weeks after last frost when air reaches 45°F. The supported calculation gives 11 in place of 10."}
+{"index":617,"slug":"serrano-tampiqueno","field":"transplantDaysAfterLastFrost","status":"held","reason":"The accessible product text does not substantiate a numerical frost-relative transplant window."}
+{"index":619,"slug":"shishito-japanese-shishito","field":"transplantDaysAfterLastFrost","status":"accepted","reason":"The cultivar guide gives a two- to four-week transplant window after last frost, subject to minimum day and night temperatures."}
+{"index":622,"slug":"spacemaster-80","field":"sowIndoorWeeksBeforeFrost","status":"accepted","reason":"The cultivar guide gives a two- to four-week indoor seed-starting window ahead of last frost."}
+{"index":623,"slug":"spacemaster-80","field":"sowDirectDaysRelativeLastFrost","status":"accepted","reason":"The cultivar guide places direct sowing one to two weeks after last frost once soil reaches 60°F. The supported calculation gives 11 in place of 10."}
+{"index":627,"slug":"striped-german","field":"transplantDaysAfterLastFrost","status":"accepted","reason":"The seed guide gives two weeks after the last frost as the earliest outdoor transplant time."}
+{"index":629,"slug":"stupice","field":"transplantDaysAfterLastFrost","status":"accepted","reason":"The cultivar guide gives a one- to two-week transplant window after last frost. The supported calculation gives 11 in place of 10."}
+{"index":630,"slug":"sugar-baby-watermelon","field":"sowDirectDaysRelativeLastFrost","status":"accepted","reason":"The seed guide gives a one- to two-week direct-sowing window after last frost, once soil reaches 70°F. The supported calculation gives 11 in place of 10."}
+{"index":631,"slug":"sugar-baby-watermelon","field":"transplantDaysAfterLastFrost","status":"accepted","reason":"The watermelon guide covers Sugar Baby and places outdoor transplanting about two weeks after last frost when the weather warms."}
+{"index":633,"slug":"sun-gold","field":"transplantDaysAfterLastFrost","status":"accepted","reason":"The cultivar guide places transplanting one to two weeks after last frost when air reaches 45°F. The supported calculation gives 11 in place of 10."}
+{"index":635,"slug":"sunday-trade-bright-orange","field":"containerFriendly","status":"accepted","reason":"The named seed listing recommends container growing."}
+{"index":637,"slug":"sunday-trade-bright-pink","field":"containerFriendly","status":"accepted","reason":"The named seed listing recommends container growing."}
+{"index":639,"slug":"sunday-trade-cherry","field":"containerFriendly","status":"held","reason":"The source is a general Celosia guide without this named color."}
+{"index":641,"slug":"sunday-trade-gold","field":"containerFriendly","status":"held","reason":"The source is a general Celosia guide without this named color."}
+{"index":643,"slug":"sunday-trade-mix","field":"containerFriendly","status":"accepted","reason":"The named seed listing recommends container growing."}
+{"index":645,"slug":"sunday-trade-orange","field":"containerFriendly","status":"held","reason":"The source is a general Celosia guide without this named color."}
+{"index":647,"slug":"sunday-trade-wine-red","field":"containerFriendly","status":"accepted","reason":"The named seed listing recommends container growing."}
+{"index":649,"slug":"super-sweet-100","field":"transplantDaysAfterLastFrost","status":"accepted","reason":"The cultivar guide recommends ordinary outdoor transplanting about two weeks after last frost."}
+{"index":652,"slug":"suyo-long","field":"sowIndoorWeeksBeforeFrost","status":"held","reason":"The cited page was inaccessible, so the timing could not be verified."}
+{"index":653,"slug":"suyo-long","field":"sowDirectDaysRelativeLastFrost","status":"accepted","reason":"The cultivar guide gives a three- to four-week direct-sowing window after the last spring frost. The supported calculation gives 25 in place of 21."}
+{"index":655,"slug":"sweet-100","field":"transplantDaysAfterLastFrost","status":"held","reason":"The cited product is Super Sweet 100, which the catalog lists separately from Sweet 100."}
+{"index":657,"slug":"sweet-italian-pepper-marconi-rosso","field":"transplantDaysAfterLastFrost","status":"accepted","reason":"The cultivar guide sets a two-week minimum after last frost for planting hardened seedlings into warm soil."}
+{"index":661,"slug":"sweet-pepper-bull-s-horn","field":"transplantDaysAfterLastFrost","status":"accepted","reason":"The pepper guide includes Corno di Toro and gives two weeks after the final frost as the earliest transplant time."}
+{"index":663,"slug":"sweet-pepper-california-wonder","field":"transplantDaysAfterLastFrost","status":"accepted","reason":"The cultivar guide gives a two- to four-week transplant window after last frost, subject to minimum day and night temperatures."}
+{"index":665,"slug":"sweet-pepper-carmen","field":"transplantDaysAfterLastFrost","status":"accepted","reason":"The plant-start chart gives Carmen a minimum of two weeks after average last spring frost."}
+{"index":669,"slug":"sweet-pepper-cubanelle","field":"transplantDaysAfterLastFrost","status":"accepted","reason":"The cultivar guide specifies transplanting outdoors two weeks after last frost once days and nights are warm."}
+{"index":673,"slug":"sweet-pepper-jimmy-nardello-s","field":"transplantDaysAfterLastFrost","status":"accepted","reason":"The cultivar guide gives a two- to four-week window after last frost for transplanting outdoors."}
+{"index":675,"slug":"sweet-pepper-king-arthur","field":"transplantDaysAfterLastFrost","status":"held","reason":"The cited page was inaccessible, so the timing could not be verified."}
+{"index":679,"slug":"sweet-pepper-mini-bell-mix","field":"transplantDaysAfterLastFrost","status":"held","reason":"The cited page was inaccessible, so the timing could not be verified."}
+{"index":681,"slug":"sweet-pepper-purple-flash","field":"transplantDaysAfterLastFrost","status":"held","reason":"The cited page was inaccessible, so the timing could not be verified."}
+{"index":682,"slug":"sylphid","field":"rowSpacingCm","status":"held","reason":"The English source did not expose the claimed row spacing. Other Sylphid guidance gives a bed grid or plant spacing."}
+{"index":683,"slug":"sylphid","field":"containerFriendly","status":"accepted","reason":"The named seed listing recommends container growing."}
+{"index":685,"slug":"taxi","field":"transplantDaysAfterLastFrost","status":"held","reason":"The cited page was inaccessible, so the timing could not be verified."}
+{"index":686,"slug":"tendergreen-burpless-cucumber","field":"sowIndoorWeeksBeforeFrost","status":"held","reason":"The cited page was inaccessible, so the timing could not be verified."}
+{"index":687,"slug":"tendergreen-burpless-cucumber","field":"sowDirectDaysRelativeLastFrost","status":"held","reason":"The cited page was inaccessible, so the timing could not be verified."}
+{"index":695,"slug":"tiny-tim","field":"transplantDaysAfterLastFrost","status":"accepted","reason":"The seed guide gives two weeks after the last frost as the earliest outdoor transplant time."}
+{"index":699,"slug":"turkish-orange","field":"transplantDaysAfterLastFrost","status":"accepted","reason":"The cultivar guide specifies transplanting seedlings outside two to three weeks after last frost."}
+{"index":701,"slug":"uproar-rose","field":"containerFriendly","status":"accepted","reason":"The named seed listing recommends container growing."}
+{"index":703,"slug":"valencia","field":"transplantDaysAfterLastFrost","status":"accepted","reason":"The seed guide gives two weeks after the last frost as the earliest outdoor transplant time."}
+{"index":706,"slug":"waltham-butternut-squash","field":"sowDirectDaysRelativeLastFrost","status":"accepted","reason":"The cultivar guide places direct sowing one to two weeks after last frost when soil reaches 70°F. The supported calculation gives 11 in place of 10."}
+{"index":711,"slug":"wisconsin-55","field":"transplantDaysAfterLastFrost","status":"accepted","reason":"The cultivar guide sets a three-week minimum after last frost for planting hardened seedlings into warm soil."}
+{"index":715,"slug":"yellow-brandywine","field":"transplantDaysAfterLastFrost","status":"accepted","reason":"The cultivar guide gives a two-week post-frost window in its transplant steps."}
+{"index":718,"slug":"zowie-trade-yellow-flame","field":"rowSpacingCm","status":"accepted","reason":"The Zowie Yellow Flame Grow Hoss product page gives 2 feet between rows."}
+{"index":719,"slug":"zowie-trade-yellow-flame","field":"containerFriendly","status":"accepted","reason":"The named seed listing recommends container growing."}
+{"index":720,"slug":"ali-baba-watermelon","field":"sowIndoorWeeksBeforeFrost","status":"held","reason":"The cited page was inaccessible, so the timing could not be verified."}
+{"index":724,"slug":"alpha","field":"containerFriendly","status":"accepted","reason":"The named seed listing recommends container growing."}
+{"index":727,"slug":"ambrosia","field":"sowDirectDaysRelativeLastFrost","status":"accepted","reason":"The cultivar guide places direct sowing one to two weeks after last frost once soil reaches 60°F. The supported calculation gives 11 in place of 10."}
+{"index":729,"slug":"anise-hyssop","field":"rowSpacingCm","status":"accepted","reason":"Johnny’s gives 24–36-inch rows for transplanted anise hyssop. Rounded midpoint."}
+{"index":735,"slug":"arugula","field":"frostTolerant","status":"accepted","reason":"Wisconsin Extension explicitly reports arugula's tolerance of frost."}
+{"index":736,"slug":"arugula","field":"sowIndoorWeeksBeforeFrost","status":"accepted","reason":"The arugula planting calendar specifies indoor sowing eight to twelve weeks before last frost."}
+{"index":738,"slug":"arugula-microgreens","field":"frostTolerant","status":"held","reason":"The guide covers established arugula crops, while the catalog record is for microgreens."}
+{"index":750,"slug":"bee-balm","field":"rowSpacingCm","status":"accepted","reason":"Grow Hoss gives 2-foot rows for Monarda didyma."}
+{"index":757,"slug":"bodacious","field":"sowDirectDaysRelativeLastFrost","status":"accepted","reason":"The cultivar guide places direct sowing one to two weeks after last frost once soil reaches 60°F. The supported calculation gives 11 in place of 10."}
+{"index":759,"slug":"bottle-or-birdhouse","field":"containerFriendly","status":"held","reason":"The linked growing guide does not recommend container growing for Birdhouse gourds."}
+{"index":760,"slug":"bottle-or-birdhouse","field":"sowDirectDaysRelativeLastFrost","status":"held","reason":"The cited page offers no accessible frost-relative direct-sowing window."}
+{"index":766,"slug":"brilliant","field":"sowDirectDaysRelativeLastFrost","status":"accepted","reason":"The seed guide gives a one- to two-week direct-sowing window after last frost, once soil reaches 70°F. The supported calculation gives 11 in place of 10."}
+{"index":769,"slug":"butter-and-sugar","field":"sowDirectDaysRelativeLastFrost","status":"accepted","reason":"The cultivar guide specifies direct sowing two weeks after last frost once soil has warmed."}
+{"index":771,"slug":"cardinal-basil","field":"rowSpacingCm","status":"accepted","reason":"The Cardinal Basil listing’s growing instructions specify 12-inch rows."}
+{"index":772,"slug":"cardinal-basil","field":"sowDirectDaysRelativeLastFrost","status":"accepted","reason":"The cultivar guide specifies outdoor sowing one to two weeks after last frost once soil reaches 60°F. The supported calculation gives 11 in place of 10."}
+{"index":779,"slug":"chester-thornless-blackberry","field":"transplantDaysAfterLastFrost","status":"held","reason":"The cited page was inaccessible, so the timing could not be verified."}
+{"index":789,"slug":"cinnamon-basil","field":"rowSpacingCm","status":"held","reason":"Row distance conflicts with the existing planting scale."}
+{"index":791,"slug":"cinnamon-basil","field":"transplantDaysAfterLastFrost","status":"held","reason":"The cited page was inaccessible, so the timing could not be verified."}
+{"index":793,"slug":"coco-trade-deep-orange","field":"containerFriendly","status":"accepted","reason":"The named seed listing recommends container growing."}
+{"index":795,"slug":"aalsmeer-king-size-mix","field":"containerFriendly","status":"accepted","reason":"The named seed listing recommends container growing."}
+{"index":796,"slug":"aalsmeer-king-size-mix","field":"sun","status":"held","reason":"The evidence describes a range of exposures and the catalog field takes one category."}
+{"index":797,"slug":"aalsmeer-king-size-mix","field":"frostTolerant","status":"accepted","reason":"The named seed listing reports tolerance of light frost."}
+{"index":800,"slug":"affirmed","field":"rowSpacingCm","status":"accepted","reason":"The Affirmed product page gives 20–36-inch rows. Rounded midpoint."}
+{"index":802,"slug":"afternoon-white","field":"containerFriendly","status":"accepted","reason":"The named seed listing recommends container growing."}
+{"index":804,"slug":"acorn-squash-table-queen","field":"spacingCm","status":"held","reason":"The cited Table Queen listing gives a mature spread but does not establish 90–120 cm plant spacing."}
+{"index":805,"slug":"acorn-squash-table-queen","field":"frostTolerant","status":"held","reason":"The supplier gives frost-relative scheduling without stating frost tolerance."}
+{"index":806,"slug":"acorn-squash-table-queen","field":"transplantDaysAfterLastFrost","status":"accepted","reason":"The Table Queen guide specifies setting hardened seedlings out one week after last frost."}
+{"index":808,"slug":"agave-americana","field":"spacingCm","status":"held","reason":"The cited planting-space diameter describes the room one specimen needs. It does not specify distance between plants."}
+{"index":809,"slug":"ailsa-craig-onion","field":"spacingCm","status":"accepted","reason":"The Ailsa Craig product page gives 4 inches between individual transplants."}
+{"index":810,"slug":"ailsa-craig-onion","field":"rowSpacingCm","status":"accepted","reason":"The Ailsa Craig product page explicitly gives 12-inch rows."}
+{"index":811,"slug":"ailsa-craig-sweet-onion","field":"rowSpacingCm","status":"accepted","reason":"The nursery gives 12-inch rows for the matching Ailsa Craig onion cultivar."}
+{"index":813,"slug":"aji-dulce-venezuelan-sweet","field":"transplantDaysAfterLastFrost","status":"held","reason":"A direction to wait until frost danger passes does not establish a zero-day transplant offset."}
+{"index":814,"slug":"alaska-mix","field":"rowSpacingCm","status":"held","reason":"The cited Alaska Mix is Tropaeolum majus. The target catalog record is Tropaeolum minus."}
+{"index":815,"slug":"alaska-mix","field":"containerFriendly","status":"held","reason":"The seed listing gives Tropaeolum majus and the catalog gives Tropaeolum minus."}
+{"index":816,"slug":"alaska-mix","field":"sowIndoorWeeksBeforeFrost","status":"held","reason":"The source identifies the seed as Tropaeolum majus. The catalog identifies Alaska Mix as Tropaeolum minus."}
+{"index":817,"slug":"alaska-mix","field":"sowDirectDaysRelativeLastFrost","status":"held","reason":"The general nasturtium article gives warm-climate advice without identifying the catalog's Tropaeolum minus cultivar."}
+{"index":818,"slug":"alaska-mix","field":"transplantDaysAfterLastFrost","status":"held","reason":"The guide does not identify the cultivar or support a zero-day transplant offset."}
+{"index":819,"slug":"ajuga","field":"sun","status":"held","reason":"The evidence describes a range of exposures and the catalog field takes one category."}
+{"index":820,"slug":"ajuga","field":"frostTolerant","status":"held","reason":"Growing zones or winter survival alone do not establish the frost response in this record."}
+{"index":825,"slug":"aloe-vera","field":"sun","status":"held","reason":"The evidence describes a range of exposures and the catalog field takes one category."}
+{"index":826,"slug":"aloe-vera","field":"waterNeeds","status":"held","reason":"The evidence describes soil moisture or irrigation timing without an applicable water-needs category."}
+{"index":827,"slug":"aloe-vera","field":"frostTolerant","status":"held","reason":"Growing zones or winter survival alone do not establish the frost response in this record."}
+{"index":828,"slug":"albion","field":"soilPh","status":"accepted","reason":"The Albion parsnip product guidance gives this full soil pH range."}
+{"index":829,"slug":"albion","field":"waterNotes","status":"accepted","reason":"The cultivar's instructions call for retaining moisture through emergence."}
+{"index":831,"slug":"albion","field":"sowDirectDaysRelativeLastFrost","status":"held","reason":"The cited page was inaccessible, so the timing could not be verified."}
+{"index":833,"slug":"alpine","field":"rowSpacingCm","status":"accepted","reason":"The Alpine product page specifies 18-inch rows for daikon radish."}
+{"index":834,"slug":"alpine","field":"soilPh","status":"accepted","reason":"The Alpine product page gives this full soil pH range for specialty and daikon radishes."}
+{"index":835,"slug":"alpine","field":"sowDirectDaysRelativeLastFrost","status":"held","reason":"The selected timing is for spring and summer radishes, and the guide does not place this Korean daikon in that group."}
+{"index":837,"slug":"alexandria","field":"rowSpacingCm","status":"held","reason":"The guide pairs 12-inch rows with 12-inch plant spacing. The catalog has 15-inch plant spacing."}
+{"index":838,"slug":"alexandria","field":"containerFriendly","status":"accepted","reason":"The Alexandria guide explicitly recommends container culture."}
+{"index":839,"slug":"alexandria","field":"waterNeeds","status":"held","reason":"The evidence describes soil moisture or irrigation timing without an applicable water-needs category."}
+{"index":840,"slug":"alexandria","field":"sowDirectDaysRelativeLastFrost","status":"accepted","reason":"The cultivar guide specifies direct sowing four weeks after last frost."}
+{"index":841,"slug":"alexandria","field":"transplantDaysAfterLastFrost","status":"held","reason":"The transplant instruction is relative to the indoor sowing sequence and does not unambiguously anchor the transplant date to last frost."}
+{"index":842,"slug":"agave-americana","field":"frostTolerant","status":"held","reason":"Growing zones or winter survival alone do not establish the frost response in this record."}
+{"index":843,"slug":"agave-century-plant","field":"frostTolerant","status":"held","reason":"Growing zones or winter survival alone do not establish the frost response in this record."}
+{"index":844,"slug":"alderman","field":"sun","status":"held","reason":"The existing notes cover a broader light range. Confirm the intended exposure before narrowing it."}
+{"index":845,"slug":"alderman","field":"waterNeeds","status":"held","reason":"The evidence describes soil moisture or irrigation timing without an applicable water-needs category."}
+{"index":846,"slug":"alderman","field":"rowSpacingCm","status":"held","reason":"The cultivation passage describes an unsupported 8–9-inch plant, while the Tall Telephone product describes a vine up to 6 feet."}
+{"index":848,"slug":"alderman","field":"sowDirectDaysRelativeLastFrost","status":"accepted","reason":"The Tall Telephone cultivar guide recommends spring sowing four to six weeks before the expected final frost."}
+{"index":852,"slug":"aeonium-sunburst","field":"sun","status":"held","reason":"The evidence describes a range of exposures and the catalog field takes one category."}
+{"index":853,"slug":"aeonium-sunburst","field":"waterNeeds","status":"held","reason":"The evidence describes soil moisture or irrigation timing without an applicable water-needs category."}
+{"index":854,"slug":"aeonium-sunburst","field":"frostTolerant","status":"held","reason":"The evidence does not directly establish the frost response for the catalog entry."}
+{"index":858,"slug":"aeonium-arboreum-schwarzkopf","field":"sun","status":"held","reason":"The evidence describes a range of exposures and the catalog field takes one category."}
+{"index":859,"slug":"aeonium-arboreum-schwarzkopf","field":"waterNeeds","status":"accepted","reason":"The cultivar profile categorizes water use as very low."}
+{"index":860,"slug":"aeonium-arboreum-schwarzkopf","field":"frostTolerant","status":"accepted","reason":"The cultivar profile explicitly states frost intolerance."}
+{"index":865,"slug":"allegheny-monkey-flower","field":"sun","status":"held","reason":"The evidence describes a range of exposures and the catalog field takes one category."}
+{"index":866,"slug":"allegheny-monkey-flower","field":"frostTolerant","status":"held","reason":"Growing zones or winter survival alone do not establish the frost response in this record."}
+{"index":869,"slug":"allegheny-monkey-flower","field":"soilPh","status":"accepted","reason":"The Mimulus ringens profile gives this full soil pH range."}
+{"index":872,"slug":"alfalfa-microgreens","field":"spacingCm","status":"held","reason":"The guidance describes generic microgreen tray seeding density rather than final alfalfa garden spacing."}
+{"index":879,"slug":"species-allium-cepa","field":"plantHeightCm","status":"accepted","reason":"NC State gives common onion height as 1–1.5 feet. Rounded midpoint."}
+{"index":880,"slug":"species-allium-cepa","field":"sun","status":"accepted","reason":"NC State identifies full sun as the recommended exposure."}
+{"index":881,"slug":"species-allium-cepa","field":"sunNotes","status":"accepted","reason":"NC State gives a six-hour daily minimum for the recommended full-sun exposure."}
+{"index":882,"slug":"species-allium-cepa","field":"waterNotes","status":"accepted","reason":"NC State specifies both moist soil and good drainage."}
+{"index":883,"slug":"species-allium-cepa","field":"soilType","status":"accepted","reason":"NC State lists loam, sand, and high organic matter as suitable conditions."}
+{"index":884,"slug":"species-allium-cepa","field":"frostTolerant","status":"held","reason":"Growing zones or winter survival alone do not establish the frost response in this record."}
+{"index":885,"slug":"species-allium-cepa","field":"usdaZoneMin","status":"accepted","reason":"USDA hardiness range confirmed."}
+{"index":886,"slug":"species-allium-cepa","field":"usdaZoneMax","status":"accepted","reason":"USDA hardiness range confirmed."}
+{"index":887,"slug":"species-allium-cepa","field":"spacingCm","status":"accepted","reason":"University of Minnesota Extension recommends thinning onion seedlings to 3–4 inches. Rounded midpoint."}
+{"index":888,"slug":"species-allium-cepa","field":"rowSpacingCm","status":"accepted","reason":"University of Minnesota Extension specifies 12–18-inch rows for direct-seeded onions. Midpoint converted."}
+{"index":889,"slug":"species-allium-cepa","field":"containerFriendly","status":"accepted","reason":"The RHS guide gives container-growing guidance for this plant."}
+{"index":890,"slug":"species-allium-cepa","field":"daysToMaturity","status":"held","reason":"Cornell’s 90–110-day range applies to direct-seeded storage onions. The species record covers other onion types."}
+{"index":891,"slug":"species-allium-cepa","field":"waterNeeds","status":"held","reason":"The evidence describes soil moisture or irrigation timing without an applicable water-needs category."}
+{"index":892,"slug":"species-allium-cepa","field":"soilPh","status":"accepted","reason":"University of Minnesota Extension gives this full onion soil pH range."}
+{"index":893,"slug":"species-allium-cepa","field":"sowIndoorWeeksBeforeFrost","status":"accepted","reason":"The species guide gives an indoor sowing window eight to ten weeks before last frost."}
+{"index":895,"slug":"species-allium-cepa","field":"transplantDaysAfterLastFrost","status":"accepted","reason":"Cornell gives hardened onion seedlings a transplant window two to four weeks before last frost."}
+{"index":897,"slug":"species-allium-ampeloprasum","field":"plantHeightCm","status":"accepted","reason":"NC State gives 3–4 feet of height for Allium ampeloprasum. Rounded midpoint."}
+{"index":898,"slug":"species-allium-ampeloprasum","field":"sunNotes","status":"accepted","reason":"NC State gives a six-hour daily minimum for the recommended full-sun exposure."}
+{"index":899,"slug":"species-allium-ampeloprasum","field":"waterNotes","status":"accepted","reason":"NC State specifies both moist soil and good drainage."}
+{"index":900,"slug":"species-allium-ampeloprasum","field":"usdaZoneMin","status":"accepted","reason":"USDA hardiness range confirmed."}
+{"index":901,"slug":"species-allium-ampeloprasum","field":"usdaZoneMax","status":"accepted","reason":"USDA hardiness range confirmed."}
+{"index":902,"slug":"species-allium-ampeloprasum","field":"rowSpacingCm","status":"held","reason":"The source could not be verified at the cited URL. The related Plant Finder guidance limits the row method to cultivated leeks."}
+{"index":903,"slug":"species-allium-ampeloprasum","field":"containerFriendly","status":"held","reason":"The RHS guide describes cultivated leeks and the record represents the broader wild leek species."}
+{"index":904,"slug":"species-allium-ampeloprasum","field":"soilPh","status":"held","reason":"The soil guidance is for cultivated leeks. Allium ampeloprasum also includes elephant garlic and other crop groups."}
+{"index":905,"slug":"species-allium-ampeloprasum","field":"sowIndoorWeeksBeforeFrost","status":"held","reason":"The cited page was inaccessible, so the timing could not be verified."}
+{"index":906,"slug":"species-allium-ampeloprasum","field":"sowDirectDaysRelativeLastFrost","status":"held","reason":"The cited page was inaccessible, so the timing could not be verified."}
+{"index":907,"slug":"species-allium-ampeloprasum","field":"transplantDaysAfterLastFrost","status":"held","reason":"The cited page was inaccessible, so the timing could not be verified."}
+{"index":908,"slug":"species-allium-giganteum","field":"plantHeightCm","status":"held","reason":"The cited Plant Finder profile could not be verified for this height."}
+{"index":909,"slug":"species-allium-giganteum","field":"sun","status":"accepted","reason":"NC State identifies full sun as the recommended exposure."}
+{"index":910,"slug":"species-allium-giganteum","field":"sunNotes","status":"accepted","reason":"NC State gives a six-hour daily minimum for the recommended full-sun exposure."}
+{"index":911,"slug":"species-allium-giganteum","field":"waterNotes","status":"held","reason":"Drainage alone does not describe watering."}
+{"index":912,"slug":"species-allium-giganteum","field":"soilType","status":"accepted","reason":"NC State lists clay, loam, and sand among suitable soil textures."}
+{"index":913,"slug":"species-allium-giganteum","field":"frostTolerant","status":"held","reason":"Growing zones or winter survival alone do not establish the frost response in this record."}
+{"index":914,"slug":"species-allium-giganteum","field":"usdaZoneMin","status":"accepted","reason":"USDA hardiness range confirmed."}
+{"index":915,"slug":"species-allium-giganteum","field":"usdaZoneMax","status":"accepted","reason":"USDA hardiness range confirmed."}
+{"index":916,"slug":"species-allium-giganteum","field":"spacingCm","status":"held","reason":"The cited Plant Finder profile could not be verified for this bulb spacing."}
+{"index":918,"slug":"species-allium-giganteum","field":"containerFriendly","status":"accepted","reason":"The RHS guide gives container-growing guidance for this plant."}
+{"index":920,"slug":"species-allium-giganteum","field":"waterNeeds","status":"held","reason":"The cited page did not provide retrievable evidence for this value."}
+{"index":921,"slug":"species-allium-giganteum","field":"soilPh","status":"accepted","reason":"NC State lists neutral soil with this numeric range for Allium giganteum."}
+{"index":926,"slug":"species-allium-hollandicum","field":"plantHeightCm","status":"accepted","reason":"NC State lists Allium hollandicum at 2–2.5 feet tall. Rounded midpoint."}
+{"index":927,"slug":"species-allium-hollandicum","field":"sun","status":"held","reason":"The evidence describes a range of exposures and the catalog field takes one category."}
+{"index":928,"slug":"species-allium-hollandicum","field":"sunNotes","status":"accepted","reason":"NC State provides direct-light duration for both supported exposures."}
+{"index":929,"slug":"species-allium-hollandicum","field":"waterNotes","status":"accepted","reason":"The species profile says suitable soil drains well and can occasionally be dry."}
+{"index":930,"slug":"species-allium-hollandicum","field":"soilType","status":"accepted","reason":"NC State lists clay, loam, and sand among suitable soil textures."}
+{"index":931,"slug":"species-allium-hollandicum","field":"frostTolerant","status":"held","reason":"Growing zones or winter survival alone do not establish the frost response in this record."}
+{"index":932,"slug":"species-allium-hollandicum","field":"usdaZoneMin","status":"accepted","reason":"USDA hardiness range confirmed."}
+{"index":933,"slug":"species-allium-hollandicum","field":"usdaZoneMax","status":"accepted","reason":"USDA hardiness range confirmed."}
+{"index":934,"slug":"species-allium-hollandicum","field":"spacingCm","status":"accepted","reason":"NC State advises planting bulbs 6–8 inches apart. Midpoint converted."}
+{"index":936,"slug":"species-allium-hollandicum","field":"containerFriendly","status":"held","reason":"The RHS recommendation applies to a specific cultivar and the catalog represents its species."}
+{"index":938,"slug":"species-allium-hollandicum","field":"waterNeeds","status":"held","reason":"The evidence describes soil moisture or irrigation timing without an applicable water-needs category."}
+{"index":939,"slug":"species-allium-hollandicum","field":"soilPh","status":"accepted","reason":"NC State lists neutral soil with this numeric range for Allium hollandicum."}
+{"index":945,"slug":"species-allium-porrum","field":"plantHeightCm","status":"accepted","reason":"University of Minnesota Extension gives a mature leek height of 2–3 feet. Rounded midpoint."}
+{"index":946,"slug":"species-allium-porrum","field":"spacingCm","status":"accepted","reason":"University of Minnesota Extension gives 2–6 inches between leek transplants. Midpoint converted."}
+{"index":947,"slug":"species-allium-porrum","field":"rowSpacingCm","status":"accepted","reason":"University of Minnesota Extension gives 12–36 inches between leek rows. Rounded midpoint."}
+{"index":948,"slug":"species-allium-porrum","field":"daysToMaturity","status":"accepted","reason":"University of Minnesota Extension gives 120–150 growing days for most leeks. Midpoint."}
+{"index":949,"slug":"species-allium-porrum","field":"sun","status":"accepted","reason":"Minnesota Extension specifies at least eight hours of bright sunlight."}
+{"index":950,"slug":"species-allium-porrum","field":"sunNotes","status":"accepted","reason":"The leek guide states the daily minimum light duration."}
+{"index":951,"slug":"species-allium-porrum","field":"waterNeeds","status":"held","reason":"The evidence describes soil moisture or irrigation timing without an applicable water-needs category."}
+{"index":952,"slug":"species-allium-porrum","field":"waterNotes","status":"accepted","reason":"The guide calls for watering during dry periods and associates excess moisture with fungal disease."}
+{"index":953,"slug":"species-allium-porrum","field":"soilType","status":"accepted","reason":"The leek guide recommends soil rich in organic matter and with good drainage."}
+{"index":954,"slug":"species-allium-porrum","field":"soilPh","status":"accepted","reason":"University of Minnesota Extension gives this full leek soil pH range."}
+{"index":955,"slug":"species-allium-porrum","field":"frostTolerant","status":"accepted","reason":"Minnesota Extension directly describes leeks as frost tolerant."}
+{"index":956,"slug":"species-allium-porrum","field":"containerFriendly","status":"accepted","reason":"The RHS guide gives container-growing guidance for this plant."}
+{"index":957,"slug":"species-allium-porrum","field":"sowIndoorWeeksBeforeFrost","status":"held","reason":"The cited page was inaccessible, so the timing could not be verified."}
+{"index":958,"slug":"species-allium-porrum","field":"sowDirectDaysRelativeLastFrost","status":"held","reason":"The cited page was inaccessible, so the timing could not be verified."}
+{"index":959,"slug":"species-allium-porrum","field":"transplantDaysAfterLastFrost","status":"held","reason":"The cited page was inaccessible, so the timing could not be verified."}
+{"index":960,"slug":"species-allium-porrum","field":"usdaZoneMin","status":"held","reason":"Zone range could not be confirmed."}
+{"index":961,"slug":"species-allium-porrum","field":"usdaZoneMax","status":"held","reason":"Zone range could not be confirmed."}
+{"index":963,"slug":"species-allium-sativum","field":"waterNotes","status":"accepted","reason":"The garlic guide specifies when to stop watering before harvest."}
+{"index":964,"slug":"species-allium-sativum","field":"frostTolerant","status":"held","reason":"The evidence does not directly establish the frost response for the catalog entry."}
+{"index":965,"slug":"species-allium-sativum","field":"plantHeightCm","status":"accepted","reason":"NC State gives a garlic height of 1–1.5 feet. Midpoint converted."}
+{"index":966,"slug":"species-allium-sativum","field":"containerFriendly","status":"accepted","reason":"The RHS guide gives container-growing guidance for this plant."}
+{"index":967,"slug":"species-allium-sativum","field":"daysToMaturity","status":"accepted","reason":"WSU Extension gives approximately 240 days from fall planting to bulb harvest in the Northwest."}
+{"index":968,"slug":"species-allium-sativum","field":"sunNotes","status":"accepted","reason":"NC State gives a six-hour daily minimum for the recommended full-sun exposure."}
+{"index":972,"slug":"species-allium-sativum","field":"usdaZoneMin","status":"accepted","reason":"USDA hardiness range confirmed."}
+{"index":973,"slug":"species-allium-sativum","field":"usdaZoneMax","status":"accepted","reason":"USDA hardiness range confirmed."}
+{"index":975,"slug":"species-allium-schoenoprasum","field":"containerFriendly","status":"accepted","reason":"NC State lists containers as a suitable planting location."}
+{"index":976,"slug":"species-allium-schoenoprasum","field":"sunNotes","status":"held","reason":"The note would introduce shade exposure on a record currently coded full sun."}
+{"index":977,"slug":"species-allium-schoenoprasum","field":"waterNotes","status":"accepted","reason":"The species profile says suitable soil drains well and can occasionally be dry."}
+{"index":978,"slug":"species-allium-schoenoprasum","field":"rowSpacingCm","status":"accepted","reason":"UC Master Gardeners specify 8–12 inches between rows for chive transplants. Midpoint converted."}
+{"index":979,"slug":"species-allium-schoenoprasum","field":"daysToMaturity","status":"accepted","reason":"The Dickinson College farm guide gives 60 days from seed to first chive harvest."}
+{"index":980,"slug":"species-allium-schoenoprasum","field":"sowIndoorWeeksBeforeFrost","status":"accepted","reason":"The species guide gives an indoor sowing window eight to ten weeks before last frost."}
+{"index":981,"slug":"species-allium-schoenoprasum","field":"sowDirectDaysRelativeLastFrost","status":"held","reason":"Sowing after last frost leaves the number of days unspecified and does not establish a same-day schedule."}
+{"index":983,"slug":"species-allium-tuberosum","field":"sun","status":"accepted","reason":"NC State identifies full sun as the recommended exposure."}
+{"index":984,"slug":"species-allium-tuberosum","field":"sunNotes","status":"accepted","reason":"NC State gives a six-hour daily minimum for the recommended full-sun exposure."}
+{"index":985,"slug":"species-allium-tuberosum","field":"waterNotes","status":"accepted","reason":"NC State specifies both moist soil and good drainage."}
+{"index":986,"slug":"species-allium-tuberosum","field":"soilType","status":"accepted","reason":"NC State lists high organic matter among suitable soil conditions."}
+{"index":987,"slug":"species-allium-tuberosum","field":"soilPh","status":"accepted","reason":"NC State lists neutral soil with this numeric range for garlic chives."}
+{"index":988,"slug":"species-allium-tuberosum","field":"frostTolerant","status":"held","reason":"Growing zones or winter survival alone do not establish the frost response in this record."}
+{"index":989,"slug":"species-allium-tuberosum","field":"usdaZoneMin","status":"accepted","reason":"USDA hardiness range confirmed."}
+{"index":990,"slug":"species-allium-tuberosum","field":"usdaZoneMax","status":"accepted","reason":"USDA hardiness range confirmed."}
+{"index":991,"slug":"species-allium-tuberosum","field":"plantHeightCm","status":"accepted","reason":"UNH Extension gives a garlic chive height of 18–24 inches. Midpoint converted."}
+{"index":992,"slug":"species-allium-tuberosum","field":"spacingCm","status":"accepted","reason":"UNH Extension gives 12 inches between garlic chive plants."}
+{"index":993,"slug":"species-allium-tuberosum","field":"rowSpacingCm","status":"accepted","reason":"UNH Extension separately gives 12 inches between garlic chive rows."}
+{"index":994,"slug":"species-allium-tuberosum","field":"containerFriendly","status":"accepted","reason":"NC State lists containers as a suitable planting location."}
+{"index":995,"slug":"species-allium-tuberosum","field":"daysToMaturity","status":"accepted","reason":"UNH Extension gives 80–90 days to maturity for garlic chives. Midpoint."}
+{"index":996,"slug":"species-allium-tuberosum","field":"waterNeeds","status":"held","reason":"The evidence describes soil moisture or irrigation timing without an applicable water-needs category."}
+{"index":998,"slug":"species-allium-tuberosum","field":"sowDirectDaysRelativeLastFrost","status":"held","reason":"The cited page was inaccessible, so the timing could not be verified."}
+{"index":1002,"slug":"angel-face","field":"waterNeeds","status":"held","reason":"The evidence describes soil moisture or irrigation timing without an applicable water-needs category."}
+{"index":1003,"slug":"angel-face","field":"frostTolerant","status":"held","reason":"Growing zones or winter survival alone do not establish the frost response in this record."}
+{"index":1008,"slug":"amazon-trade-rose-magic","field":"containerFriendly","status":"accepted","reason":"The named seed listing recommends container growing."}
+{"index":1009,"slug":"amazon-trade-rose-magic","field":"sun","status":"held","reason":"The existing notes cover a broader light range. Confirm the intended exposure before narrowing it."}
+{"index":1010,"slug":"amazon-trade-rose-magic","field":"waterNeeds","status":"accepted","reason":"The named supplier profile categorizes irrigation needs as light."}
+{"index":1011,"slug":"amazon-trade-rose-magic","field":"soilPh","status":"held","reason":"The breeder lists target production media pH. The figure is a substrate specification rather than a garden soil recommendation."}
+{"index":1012,"slug":"amazon-trade-rose-magic","field":"frostTolerant","status":"accepted","reason":"The supplier explicitly classifies this cultivar as frost tolerant."}
+{"index":1017,"slug":"american-sweetgum","field":"sun","status":"held","reason":"The evidence describes a range of exposures and the catalog field takes one category."}
+{"index":1018,"slug":"american-sweetgum","field":"frostTolerant","status":"held","reason":"Growing zones or winter survival alone do not establish the frost response in this record."}
+{"index":1024,"slug":"american-hornbeam","field":"frostTolerant","status":"held","reason":"Growing zones or winter survival alone do not establish the frost response in this record."}
+{"index":1028,"slug":"core-elderberry","field":"family","status":"accepted","reason":"Taxon and family matched."}
+{"index":1029,"slug":"core-elderberry","field":"containerFriendly","status":"accepted","reason":"UF/IFAS lists containers for American elderberry under its subspecies synonym."}
+{"index":1031,"slug":"core-elderberry","field":"sunNotes","status":"held","reason":"The note would introduce shade exposure on a record currently coded full sun."}
+{"index":1032,"slug":"core-elderberry","field":"waterNotes","status":"accepted","reason":"The extension profile reports a moisture preference and tolerance of wet and dry soils."}
+{"index":1036,"slug":"core-elderberry","field":"usdaZoneMax","status":"accepted","reason":"USDA hardiness range confirmed."}
+{"index":1038,"slug":"amazing","field":"rowSpacingCm","status":"accepted","reason":"The Amazing product guide specifies 24–36-inch rows for direct-sown cauliflower. Rounded midpoint."}
+{"index":1040,"slug":"amazing","field":"sun","status":"held","reason":"The linked page describes Snowball Self-Blanching cauliflower, a different cultivar."}
+{"index":1041,"slug":"amazing","field":"waterNeeds","status":"held","reason":"The evidence describes soil moisture or irrigation timing without an applicable water-needs category."}
+{"index":1042,"slug":"amazing","field":"soilPh","status":"accepted","reason":"The Amazing product’s cauliflower growing guide gives this full garden soil pH range."}
+{"index":1043,"slug":"amazing","field":"frostTolerant","status":"held","reason":"The frost statement refers to cauliflower generally and does not address Amazing."}
+{"index":1044,"slug":"amazing","field":"sowDirectDaysRelativeLastFrost","status":"held","reason":"The general cauliflower guide advises against direct sowing and does not establish the suitability of its fallback window for Amazing."}
+{"index":1046,"slug":"annual-ryegrass","field":"spacingCm","status":"held","reason":"The NC State value is the width of annual ryegrass."}
+{"index":1052,"slug":"alocasia-amazonica","field":"waterNeeds","status":"held","reason":"The cited page did not provide retrievable evidence for this value."}
+{"index":1053,"slug":"alocasia-amazonica","field":"frostTolerant","status":"held","reason":"The cited page did not provide retrievable evidence for this value."}
+{"index":1058,"slug":"angelica","field":"rowSpacingCm","status":"accepted","reason":"The Angelica product guide specifies 36-inch rows for established transplants."}
+{"index":1059,"slug":"angelica","field":"containerFriendly","status":"held","reason":"Height, suggested uses, and missing container labels do not establish unsuitability."}
+{"index":1060,"slug":"angelica","field":"sun","status":"held","reason":"The cited page did not provide retrievable evidence for this value."}
+{"index":1061,"slug":"angelica","field":"waterNeeds","status":"held","reason":"The evidence describes soil moisture or irrigation timing without an applicable water-needs category."}
+{"index":1063,"slug":"angelica","field":"frostTolerant","status":"held","reason":"Growing zones or winter survival alone do not establish the frost response in this record."}
+{"index":1064,"slug":"angelica","field":"sowIndoorWeeksBeforeFrost","status":"held","reason":"The indoor lead time is measured from an undated transplant event."}
+{"index":1067,"slug":"amaranth-microgreens","field":"spacingCm","status":"held","reason":"The passage describes seed density for microgreen trays. It does not establish final amaranth plant spacing."}
+{"index":1076,"slug":"amara","field":"rowSpacingCm","status":"held","reason":"The 2-inch value is a lower bound for dense baby-leaf sowing. The catalog has 15-inch plant spacing."}
+{"index":1078,"slug":"amara","field":"sun","status":"held","reason":"The evidence describes a range of exposures and the catalog field takes one category."}
+{"index":1079,"slug":"amara","field":"waterNeeds","status":"held","reason":"The evidence describes soil moisture or irrigation timing without an applicable water-needs category."}
+{"index":1080,"slug":"amara","field":"soilPh","status":"accepted","reason":"The Amara listing’s field culture guidance for these Brassica greens gives this full pH range."}
+{"index":1081,"slug":"amara","field":"frostTolerant","status":"held","reason":"The evidence does not directly establish the frost response for the catalog entry."}
+{"index":1082,"slug":"amara","field":"sowIndoorWeeksBeforeFrost","status":"held","reason":"The indoor lead time is measured from an undated transplant event."}
+{"index":1085,"slug":"species-allium-fistulosum","field":"plantHeightCm","status":"held","reason":"The cited Plant Finder profile could not be verified for this species and height."}
+{"index":1086,"slug":"species-allium-fistulosum","field":"containerFriendly","status":"held","reason":"The source does not establish container suitability for the named catalog entry."}
+{"index":1087,"slug":"species-allium-fistulosum","field":"sunNotes","status":"accepted","reason":"The scallion guide specifies full sun for best growth."}
+{"index":1088,"slug":"species-allium-fistulosum","field":"waterNotes","status":"accepted","reason":"The scallion guide provides a rainfall threshold and distinguishes sandy soils."}
+{"index":1092,"slug":"species-allium-fistulosum","field":"usdaZoneMin","status":"held","reason":"Zone range could not be confirmed."}
+{"index":1093,"slug":"species-allium-fistulosum","field":"usdaZoneMax","status":"held","reason":"Zone range could not be confirmed."}
+{"index":1095,"slug":"antibes-apricot-i","field":"rowSpacingCm","status":"held","reason":"The 4-inch grid applies to unpinched single-stem production. The guide separately uses wider spacing for branching plants."}
+{"index":1096,"slug":"antibes-apricot-i","field":"containerFriendly","status":"held","reason":"The extension profile covers the species without recommending containers for this cultivar."}
+{"index":1097,"slug":"antibes-apricot-i","field":"soilPh","status":"accepted","reason":"The grower guide gives this pH range for well-drained snapdragon planting soil."}
+{"index":1098,"slug":"antibes-apricot-i","field":"frostTolerant","status":"held","reason":"The guide gives species-level frost advice without identifying this named cultivar."}
+{"index":1103,"slug":"alocasia-polly","field":"waterNeeds","status":"accepted","reason":"The cultivar profile categorizes water needs as average."}
+{"index":1104,"slug":"alocasia-polly","field":"frostTolerant","status":"held","reason":"The source gives warm-temperature guidance without a direct frost statement."}
+{"index":1109,"slug":"alphonso-mango","field":"rowSpacingCm","status":"held","reason":"The proposed distance comes from generic spacing between vigorous mango trees. It does not establish Alphonso row spacing."}
+{"index":1110,"slug":"alphonso-mango","field":"frostTolerant","status":"accepted","reason":"The named mango guide explicitly describes frost sensitivity."}
+{"index":1116,"slug":"american-elm","field":"sun","status":"held","reason":"The evidence describes a range of exposures and the catalog field takes one category."}
+{"index":1117,"slug":"american-elm","field":"frostTolerant","status":"held","reason":"Growing zones or winter survival alone do not establish the frost response in this record."}
+{"index":1121,"slug":"all-seasons-white-daikon","field":"rowSpacingCm","status":"accepted","reason":"Johnny’s daikon culture guide specifies 18-inch rows for this radish crop type."}
+{"index":1122,"slug":"all-seasons-white-daikon","field":"waterNeeds","status":"held","reason":"The evidence describes soil moisture or irrigation timing without an applicable water-needs category."}
+{"index":1123,"slug":"all-seasons-white-daikon","field":"frostTolerant","status":"held","reason":"The evidence does not directly establish the frost response for the catalog entry."}
+{"index":1125,"slug":"all-seasons-white-daikon","field":"sowDirectDaysRelativeLastFrost","status":"held","reason":"The selected timing is for spring and summer radishes, and the guide does not establish its applicability to All Seasons White Daikon."}
+{"index":1127,"slug":"anna-apple","field":"spacingCm","status":"accepted","reason":"The Anna apple listing gives 10–15 feet between trees. Midpoint converted."}
+{"index":1134,"slug":"annabelle-hydrangea","field":"sun","status":"held","reason":"The cited page did not provide retrievable evidence for this value."}
+{"index":1135,"slug":"annabelle-hydrangea","field":"waterNeeds","status":"held","reason":"The cited page did not provide retrievable evidence for this value."}
+{"index":1136,"slug":"annabelle-hydrangea","field":"frostTolerant","status":"held","reason":"The cited page did not provide retrievable evidence for this value."}
+{"index":1140,"slug":"alocasia-silver-dragon","field":"spacingCm","status":"held","reason":"The cited RHS value is mature spread."}
+{"index":1143,"slug":"alocasia-silver-dragon","field":"waterNeeds","status":"held","reason":"The evidence describes soil moisture or irrigation timing without an applicable water-needs category."}
+{"index":1144,"slug":"alocasia-silver-dragon","field":"frostTolerant","status":"held","reason":"Growing zones or winter survival alone do not establish the frost response in this record."}
+{"index":1149,"slug":"anthurium-clarinervium","field":"spacingCm","status":"held","reason":"The cited RHS value is mature spread."}
+{"index":1152,"slug":"anthurium-clarinervium","field":"waterNeeds","status":"held","reason":"The evidence describes soil moisture or irrigation timing without an applicable water-needs category."}
+{"index":1153,"slug":"anthurium-clarinervium","field":"frostTolerant","status":"accepted","reason":"The RHS calls the species tender and advises keeping it above 18 °C."}
+{"index":1158,"slug":"amethyst","field":"rowSpacingCm","status":"accepted","reason":"The Amethyst product page gives 20–36-inch rows. Rounded midpoint."}
+{"index":1159,"slug":"amethyst","field":"containerFriendly","status":"held","reason":"The linked page describes Blue Lake 274, a different bush bean cultivar."}
+{"index":1160,"slug":"amethyst","field":"waterNeeds","status":"held","reason":"The evidence describes soil moisture or irrigation timing without an applicable water-needs category."}
+{"index":1161,"slug":"amethyst","field":"soilPh","status":"accepted","reason":"The Amethyst product guide gives this full soil pH range."}
+{"index":1162,"slug":"amethyst","field":"frostTolerant","status":"held","reason":"The linked page describes Blue Lake 274, a different bush bean cultivar."}
+{"index":1164,"slug":"amethyst","field":"sowDirectDaysRelativeLastFrost","status":"accepted","reason":"The common-bean guide specifies direct sowing one to two weeks after last frost once soil reaches 65°F."}
+{"index":1168,"slug":"american-sycamore","field":"frostTolerant","status":"held","reason":"Growing zones or winter survival alone do not establish the frost response in this record."}
+{"index":1174,"slug":"american-elm-princeton","field":"sun","status":"held","reason":"The cited page did not provide retrievable evidence for this value."}
+{"index":1175,"slug":"american-elm-princeton","field":"frostTolerant","status":"held","reason":"The cited page did not provide retrievable evidence for this value."}
+{"index":1179,"slug":"american-linden","field":"spacingCm","status":"held","reason":"The NC State value is the canopy width of American linden."}
+{"index":1182,"slug":"american-linden","field":"sun","status":"held","reason":"The evidence describes a range of exposures and the catalog field takes one category."}
+{"index":1183,"slug":"american-linden","field":"frostTolerant","status":"held","reason":"Growing zones or winter survival alone do not establish the frost response in this record."}
+{"index":1187,"slug":"antique-pink","field":"rowSpacingCm","status":"held","reason":"The six-inch row distance is in a dense stock production layout with six inches between plants. Catalog plant spacing is 21 inches."}
+{"index":1188,"slug":"antique-pink","field":"containerFriendly","status":"accepted","reason":"The named seed listing recommends container growing."}
+{"index":1189,"slug":"antique-pink","field":"sun","status":"held","reason":"The existing notes cover a broader light range. Confirm the intended exposure before narrowing it."}
+{"index":1190,"slug":"antique-pink","field":"waterNeeds","status":"held","reason":"The linked product is Hot Cakes Hot Rose stock, a different cultivar."}
+{"index":1191,"slug":"antique-pink","field":"waterNotes","status":"held","reason":"The production guide combines different establishment phases and does not identify the Antique Pink cultivar."}
+{"index":1192,"slug":"antique-pink","field":"soilPh","status":"accepted","reason":"The stock production guide gives this full pH range for growing soil."}
+{"index":1193,"slug":"antique-pink","field":"frostTolerant","status":"held","reason":"The temperature guidance is for stock production generally, without identifying Antique Pink."}
+{"index":1194,"slug":"antique-pink","field":"sowIndoorWeeksBeforeFrost","status":"accepted","reason":"The stock production guide gives an indoor seeding window eight to ten weeks before last frost for spring harvest."}
+{"index":1197,"slug":"antirrhinum-majus-rocket-mix","field":"rowSpacingCm","status":"held","reason":"The 4-inch grid applies to unpinched single-stem production. The guide separately uses wider spacing for branching plants."}
+{"index":1198,"slug":"antirrhinum-majus-rocket-mix","field":"daysToMaturity","status":"accepted","reason":"Johnny’s Rocket Mix product page lists 120 days to maturity."}
+{"index":1199,"slug":"antirrhinum-majus-rocket-mix","field":"frostTolerant","status":"accepted","reason":"The named seed listing reports tolerance of light frost."}
+{"index":1202,"slug":"apache-thornless-blackberry","field":"plantHeightCm","status":"held","reason":"The figure is the height when blackberry canes are pinched."}
+{"index":1203,"slug":"apache-thornless-blackberry","field":"rowSpacingCm","status":"held","reason":"The 10-foot figure is a minimum for all blackberries. The source gives no representative Apache row distance."}
+{"index":1205,"slug":"apache-thornless-blackberry","field":"waterNeeds","status":"held","reason":"The evidence describes soil moisture or irrigation timing without an applicable water-needs category."}
+{"index":1206,"slug":"apache-thornless-blackberry","field":"frostTolerant","status":"accepted","reason":"The cultivar patent reports cold hardiness down to minus 20 °C."}
+{"index":1211,"slug":"apollo-orange","field":"containerFriendly","status":"accepted","reason":"The named seed listing recommends container growing."}
+{"index":1212,"slug":"apollo-orange","field":"soilPh","status":"held","reason":"The cited breeder guide covers the Silky series and gives target production media pH."}
+{"index":1213,"slug":"apollo-orange","field":"frostTolerant","status":"held","reason":"The extension entry calls the species tender without assigning an explicit cultivar-level frost response."}
+{"index":1214,"slug":"apollo-orange","field":"sowIndoorWeeksBeforeFrost","status":"accepted","reason":"The cultivar guide gives seven to nine weeks before last frost for sowing into seed-starting mix for transplants."}
+{"index":1222,"slug":"apricot-peach-mix","field":"containerFriendly","status":"held","reason":"The linked plant profile gives species-level advice without identifying Apricot/Peach Mix."}
+{"index":1224,"slug":"apricot-peach-mix","field":"frostTolerant","status":"held","reason":"The linked guide gives species-level frost advice without identifying Apricot/Peach Mix."}
+{"index":1228,"slug":"apricotta","field":"containerFriendly","status":"accepted","reason":"The RHS cultivar profile recommends growing it in pots."}
+{"index":1229,"slug":"apricotta","field":"waterNotes","status":"held","reason":"The candidate extends production advice into a summer drought claim for the named cultivar."}
+{"index":1231,"slug":"apricotta","field":"sowIndoorWeeksBeforeFrost","status":"accepted","reason":"The cultivar guide gives four to six weeks before last frost for starting indoors."}
+{"index":1233,"slug":"arat","field":"rowSpacingCm","status":"accepted","reason":"The Arat root parsley guide gives 12–18 inches between seed rows or bands. Rounded midpoint."}
+{"index":1234,"slug":"arat","field":"containerFriendly","status":"held","reason":"The source describes flat-leaf parsley and does not identify the Arat cultivar."}
+{"index":1235,"slug":"arat","field":"soilPh","status":"held","reason":"The cited guide discusses leaf parsley. It does not establish that pH range for root parsley."}
+{"index":1238,"slug":"arena-iii-apricot","field":"spacingCm","status":"accepted","reason":"The Arena III Apricot listing gives 4–8 inches between plants. Rounded midpoint."}
+{"index":1240,"slug":"arena-iii-apricot","field":"containerFriendly","status":"held","reason":"The source does not establish container suitability for the named catalog entry."}
+{"index":1241,"slug":"arena-iii-apricot","field":"sun","status":"held","reason":"The existing notes cover a broader light range. Confirm the intended exposure before narrowing it."}
+{"index":1242,"slug":"arena-iii-apricot","field":"waterNeeds","status":"held","reason":"The evidence describes soil moisture or irrigation timing without an applicable water-needs category."}
+{"index":1243,"slug":"arena-iii-apricot","field":"waterNotes","status":"held","reason":"The guidance addresses commercial lisianthus production without identifying this cultivar."}
+{"index":1244,"slug":"arena-iii-apricot","field":"soilPh","status":"accepted","reason":"The Lisianthus production guide gives this full pH range for growing soil."}
+{"index":1246,"slug":"arena-iii-apricot","field":"sowIndoorWeeksBeforeFrost","status":"held","reason":"The general lisianthus guide gives different seasonal guidance for Group 3 and does not confirm this spring timing for Arena III Apricot."}
+{"index":1250,"slug":"arena-iii-baby-pink","field":"containerFriendly","status":"held","reason":"The source does not establish container suitability for the named catalog entry."}
+{"index":1251,"slug":"arena-iii-baby-pink","field":"sun","status":"held","reason":"The existing notes cover a broader light range. Confirm the intended exposure before narrowing it."}
+{"index":1252,"slug":"arena-iii-baby-pink","field":"waterNeeds","status":"held","reason":"The evidence describes soil moisture or irrigation timing without an applicable water-needs category."}
+{"index":1253,"slug":"arena-iii-baby-pink","field":"soilPh","status":"accepted","reason":"The Lisianthus production guide gives this full pH range for growing soil."}
+{"index":1258,"slug":"arena-iii-gold","field":"containerFriendly","status":"held","reason":"The source does not establish container suitability for the named catalog entry."}
+{"index":1259,"slug":"arena-iii-gold","field":"sun","status":"held","reason":"The existing notes cover a broader light range. Confirm the intended exposure before narrowing it."}
+{"index":1260,"slug":"arena-iii-gold","field":"waterNeeds","status":"held","reason":"The evidence describes soil moisture or irrigation timing without an applicable water-needs category."}
+{"index":1261,"slug":"arena-iii-gold","field":"soilPh","status":"accepted","reason":"The Lisianthus production guide gives this full pH range for growing soil."}
+{"index":1266,"slug":"arena-iii-red","field":"containerFriendly","status":"held","reason":"The source does not establish container suitability for the named catalog entry."}
+{"index":1267,"slug":"arena-iii-red","field":"sun","status":"held","reason":"The existing notes cover a broader light range. Confirm the intended exposure before narrowing it."}
+{"index":1268,"slug":"arena-iii-red","field":"waterNeeds","status":"held","reason":"The evidence describes soil moisture or irrigation timing without an applicable water-needs category."}
+{"index":1269,"slug":"arena-iii-red","field":"soilPh","status":"accepted","reason":"The Lisianthus production guide gives this full pH range for growing soil."}
+{"index":1271,"slug":"arena-iii-red","field":"sowIndoorWeeksBeforeFrost","status":"held","reason":"The general lisianthus guide gives different seasonal guidance for Group 3 and does not confirm this spring timing for Arena III Red."}
+{"index":1274,"slug":"aronia-berry-chokeberry","field":"rowSpacingCm","status":"held","reason":"The recommendation concerns an agricultural windbreak layout with 10–15 feet between plants. Catalog plant spacing is 5 feet."}
+{"index":1275,"slug":"aronia-berry-chokeberry","field":"sun","status":"held","reason":"The evidence describes a range of exposures and the catalog field takes one category."}
+{"index":1276,"slug":"aronia-berry-chokeberry","field":"frostTolerant","status":"held","reason":"Growing zones or winter survival alone do not establish the frost response in this record."}
+{"index":1280,"slug":"arterner","field":"spacingCm","status":"accepted","reason":"Johnny’s caraway guide gives 4–8 inches between thinned plants. Rounded midpoint."}
+{"index":1281,"slug":"arterner","field":"rowSpacingCm","status":"accepted","reason":"Johnny’s caraway guide gives 18 inches between rows."}
+{"index":1283,"slug":"arterner","field":"sun","status":"held","reason":"The existing notes cover a broader light range. Confirm the intended exposure before narrowing it."}
+{"index":1284,"slug":"arterner","field":"frostTolerant","status":"held","reason":"The RHS rating is a species rating rather than a cultivar-specific observation."}
+{"index":1288,"slug":"arugula-rocket","field":"rowSpacingCm","status":"accepted","reason":"The Rocket arugula listing gives 6-inch rows."}
+{"index":1289,"slug":"arugula-rocket","field":"sun","status":"held","reason":"The existing notes cover a broader light range. Confirm the intended exposure before narrowing it."}
+{"index":1290,"slug":"arugula-rocket","field":"waterNeeds","status":"held","reason":"The evidence describes soil moisture or irrigation timing without an applicable water-needs category."}
+{"index":1291,"slug":"arugula-rocket","field":"frostTolerant","status":"held","reason":"The evidence does not directly establish the frost response for the catalog entry."}
+{"index":1293,"slug":"arugula-rocket","field":"sowDirectDaysRelativeLastFrost","status":"accepted","reason":"The rocket guide recommends sowing outdoors two to four weeks before last frost in sufficiently warm soil."}
+{"index":1295,"slug":"asia-ip","field":"spacingCm","status":"accepted","reason":"The Asia Ip shiso page gives 6–12 inches between thinned plants. Rounded midpoint."}
+{"index":1296,"slug":"asia-ip","field":"rowSpacingCm","status":"accepted","reason":"The Asia Ip shiso page specifies 18-inch rows for direct sowing."}
+{"index":1297,"slug":"asia-ip","field":"containerFriendly","status":"held","reason":"The linked perilla product does not identify Asia Ip."}
+{"index":1298,"slug":"asia-ip","field":"waterNotes","status":"held","reason":"The candidate combines sources and adds drought tolerance beyond the linked profile."}
+{"index":1300,"slug":"asia-ip","field":"sowIndoorWeeksBeforeFrost","status":"held","reason":"The cited product mixes red and green shiso types and does not identify Asia Ip."}
+{"index":1302,"slug":"asian-delight","field":"rowSpacingCm","status":"accepted","reason":"The Asian Delight product page specifies 12–18-inch direct-seeded rows. Midpoint converted."}
+{"index":1303,"slug":"asian-delight","field":"containerFriendly","status":"held","reason":"The linked page describes Baby Choi, a different pak choi cultivar."}
+{"index":1304,"slug":"asian-delight","field":"sun","status":"held","reason":"The supplier lists full sun in the specifications and full sun to partial shade in the description."}
+{"index":1305,"slug":"asian-delight","field":"soilPh","status":"accepted","reason":"University of Minnesota Extension gives this full bok choy soil pH range."}
+{"index":1306,"slug":"asian-delight","field":"frostTolerant","status":"held","reason":"The product feature indicates cold tolerance without specifying frost."}
+{"index":1307,"slug":"asian-delight","field":"sowDirectDaysRelativeLastFrost","status":"held","reason":"The cited seed is Baby Choi, a different bok choy cultivar from Asian Delight."}
+{"index":1309,"slug":"core-asparagus","field":"family","status":"accepted","reason":"Taxon and family matched."}
+{"index":1310,"slug":"core-asparagus","field":"plantHeightCm","status":"accepted","reason":"NC State lists mature asparagus fern height as 3–5 feet. Rounded midpoint."}
+{"index":1311,"slug":"core-asparagus","field":"containerFriendly","status":"accepted","reason":"The RHS guide gives container-growing guidance for this plant."}
+{"index":1313,"slug":"core-asparagus","field":"sunNotes","status":"accepted","reason":"NC State gives a six-hour daily minimum for the recommended full-sun exposure."}
+{"index":1314,"slug":"core-asparagus","field":"waterNotes","status":"accepted","reason":"Minnesota Extension calls for moisture at planting and a site with good drainage."}
+{"index":1318,"slug":"core-asparagus","field":"usdaZoneMin","status":"accepted","reason":"USDA hardiness range confirmed."}
+{"index":1319,"slug":"core-asparagus","field":"usdaZoneMax","status":"accepted","reason":"USDA hardiness range confirmed."}
+{"index":1322,"slug":"atomic-red-carrot","field":"frostTolerant","status":"accepted","reason":"The named carrot listing explicitly classifies it as frost tolerant."}
+{"index":1324,"slug":"atomic-red-carrot","field":"sowDirectDaysRelativeLastFrost","status":"accepted","reason":"The cultivar guide places direct sowing two to four weeks before last frost once soil reaches 45°F."}
+{"index":1326,"slug":"attis","field":"rowSpacingCm","status":"accepted","reason":"The Attis product guide specifies 30–36 inches between rows. Midpoint converted."}
+{"index":1328,"slug":"attis","field":"sun","status":"held","reason":"The linked page concerns Silvia brussels sprouts, a different cultivar."}
+{"index":1329,"slug":"attis","field":"waterNeeds","status":"held","reason":"The evidence describes soil moisture or irrigation timing without an applicable water-needs category."}
+{"index":1330,"slug":"attis","field":"soilPh","status":"accepted","reason":"University of Minnesota Extension gives this full Brussels sprout soil pH range."}
+{"index":1331,"slug":"attis","field":"frostTolerant","status":"accepted","reason":"The cultivar's harvest guidance explicitly allows harvest after a frost."}
+{"index":1334,"slug":"audray-mix","field":"rowSpacingCm","status":"held","reason":"The source is for Strawberry Fields, Gomphrena haageana. The Audray record is Gomphrena globosa."}
+{"index":1335,"slug":"audray-mix","field":"containerFriendly","status":"accepted","reason":"The named seed listing recommends container growing."}
+{"index":1336,"slug":"audray-mix","field":"sun","status":"held","reason":"The existing notes cover a broader light range. Confirm the intended exposure before narrowing it."}
+{"index":1337,"slug":"audray-mix","field":"soilPh","status":"held","reason":"The cited Ball Seed guide could not be verified for garden soil pH for the Audray series."}
+{"index":1338,"slug":"audray-mix","field":"frostTolerant","status":"held","reason":"The evidence does not directly establish the frost response for the catalog entry."}
+{"index":1340,"slug":"audray-mix","field":"transplantDaysAfterLastFrost","status":"held","reason":"The guide says to wait until frost danger passes, leaving the number of days open."}
+{"index":1341,"slug":"audray-pink","field":"spacingCm","status":"accepted","reason":"The Audray Pink product listing specifies 6 inches between plants in the garden."}
+{"index":1342,"slug":"audray-pink","field":"rowSpacingCm","status":"held","reason":"The source is for Strawberry Fields, Gomphrena haageana. The Audray record is Gomphrena globosa."}
+{"index":1343,"slug":"audray-pink","field":"containerFriendly","status":"accepted","reason":"The named seed listing recommends container growing."}
+{"index":1344,"slug":"audray-pink","field":"sun","status":"held","reason":"The existing notes cover a broader light range. Confirm the intended exposure before narrowing it."}
+{"index":1345,"slug":"audray-pink","field":"waterNeeds","status":"held","reason":"The cited page did not provide retrievable evidence for this value."}
+{"index":1346,"slug":"audray-pink","field":"waterNotes","status":"held","reason":"The figures apply to Utah cut-flower production systems and need that context."}
+{"index":1347,"slug":"audray-pink","field":"soilPh","status":"held","reason":"The cited Ball Seed guide could not be verified for garden soil pH for the Audray series."}
+{"index":1348,"slug":"audray-pink","field":"frostTolerant","status":"accepted","reason":"The cultivar is described as a tender annual and the listing calls for frost-free transplanting."}
+{"index":1349,"slug":"audray-pink","field":"sowIndoorWeeksBeforeFrost","status":"held","reason":"The guide counts back from an undated outdoor planting event."}
+{"index":1351,"slug":"audray-pink","field":"transplantDaysAfterLastFrost","status":"held","reason":"The guide says to wait until frost danger passes, leaving the number of days open."}
+{"index":1352,"slug":"audray-purple-red","field":"rowSpacingCm","status":"held","reason":"The source is for Strawberry Fields, Gomphrena haageana. The Audray record is Gomphrena globosa."}
+{"index":1353,"slug":"audray-purple-red","field":"containerFriendly","status":"accepted","reason":"The named seed listing recommends container growing."}
+{"index":1354,"slug":"audray-purple-red","field":"sun","status":"held","reason":"The existing notes cover a broader light range. Confirm the intended exposure before narrowing it."}
+{"index":1355,"slug":"audray-purple-red","field":"soilPh","status":"held","reason":"The cited Ball Seed guide could not be verified for garden soil pH for the Audray series."}
+{"index":1356,"slug":"audray-purple-red","field":"frostTolerant","status":"held","reason":"The evidence does not directly establish the frost response for the catalog entry."}
+{"index":1358,"slug":"audray-purple-red","field":"transplantDaysAfterLastFrost","status":"held","reason":"The guide says to wait until frost danger passes, leaving the number of days open."}
+{"index":1359,"slug":"audray-white","field":"rowSpacingCm","status":"held","reason":"The source is for Strawberry Fields, Gomphrena haageana. The Audray record is Gomphrena globosa."}
+{"index":1360,"slug":"audray-white","field":"containerFriendly","status":"accepted","reason":"The named seed listing recommends container growing."}
+{"index":1361,"slug":"audray-white","field":"sun","status":"held","reason":"The existing notes cover a broader light range. Confirm the intended exposure before narrowing it."}
+{"index":1362,"slug":"audray-white","field":"soilPh","status":"held","reason":"The cited Ball Seed guide could not be verified for garden soil pH for the Audray series."}
+{"index":1363,"slug":"audray-white","field":"frostTolerant","status":"held","reason":"The evidence does not directly establish the frost response for the catalog entry."}
+{"index":1365,"slug":"audray-white","field":"transplantDaysAfterLastFrost","status":"held","reason":"The guide says to wait until frost danger passes, leaving the number of days open."}
+{"index":1366,"slug":"australian-yellow-leaf","field":"rowSpacingCm","status":"accepted","reason":"The Australian Yellow Leaf product guide lists 12-inch rows for transplants."}
+{"index":1367,"slug":"australian-yellow-leaf","field":"sun","status":"held","reason":"The evidence describes a range of exposures and the catalog field takes one category."}
+{"index":1368,"slug":"australian-yellow-leaf","field":"waterNeeds","status":"held","reason":"The evidence describes soil moisture or irrigation timing without an applicable water-needs category."}
+{"index":1369,"slug":"australian-yellow-leaf","field":"frostTolerant","status":"accepted","reason":"The cultivar profile defines its hardiness classification as survival of frost."}
+{"index":1370,"slug":"australian-yellow-leaf","field":"sowIndoorWeeksBeforeFrost","status":"held","reason":"The cited seed is Brentwood, a different leaf lettuce cultivar from Australian Yellow Leaf."}
+{"index":1371,"slug":"australian-yellow-leaf","field":"sowDirectDaysRelativeLastFrost","status":"held","reason":"The cited seed is Brentwood, a different leaf lettuce cultivar from Australian Yellow Leaf."}

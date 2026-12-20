@@ -1,0 +1,20 @@
+{
+  "name": "@sproutscout/local-db",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --build",
+    "test": "vitest run src"
+  },
+  "dependencies": {
+    "@sproutscout/core": "workspace:*",
+    "@sproutscout/shared": "workspace:*",
+    "dexie": "4.4.7",
+    "dexie-react-hooks": "4.4.0",
+    "ulid": "3.0.2"
+  }
+}

@@ -1,0 +1,225 @@
+.library-screen .library-heading {
+  margin-bottom: 12px;
+}
+
+.library-search-tools {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px;
+}
+
+.library-search-tools .catalog-search-box {
+  min-width: 0;
+  padding-inline: 12px 6px;
+  background: var(--shell-surface);
+  border-color: var(--shell-border);
+}
+
+.library-search-tools .catalog-search-box input {
+  height: 44px;
+  font-size: 16px;
+}
+
+.library-search-tools .catalog-search-box input::placeholder {
+  color: var(--shell-muted);
+}
+
+.library-search-tools input::-webkit-search-cancel-button {
+  display: none;
+}
+
+.library-search-tools svg,
+.library-control svg {
+  flex: none;
+}
+
+.library-clear-search {
+  display: grid;
+  place-items: center;
+}
+
+.library-control {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 10px;
+  border: 1px solid var(--shell-border);
+  border-radius: 10px;
+  color: var(--shell-text);
+  background: var(--shell-surface);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 650;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.library-control[aria-expanded='true'],
+.library-filter-chip,
+.library-add {
+  color: var(--shell-green);
+}
+
+.library-quiet,
+.library-back {
+  background: transparent;
+  border-color: transparent;
+  color: var(--shell-green);
+}
+
+.library-filter-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.library-filter-chip {
+  border-radius: 999px;
+}
+
+.library-screen .catalog-filter-grid[hidden] {
+  display: none;
+}
+
+.library-screen .catalog-filter-grid select,
+.library-screen .catalog-toggle {
+  color: var(--shell-text);
+  background: var(--shell-surface);
+  border-color: var(--shell-border);
+  line-height: 1.25;
+}
+
+.library-screen .catalog-toggle.is-selected {
+  color: var(--shell-green);
+}
+
+.library-screen .catalog-results-heading {
+  min-height: 44px;
+  margin: 0 0 2px;
+  color: var(--shell-muted);
+}
+
+.library-screen .catalog-results-heading strong {
+  font-size: 13px;
+  font-weight: 550;
+}
+
+.library-screen .catalog-scroll-window {
+  min-height: 200px;
+  padding: 0 8px;
+}
+
+.library-result {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  height: 72px;
+  border-bottom: 1px solid var(--shell-border);
+}
+
+.library-result .catalog-plant-row {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  border: 0;
+}
+
+.library-add {
+  flex: none;
+  width: 44px;
+  padding: 0;
+}
+
+.library-result .plant-row-copy {
+  display: grid;
+  gap: 3px;
+}
+
+.library-result .plant-row-copy small {
+  color: var(--shell-muted);
+}
+
+.library-back {
+  justify-content: flex-start;
+  padding-inline: 0 12px;
+  margin-bottom: 10px;
+}
+
+.library-plant-heading {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 16px;
+}
+
+.library-plant-heading h1 {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.library-plant-heading p {
+  margin: 4px 0;
+}
+
+.library-screen .library-plant-action {
+  margin-bottom: 12px;
+}
+
+.library-screen .library-growing-details h2 {
+  margin-bottom: 8px;
+  font-size: 18px;
+}
+
+.library-growing-details .plant-detail-grid {
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  margin-block: 0 12px;
+}
+
+.library-bed-dialog {
+  box-sizing: border-box;
+  width: min(calc(100% - 24px), 420px);
+  max-height: calc(100dvh - 24px);
+  padding: 16px;
+  color: var(--shell-text);
+  background: var(--shell-surface);
+  border: 1px solid var(--shell-border);
+  border-radius: 15px;
+}
+
+.library-bed-dialog::backdrop {
+  background: rgb(0 0 0 / 62%);
+}
+
+.library-dialog-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.library-dialog-heading h2 {
+  margin: 0;
+}
+
+.library-bed-options {
+  display: grid;
+  gap: 8px;
+  padding: 0;
+  list-style: none;
+}
+
+.library-bed-options a {
+  display: flex;
+  justify-content: space-between;
+}
+
+.library-bed-dialog .library-bed-setup {
+  justify-content: flex-start;
+  color: var(--shell-green);
+}
+.plant-field-source {
+  overflow-wrap: anywhere;
+}

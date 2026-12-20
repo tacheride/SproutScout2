@@ -1,0 +1,15 @@
+node_modules
+**/node_modules
+**/dist
+coverage
+test-results
+playwright-report
+.git
+.env
+.env.*
+/data/*
+!/data/source/
+apps/web/public/catalog
+*.log
+docs/ST_data/
+compose.override.yml

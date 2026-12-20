@@ -1,0 +1,6 @@
+* text=auto eol=lf
+data/source/** -text
+*.png binary
+*.jpg binary
+*.zip binary
+packages/catalog/data/*.csv -text
