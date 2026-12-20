@@ -25,3 +25,4 @@ export * from './recurrence.js';
 export * from './calendar.js';
 export * from './ical.js';
 export * from './succession.js';
+export * from './yield.js';

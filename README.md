@@ -91,6 +91,14 @@ The container runs as UID 1000. On Linux, make sure it can write to `./data`. St
 
 **Crop rotation** shows related plantings from the previous three years. Warnings are advisory. Suggested dates use catalog and frost information and cannot predict actual soil conditions. The forecast service does not currently send frost alerts.
 
+## Journal and harvests
+
+Open **Journal → New entry** to record a note, take or select photos, or weigh a harvest. The date defaults to today in the garden’s timezone. Link an area or a planting to filter the timeline later. Completing a harvest task in **Plan** also creates an entry. Undo reverses the task and entry together.
+
+**Journal → Harvests** totals recorded weights by plant, area or year using the current filters. Unlinked weights appear separately. Use pounds and ounces or grams according to your profile. Entries without weights stay in the timeline.
+
+Photos are saved as JPEGs up to 2,048 pixels on the long side. Keep original photos separately. Clearing site data removes the journal and its photos. They are never uploaded or included in a server backup.
+
 ## Plant catalog
 
 The standard build includes **2,581 entries** covering 1,972 varieties and 609 species. Availability varies by plant. Open **More** for attribution or review [catalog coverage](docs/catalog-coverage.md), [source credits](data/source/ATTRIBUTION.md) and the [data policy](docs/decisions/catalog-source-policy.md).

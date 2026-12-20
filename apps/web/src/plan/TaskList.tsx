@@ -10,7 +10,7 @@ import {
   X,
 } from 'lucide-react';
 import { format, parseISO } from 'date-fns';
-import { completionEdits, HarvestSheet } from './Completion.js';
+import { type HarvestPhotos, completionEdits, HarvestSheet } from './Completion.js';
 import { useProfile, type Edit } from '@sproutscout/local-db';
 import { type Area, type Garden, type Planting, type Task } from '@sproutscout/shared';
 import type { CatalogPlant } from '../catalog-client.js';
@@ -307,8 +307,8 @@ export default function TaskList(props: TaskListProps) {
     }
   }
 
-  function finish(items: Task[], weights = new Map<string, number>()) {
-    const edits = completionEdits(items, today, areaFor, weights);
+  function finish(items: Task[], weights = new Map<string, number>(), photos?: HarvestPhotos) {
+    const edits = completionEdits(items, today, areaFor, weights, photos);
     void save(
       items.length === 1 ? 'Task completed' : `${items.length} tasks completed`,
       edits,
@@ -515,7 +515,7 @@ export default function TaskList(props: TaskListProps) {
             setCompleting([]);
             setError('');
           }}
-          save={(weights) => finish(completing, weights)}
+          save={(weights, photos) => finish(completing, weights, photos)}
         />
       )}
     </section>

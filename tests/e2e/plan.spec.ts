@@ -104,7 +104,9 @@ test('harvest weight is stored with completion and undone together', async ({ pa
   await sheet.getByLabel('Task type').selectOption('harvest');
   await button(page, 'Save task').click();
   await button(page, 'Complete Pick beans').click();
-  await page.getByLabel(/Harvest weight/).fill('2');
+  await page.getByLabel('Pounds').fill('2');
+  await page.getByLabel(/Harvest weight/).fill('4');
+  await page.getByLabel('Add photos').setInputFiles('apps/web/public/icons/sprout-192.png');
   await button(page, 'Complete harvest').click();
   await expect(page.locator('.plan-task-done')).toContainText('Pick beans');
   const weights = () =>
@@ -125,10 +127,14 @@ test('harvest weight is stored with completion and undone together', async ({ pa
         db.close();
       }
     });
-  expect((await weights())[0]).toBeCloseTo(56.699, 2);
+  expect((await weights())[0]).toBe(1021);
   await page.getByRole('status').getByRole('button', { name: 'Undo', exact: true }).click();
   await expect(button(page, 'Complete Pick beans')).toBeVisible();
   expect(await weights()).toEqual([]);
+  await page.getByRole('link', { name: 'Journal' }).click();
+  await button(page, 'Redo last edit').click();
+  await expect(page.getByRole('article')).toContainText('Pick beans');
+  await expect(page.getByAltText('Garden photo')).toHaveJSProperty('naturalWidth', 192);
 });
 
 test('plan restores task filters and the calendar window through reload and Back', async ({

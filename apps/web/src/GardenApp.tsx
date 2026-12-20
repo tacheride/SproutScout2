@@ -8,7 +8,7 @@ import {
   useLocation,
 } from '@tanstack/react-router';
 import { lazy, Suspense, useEffect, useState } from 'react';
-import { House, Leaf, ListChecks, Menu } from 'lucide-react';
+import { BookOpen, House, Leaf, ListChecks, Menu } from 'lucide-react';
 import { Timeline } from './garden/Timeline.js';
 import { EmptyState } from '@sproutscout/ui';
 import { useProfile, useSyncedRows } from '@sproutscout/local-db';
@@ -92,6 +92,11 @@ const routeTree = rootRoute.addChildren([
   plantsRoute,
   plantDetailRoute,
   planRoute,
+  createRoute({
+    getParentRoute: () => rootRoute,
+    path: '/journal',
+    component: lazy(() => import('./journal/Journal.js')),
+  }),
   moreRoute,
 ]);
 const router = createRouter({ routeTree, defaultPreload: 'intent' });
@@ -106,6 +111,7 @@ const navigation = [
   { to: '/garden', label: 'Garden', icon: House },
   { to: '/plants', label: 'Plants', icon: Leaf },
   { to: '/plan', label: 'Plan', icon: ListChecks },
+  { to: '/journal', label: 'Journal', icon: BookOpen },
   { to: '/more', label: 'More', icon: Menu },
 ] as const;
 

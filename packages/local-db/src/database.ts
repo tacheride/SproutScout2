@@ -43,6 +43,7 @@ export class SproutScoutDatabase extends Dexie {
   tasks!: Table<Task, string>;
   journal_entries!: Table<JournalEntry, string>;
   photos!: Table<Photo, string>;
+  localPhotos!: Table<ArrayBuffer, string>;
   outbox!: Table<Op, string>;
   device_state!: Table<DeviceRecord, string>;
 
@@ -62,6 +63,7 @@ export class SproutScoutDatabase extends Dexie {
       device_state: '&key',
     });
     this.version(2).stores({ catalog: '' });
+    this.version(3).stores({ localPhotos: '' });
   }
 
   syncedTable(table: SyncedTable): Table<SyncedRows[SyncedTable], string> {
