@@ -82,3 +82,22 @@
   display: block;
   margin-top: 6px;
 }
+
+.journal-viewer {
+  max-width: 95vw;
+  max-height: 92dvh;
+  border: none;
+  border-radius: 16px;
+  background: var(--shell-surface);
+  color: inherit;
+}
+.journal-viewer::backdrop {
+  background: rgb(0 0 0 / 72%);
+}
+.journal-viewer img {
+  display: block;
+  max-width: 100%;
+  max-height: 72dvh;
+  margin-top: 8px;
+  object-fit: contain;
+}

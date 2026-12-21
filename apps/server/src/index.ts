@@ -2,6 +2,7 @@ import { serve } from '@hono/node-server';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createApp } from './app.js';
+import { startNotificationSchedule } from './notifications.js';
 import { startBackupSchedule } from './backup.js';
 import { loadConfig } from './config.js';
 import { openDatabase } from './database.js';
@@ -14,7 +15,8 @@ export function startServer(hostname = '0.0.0.0') {
   const { client, database, databasePath } = openDatabase(config);
   const streams = new AbortController();
   const app = createApp(config, logger, database, streams.signal);
-  const stopRecurringTaskSchedule = startRecurringTaskSchedule(database, logger);
+  const stopRecurringTaskSchedule = startRecurringTaskSchedule(app.checkRecurringTasks!, logger);
+  const stopNotifications = startNotificationSchedule(app.checkNotifications!, logger);
   const stopBackupSchedule = startBackupSchedule(config, logger);
   const server = serve({ hostname, fetch: app.fetch, port: config.PORT }, (info) => {
     logger.info({ port: info.port, databasePath }, 'server listening');
@@ -25,12 +27,12 @@ export function startServer(hostname = '0.0.0.0') {
     if (stopping) return;
     stopping = true;
     stopRecurringTaskSchedule();
-    const backupsStopped = stopBackupSchedule();
+    const jobsStopped = Promise.all([stopBackupSchedule(), stopNotifications()]);
     streams.abort();
     logger.info({ signal }, 'server shutting down');
     server.close(() => {
-      client.close();
-      void backupsStopped.then(() => {
+      void jobsStopped.then(() => {
+        client.close();
         logger.info('server stopped');
         process.exitCode = 0;
       });

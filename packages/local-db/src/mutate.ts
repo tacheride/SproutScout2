@@ -63,7 +63,22 @@ export async function observeHlc(receivedHlc: string): Promise<string> {
   return advanced;
 }
 
-type Mutation = { table: SyncedTable; id: string; patch: object };
+export class HistoryConflictError extends Error {}
+export type EditGuard = { values: Record<string, unknown>; wholeRow: boolean };
+type Mutation = { table: SyncedTable; id: string; patch: object; guard?: EditGuard };
+
+function checkGuard(prior: Stored | undefined, guard: EditGuard) {
+  if (!prior) throw new HistoryConflictError();
+  const keys = new Set(Object.keys(guard.values));
+  if (guard.wholeRow) for (const key of Object.keys(prior)) keys.add(key);
+  for (const key of keys) {
+    if (
+      key !== 'updatedAt' &&
+      JSON.stringify(Reflect.get(prior, key) ?? null) !== JSON.stringify(guard.values[key] ?? null)
+    )
+      throw new HistoryConflictError();
+  }
+}
 type Stored = SyncedRows[SyncedTable];
 
 // Read and write each table in bulk, retaining a validated row and a distinct
@@ -86,10 +101,11 @@ async function mutateMany(edits: Mutation[]) {
       const deviceId = await getDeviceId();
       let hlc = (await db.device_state.get('hlc'))?.value ?? null;
       const ops: Op[] = [];
-      const changes = edits.map(({ table, id: rowId, patch }) => {
+      const changes = edits.map(({ table, id: rowId, patch, guard }) => {
         if (!rowId) throw Error('Row ID cannot be empty.');
         const key = table + ':' + rowId;
         const prior = rows.get(key);
+        if (guard) checkGuard(prior, guard);
         const now = new Date(clock()).toISOString();
         const cleanPatch: Record<string, unknown> = { ...patch, id: rowId, updatedAt: now };
         if (!prior) cleanPatch.createdAt ??= now;

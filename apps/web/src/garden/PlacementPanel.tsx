@@ -6,7 +6,7 @@ import { type Planting, type Area, type Garden, plantingMethodSchema } from '@sp
 import { type Point, type Placement, cmToInches, formatLength } from '@sproutscout/core';
 import { Search, X } from 'lucide-react';
 import { PlantArt } from '../PlantArt.js';
-import { Arrows } from './Yard.js';
+import { Arrows } from './AreaControls.js';
 import { condition } from './useBed.js';
 import type { Marker } from './scene.js';
 import { planDates, suggestDates, type Schedule } from './dates.js';

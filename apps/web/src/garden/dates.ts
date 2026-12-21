@@ -1,4 +1,5 @@
-import { addDays, format, parseISO, endOfMonth } from 'date-fns';
+import { shiftCalendarDay as shiftDay } from '@sproutscout/core';
+import { format, parseISO, endOfMonth } from 'date-fns';
 import type { Plant, PlantingMethod, Planting, Garden, Task } from '@sproutscout/shared';
 import { isoDateSchema } from '@sproutscout/shared';
 import type { CatalogPlant } from '../catalog-client.js';
@@ -11,9 +12,7 @@ export type Schedule = {
   end: string;
   source: string;
 };
-export function shiftDay(date: string, days: number) {
-  return format(addDays(parseISO(date), days), 'yyyy-MM-dd');
-}
+export { shiftDay };
 export function monthNumber(name: string | null | undefined) {
   if (!name) return null;
   return (

@@ -8,17 +8,16 @@ import {
 } from 'node:crypto';
 import { getConnInfo } from '@hono/node-server/conninfo';
 import { ulidSchema } from '@sproutscout/shared';
-import { and, eq, isNull, lte } from 'drizzle-orm';
+import { and, eq, isNull, lte, notInArray } from 'drizzle-orm';
 import type { Context, Hono } from 'hono';
 
 import { deleteCookie, getCookie, setCookie } from 'hono/cookie';
 import { z } from 'zod';
 import type { ServerConfig } from './config.js';
-import type { openDatabase } from './database.js';
+import type { Database } from './database.js';
 import { isSecureRequest } from './request-security.js';
-import { households, sessions, settings, users } from './schema.js';
+import { households, sessions, settings, users, pushSubscriptions } from './schema.js';
 
-export type Database = ReturnType<typeof openDatabase>['database'];
 const dayMs = 86_400_000;
 const sessionDays = 90;
 const sessionCookie = 'sproutscout_session';
@@ -195,6 +194,12 @@ export function addOwnerAuth(app: Hono, database: Database, config: ServerConfig
     database.transaction((transaction) => {
       transaction.delete(sessions).where(lte(sessions.expiresAt, timestamp)).run();
       transaction
+        .delete(pushSubscriptions)
+        .where(
+          notInArray(pushSubscriptions.id, transaction.select({ id: sessions.id }).from(sessions)),
+        )
+        .run();
+      transaction
         .insert(sessions)
         .values({
           id: randomUUID(),
@@ -249,6 +254,7 @@ export function addOwnerAuth(app: Hono, database: Database, config: ServerConfig
   for (const path of [
     '/api/auth/*',
     '/api/household/*',
+    '/api/push/*',
     '/api/calendar/*',
     '/api/me',
     '/api/sync/*',
@@ -396,7 +402,10 @@ export function addOwnerAuth(app: Hono, database: Database, config: ServerConfig
   app.post('/api/auth/logout', (context) => {
     const authenticated = authenticate(context, false);
     if (!authenticated) return context.json({ error: 'Sign in required.' }, 401);
-    database.delete(sessions).where(eq(sessions.id, authenticated.session.id)).run();
+    database.transaction((tx) => {
+      tx.delete(pushSubscriptions).where(eq(pushSubscriptions.id, authenticated.session.id)).run();
+      tx.delete(sessions).where(eq(sessions.id, authenticated.session.id)).run();
+    });
     deleteCookie(context, sessionCookie, cookieOptions(context));
     return context.body(null, 204);
   });

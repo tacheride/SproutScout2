@@ -8,7 +8,7 @@ import {
   calendarToday,
   shiftCalendarDay,
 } from '@sproutscout/core';
-import { db, useHousehold, useSyncedRows } from '@sproutscout/local-db';
+import { db, useHousehold, useSyncedRows, useAreas, useGardenTasks } from '@sproutscout/local-db';
 import {
   isoDateSchema,
   taskTypeSchema,
@@ -17,7 +17,7 @@ import {
   type Planting,
 } from '@sproutscout/shared';
 import { useBed } from '../garden/useBed.js';
-import { change, HistoryTools, travel, useHistory } from '../garden/history.js';
+import { change, HistoryTools, HistoryError, travel, useHistory } from '../garden/history.js';
 import { useSchedule } from '../garden/Schedule.js';
 import { setGardenDate } from '../garden/Timeline.js';
 import TaskAddSheet, { taskTypeLabels } from './TaskAddSheet.js';
@@ -64,7 +64,6 @@ function GardenPlan({ garden }: { garden: Garden }) {
   const [taskId, setTaskId] = useState<string | null>(null);
   const [today, setToday] = useState(() => calendarToday(garden.timezone));
   const notice = useHistory((history) => history.notice);
-  const historyError = useHistory((history) => history.error);
   function updateSearch(fields: Record<string, string | undefined>) {
     void navigate({
       to: '/plan',
@@ -101,8 +100,8 @@ function GardenPlan({ garden }: { garden: Garden }) {
     rows,
     scheduleError,
   } = useBed(undefined, today, garden);
-  const areaRows = useSyncedRows('areas'),
-    taskRows = useSyncedRows('tasks');
+  const areaRows = useAreas(garden.id),
+    taskRows = useGardenTasks(garden.id);
   const areas = (areaRows ?? []).filter((a) => !a.deletedAt && a.gardenId === garden.id);
   const ids = new Set<string>(areas.map((a) => a.id));
   const plantings = (rows ?? []).filter((p) => !p.deletedAt && ids.has(p.areaId));
@@ -287,11 +286,7 @@ function GardenPlan({ garden }: { garden: Garden }) {
         </button>
         <HistoryTools />
       </dialog>
-      {historyError && (
-        <p className="garden-toast" role="alert">
-          {historyError}
-        </p>
-      )}
+      <HistoryError />
       {notice && (
         <div className="garden-toast" role="status">
           {notice}

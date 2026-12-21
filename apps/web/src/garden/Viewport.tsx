@@ -8,7 +8,7 @@ import {
 } from 'react';
 import { Minus, Plus, Scan, Move } from 'lucide-react';
 import { initialView, bounded, projection, zoomAt, type Point, type View } from '@sproutscout/core';
-import { Arrows } from './Yard.js';
+import { Arrows } from './AreaControls.js';
 
 interface Props {
   w: number;

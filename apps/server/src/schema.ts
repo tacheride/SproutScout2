@@ -175,8 +175,12 @@ export const syncRows = sqliteTable(
     rowId: text('row_id').notNull(),
     data: text('data', { mode: 'json' }).$type<Record<string, unknown>>().notNull(),
     clocks: text('clocks', { mode: 'json' }).$type<Record<string, string>>().notNull(),
+    lastSeq: integer('last_seq').notNull().default(0),
   },
-  (table) => [primaryKey({ columns: [table.householdId, table.table, table.rowId] })],
+  (table) => [
+    primaryKey({ columns: [table.householdId, table.table, table.rowId] }),
+    index('sync_rows_household_seq').on(table.householdId, table.lastSeq),
+  ],
 );
 
 export const photoBlobs = sqliteTable(
@@ -187,6 +191,8 @@ export const photoBlobs = sqliteTable(
       .references(() => households.id),
     id: text('id').notNull(),
     jpeg: blob('jpeg', { mode: 'buffer' }).notNull(),
+    thumbnail: blob('thumbnail', { mode: 'buffer' }),
+    uploadHash: text('upload_hash'),
   },
   (table) => [primaryKey({ columns: [table.householdId, table.id] })],
 );

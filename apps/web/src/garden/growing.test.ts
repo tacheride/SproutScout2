@@ -1,7 +1,7 @@
 import 'fake-indexeddb/auto';
 import { afterEach, expect, test } from 'vitest';
 import { db, newId, applyEdits } from '@sproutscout/local-db';
-import { type Garden, isoDateSchema, plantingSchema } from '@sproutscout/shared';
+import { areaSchema, type Garden, isoDateSchema, plantingSchema } from '@sproutscout/shared';
 import type { CatalogPlant } from '../catalog-client.js';
 import {
   newPlan,
@@ -187,6 +187,27 @@ test('germination tasks reconcile edits and skips without adding tasks to old pl
 });
 test('shared prep survives fill, reopening, rescheduling, removal and undo', async () => {
   await db.open();
+  await db.areas.put(
+    areaSchema.parse({
+      id: areaId,
+      gardenId: garden.id,
+      name: 'South bed',
+      kind: 'bed',
+      shape: 'rect',
+      widthCm: 1600,
+      heightCm: 120,
+      xCm: 0,
+      yCm: 0,
+      rotationDeg: 0,
+      sun: 'full',
+      notes: null,
+      diameterCm: null,
+      pointsCm: null,
+      createdAt: '2026-01-01T00:00:00.000Z',
+      updatedAt: '2026-01-01T00:00:00.000Z',
+      deletedAt: null,
+    }),
+  );
   const p = addStep(plan, 'Tie stem', '2026-05-09');
   const edits: PlantingEdit[] = Array.from({ length: 32 }, (_, i) => ({
     id: newId(),
@@ -212,6 +233,14 @@ test('shared prep survives fill, reopening, rescheduling, removal and undo', asy
     change('change', async () => (await scheduleBatch(garden, plants, batch)).changes);
   const prep = async () =>
     (await db.tasks.toArray()).filter((t) => t.type === 'bed_prep' && !t.deletedAt);
+  const generated = (result: Awaited<ReturnType<typeof scheduleBatch>>) =>
+    result.changes.filter((change) => change.table === 'tasks').map((change) => change.id);
+  const first = generated(await scheduleBatch(garden, plants, edits));
+  expect(first.length).toBeGreaterThan(32);
+  expect(new Set(first).size).toBe(first.length);
+  expect(generated(await scheduleBatch(garden, plants, [...edits].reverse())).sort()).toEqual(
+    [...first].sort(),
+  );
   await apply(edits);
   expect(await prep()).toHaveLength(1);
   await addMissingTasks(garden, plants);
@@ -239,4 +268,20 @@ test('shared prep survives fill, reopening, rescheduling, removal and undo', asy
   await travel(false);
   expect(await prep()).toHaveLength(1);
   expect(await tasks()).toHaveLength(original.length);
+
+  // Reopening the Plan must not bring a removed reminder back under a new ID.
+  const harvest = (await tasks()).find((task) => task.type === 'harvest')!;
+  await db.tasks.delete(harvest.id);
+  const legacyId = newId();
+  await db.tasks.add({ ...harvest, id: legacyId, deletedAt: '2026-02-01T00:00:00.000Z' });
+  await addMissingTasks(garden, plants);
+  expect((await tasks()).some((task) => task.type === 'harvest')).toBe(false);
+
+  // An intentional reschedule can restore the rule using the previous row.
+  await apply([
+    { id, table: 'plantings', patch: { transplantDate: isoDateSchema.parse('2026-05-06') } },
+  ]);
+  expect((await tasks()).filter((task) => task.type === 'harvest')).toMatchObject([
+    { id: legacyId, dueDate: '2026-07-17' },
+  ]);
 }, 20000);

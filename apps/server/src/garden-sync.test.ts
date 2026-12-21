@@ -1,8 +1,10 @@
 import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { stableRecordId } from '@sproutscout/core/recurrence';
 import type { Op } from '@sproutscout/shared';
 import fc from 'fast-check';
+import sharp from 'sharp';
 import pino from 'pino';
 import { afterEach, describe, expect, it } from 'vitest';
 import { createApp } from './app.js';
@@ -254,6 +256,42 @@ describe('garden synchronization', () => {
     });
   });
 
+  it('pages snapshots by last change, retaining tombstones and edits between pages', async () => {
+    const { app, post, register } = await setup();
+    const cookie = await register();
+    const push = async (ops: ReturnType<typeof operation>[]) => {
+      const response = await post('/api/sync/push', { deviceId: 'device-a', ops }, cookie);
+      expect(await response.json()).toMatchObject({ rejected: [] });
+    };
+    await push([
+      operation(1, 1, garden, { kind: 'put' }),
+      operation(2, 2, garden, { kind: 'put', rowId: gardenId2 }),
+    ]);
+    const get = async (cursor: number) =>
+      (
+        await app.request('/api/sync/pull?view=rows&limit=1&cursor=' + cursor, {
+          headers: { cookie },
+        })
+      ).json();
+    expect(await get(0)).toMatchObject({
+      rows: [{ rowId: gardenId }],
+      nextCursor: 1,
+      hasMore: true,
+    });
+    await push([operation(3, 3, { deletedAt: timestamp }, { kind: 'delete' })]);
+    expect(await get(1)).toMatchObject({
+      rows: [{ rowId: gardenId2 }],
+      nextCursor: 2,
+      hasMore: true,
+    });
+    expect(await get(2)).toMatchObject({
+      rows: [{ rowId: gardenId, data: { deletedAt: timestamp } }],
+      nextCursor: 3,
+      hasMore: false,
+    });
+    expect(await get(3)).toEqual({ rows: [], nextCursor: 3, hasMore: false });
+  });
+
   it('streams only committed household cursors and stops on revocation', async () => {
     const { app, post, register } = await setup();
     const path = '/api/sync/stream';
@@ -307,6 +345,21 @@ describe('garden synchronization', () => {
       expect(data.nextCursor).toBeGreaterThan(cursor);
       cursor = data.nextCursor;
     }
+    const snapshot = await app.request('/api/sync/pull?view=rows&limit=100', {
+      headers: { cookie },
+    });
+    expect(await snapshot.json()).toMatchObject({
+      rows: [
+        {
+          rowId: gardenId,
+          seq: cursor,
+          data: { name: 'Garden 4999' },
+          clocks: { name: changes.at(-1)!.hlc },
+        },
+      ],
+      nextCursor: cursor,
+      hasMore: false,
+    });
     const caughtUp = await app.request('/api/sync/pull?cursor=' + cursor, { headers: { cookie } });
     expect(await caughtUp.json()).toEqual({ ops: [], nextCursor: cursor, hasMore: false });
   });
@@ -373,7 +426,12 @@ describe('garden synchronization', () => {
     const { app, register } = await setup();
     const cookie = await register();
     const path = `/api/photos/${photoId}`;
-    const jpeg = new Uint8Array([0xff, 0xd8, 0xff, 0xe0, 0x01, 0xff, 0xd9]);
+    const jpeg = new Uint8Array(
+      await sharp({ create: { width: 3000, height: 1500, channels: 3, background: 'green' } })
+        .withMetadata({ orientation: 6 })
+        .jpeg()
+        .toBuffer(),
+    );
     const put = (body: Uint8Array<ArrayBuffer>, cookie: string, origin = 'http://localhost') =>
       app.request(path, {
         method: 'PUT',
@@ -382,6 +440,7 @@ describe('garden synchronization', () => {
       });
     expect((await put(jpeg, '')).status).toBe(401);
     expect((await put(jpeg, cookie, 'http://other.test')).status).toBe(403);
+    expect((await put(Uint8Array.of(255, 216, 255, 217), cookie)).status).toBe(400);
     expect((await put(jpeg, cookie)).status).toBe(204);
     expect((await put(jpeg, cookie)).status).toBe(204);
     expect((await put(new Uint8Array([0xff, 0xd8, 0xff, 0xd9]), cookie)).status).toBe(409);
@@ -389,7 +448,42 @@ describe('garden synchronization', () => {
     const download = await app.request(path, { headers: { cookie } });
     expect(download.headers.get('content-type')).toBe('image/jpeg');
     expect(download.headers.get('cache-control')).toBe('no-store');
-    expect(new Uint8Array(await download.arrayBuffer())).toEqual(jpeg);
+    const normalized = new Uint8Array(await download.arrayBuffer());
+    const metadata = await sharp(normalized).metadata();
+    expect(metadata).toMatchObject({ width: 1024, height: 2048, format: 'jpeg' });
+    expect(metadata.exif).toBeUndefined();
+    expect((await put(normalized, cookie)).status).toBe(204);
+    const thumb = await app.request(path + '?size=thumbnail', { headers: { cookie } });
+    expect(thumb.headers.get('X-Sprout-Photo-Bytes')).toBe(String(normalized.byteLength));
+    expect(
+      (await app.request(path, { headers: { cookie, 'X-Sprout-Household': 'other' } })).status,
+    ).toBe(403);
+    expect(await sharp(Buffer.from(await thumb.arrayBuffer())).metadata()).toMatchObject({
+      width: 200,
+      height: 400,
+    });
+  });
+
+  it('creates a missing preview for a legacy photo without replacing it or enlarging it', async () => {
+    const { app, register, client } = await setup();
+    const cookie = await register();
+    const jpeg = await sharp({
+      create: { width: 120, height: 80, channels: 3, background: 'green' },
+    })
+      .jpeg()
+      .toBuffer();
+    client
+      .prepare('INSERT INTO photo_blobs(household_id,id,jpeg) VALUES(?,?,?)')
+      .run(householdId, photoId, jpeg);
+    const thumb = await app.request('/api/photos/' + photoId + '?size=thumbnail', {
+      headers: { cookie },
+    });
+    const bytes = Buffer.from(await thumb.arrayBuffer());
+    expect(await sharp(bytes).metadata()).toMatchObject({ width: 120, height: 80 });
+    expect(client.prepare('SELECT jpeg, thumbnail FROM photo_blobs').get()).toEqual({
+      jpeg,
+      thumbnail: bytes,
+    });
   });
 });
 
@@ -464,6 +558,10 @@ describe('household boundaries', () => {
       await (await push(owner, operation(1, 1, garden, { kind: 'put' }))).json(),
     ).toMatchObject({ rejected: [] });
     expect(await (await read('/api/sync/pull')).json()).toMatchObject({ ops: [], nextCursor: 0 });
+    expect(await (await read('/api/sync/pull?view=rows')).json()).toMatchObject({
+      rows: [],
+      nextCursor: 0,
+    });
     expect(
       await (await push(second, operation(2, 2, { name: 'Wrong garden' }))).json(),
     ).toMatchObject({ accepted: [] });
@@ -478,10 +576,15 @@ describe('household boundaries', () => {
     const photo = await app.request(path, {
       method: 'PUT',
       headers: { origin, cookie: owner, 'content-type': 'image/jpeg' },
-      body: new Uint8Array([255, 216, 255, 217]),
+      body: new Uint8Array(
+        await sharp({ create: { width: 5, height: 5, channels: 3, background: 'green' } })
+          .jpeg()
+          .toBuffer(),
+      ),
     });
     expect(photo.status).toBe(204);
     expect((await read(path)).status).toBe(404);
+    expect((await read(path + '?size=thumbnail')).status).toBe(404);
     expect((await read(path, owner)).status).toBe(200);
   });
   it('enforces response policy and body limits without logging secrets', async () => {
@@ -586,4 +689,152 @@ it('converges when independent patches, deletion and explicit restore arrive in 
     ),
     { numRuns: 25 },
   );
+});
+
+describe('sync safeguards', () => {
+  const taskId = '01ARZ3NDEKTSV4RRFFQ69G0008';
+  const task = {
+    createdAt: timestamp,
+    gardenId,
+    areaId: null,
+    plantingId: null,
+    type: 'harvest',
+    title: 'Beans',
+    notes: null,
+    dueDate: '2026-04-01',
+    completedAt: null,
+    completedByUserId: null,
+    snoozedUntil: null,
+    source: 'manual',
+    ruleKey: null,
+    userEdited: false,
+    recurrence: null,
+    assigneeUserId: null,
+  };
+  async function fixture() {
+    const { client, post, register, app } = await setup();
+    const cookie = await register();
+    const push = (ops: ReturnType<typeof operation>[], headers: Record<string, string> = {}) =>
+      post('/api/sync/push', { deviceId: ops[0]!.deviceId, ops }, cookie, headers);
+    const send = async (ops: ReturnType<typeof operation>[]) => {
+      const result = await push(ops);
+      expect(await result.json()).toEqual({ accepted: ops.map((o) => o.id), rejected: [] });
+      return result;
+    };
+    const rows = (table: string) =>
+      (
+        client.prepare('SELECT data FROM sync_rows WHERE table_name=?').all(table) as {
+          data: string;
+        }[]
+      ).map((r) => JSON.parse(r.data) as Record<string, unknown>);
+    const seed = await send([operation(1, 1, garden, { kind: 'put' })]);
+    return { send, push, rows, seed, cookie, app };
+  }
+  it('blocks stale writes and pulls even if a different timeline has reused the same sequence', async () => {
+    const { cookie, app, rows, push, seed } = await fixture();
+    const marker = seed.headers.get('x-sprout-history')!;
+    expect(marker).toContain(':1:');
+    const headers = { 'X-Sprout-History': marker.split(':').slice(0, 2).join(':') + ':' + taskId };
+    expect((await app.request('/api/sync/pull?cursor=1000', { headers: { cookie } })).status).toBe(
+      412,
+    );
+    expect(
+      (await app.request('/api/sync/pull?cursor=1', { headers: { cookie, ...headers } })).status,
+    ).toBe(412);
+    expect((await push([operation(2, 2, { name: 'stale' })], headers)).status).toBe(412);
+    expect(
+      (await push([operation(2, 2, { name: 'stale' })], { 'X-Sprout-Cursor': '2' })).status,
+    ).toBe(412);
+    expect(rows('gardens')[0]?.name).toBe('Garden');
+  });
+  it('keeps manual harvests independent and counts equal offline completions just once', async () => {
+    const { send, rows } = await fixture();
+    const entry = {
+      createdAt: timestamp,
+      deletedAt: null,
+      gardenId,
+      areaId: null,
+      plantingId: null,
+      date: '2026-04-01',
+      text: 'Beans',
+      harvestWeightG: 1021,
+      photoIds: [],
+    };
+    const rowId = stableRecordId('harvest:' + taskId);
+    const linked = { ...entry, harvestTaskId: taskId };
+    await send([
+      operation(2, 2, task, { kind: 'put', table: 'tasks', rowId: taskId }),
+      operation(3, 3, linked, { kind: 'put', table: 'journal_entries', rowId }),
+    ]);
+    const repeat = operation(4, 4, linked, {
+      kind: 'put',
+      table: 'journal_entries',
+      rowId,
+      deviceId: 'second',
+    });
+    await send([repeat]);
+    await send([repeat]);
+    expect(rows('journal_entries')).toHaveLength(1);
+    expect(rows('journal_entries')[0]).toMatchObject({
+      harvestWeightG: 1021,
+      harvestTaskId: taskId,
+    });
+    expect(rows('journal_entries')[0]?.conflictingWeightsG).toBeUndefined();
+    await send([operation(5, 5, entry, { kind: 'put', table: 'journal_entries', rowId: photoId })]);
+    expect(rows('journal_entries')).toHaveLength(2);
+  });
+  it('converges late device task creation without undoing work or duplicating older IDs', async () => {
+    const { send, rows, cookie, app } = await fixture();
+    const area = operation(
+      2,
+      2,
+      {
+        createdAt: timestamp,
+        gardenId,
+        kind: 'bed',
+        name: 'North bed',
+        shape: 'rect',
+        widthCm: 120,
+        heightCm: 240,
+        diameterCm: null,
+        pointsCm: null,
+        xCm: 0,
+        yCm: 0,
+        rotationDeg: 0,
+        sun: 'full',
+        notes: null,
+      },
+      { kind: 'put', table: 'areas', rowId: areaId },
+    );
+    const prep = {
+      ...task,
+      areaId,
+      type: 'bed_prep',
+      source: 'generated',
+      ruleKey: 'prep:week1',
+      deletedAt: null,
+    };
+    const target = { table: 'tasks', rowId: taskId } as const;
+    await send([area, operation(3, 3, prep, { ...target, kind: 'put' })]);
+    await send([
+      operation(4, 4, { userEdited: true, title: 'Custom', completedAt: timestamp }, target),
+    ]);
+    const late = operation(5, 8, prep, { ...target, deviceId: 'second', kind: 'put' });
+    await send([late]);
+    await send([late]);
+    const log = await (await app.request('/api/sync/pull', { headers: { cookie } })).json();
+    expect(log.ops.at(-1).patch).toMatchObject({
+      userEdited: true,
+      title: 'Custom',
+      completedAt: timestamp,
+    });
+    expect(log.ops.at(-1).hlc > late.hlc).toBe(true);
+    await send([operation(6, 9, prep, { ...target, kind: 'put', rowId: photoId })]);
+    expect(rows('tasks').filter((t) => !t.deletedAt)).toMatchObject([
+      { title: 'Custom', completedAt: timestamp },
+    ]);
+    await send([operation(7, 10, { deletedAt: timestamp }, { ...target, kind: 'delete' })]);
+    await send([operation(8, 11, prep, { ...target, kind: 'put', deviceId: 'third' })]);
+    expect(rows('tasks').filter((t) => !t.deletedAt)).toHaveLength(0);
+  });
 });

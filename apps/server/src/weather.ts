@@ -1,8 +1,9 @@
-import { and, eq, isNull, lte } from 'drizzle-orm';
-import type { BetterSQLite3Database } from 'drizzle-orm/better-sqlite3';
+import { and, eq, lte } from 'drizzle-orm';
+import type { Database } from './database.js';
 import { z } from 'zod';
 import type { ServerConfig } from './config.js';
-import { gardens, weatherCache, type schema } from './schema.js';
+import { legacyLocation } from './legacy-gardens.js';
+import { weatherCache } from './schema.js';
 
 const cacheDurationMs = 3 * 60 * 60 * 1_000;
 const requestTimeoutMs = 5_000;
@@ -101,18 +102,15 @@ async function fetchOpenMeteo(coordinates: Coordinates, options: WeatherOptions)
 
 // A null result means forecast data is currently unavailable for this garden.
 export async function getGardenForecast(
-  database: BetterSQLite3Database<typeof schema>,
+  database: Database,
   config: Pick<ServerConfig, 'WEATHER_ENABLED'>,
   gardenId: string,
   options: WeatherOptions = {},
 ): Promise<GardenForecast | null> {
   if (!config.WEATHER_ENABLED) return null;
 
-  const locationQuery = database
-    .select({ latitude: gardens.latitude, longitude: gardens.longitude })
-    .from(gardens)
-    .where(and(eq(gardens.id, gardenId), isNull(gardens.deletedAt)));
-  const coordinates = coordinatesSchema.safeParse(locationQuery.get());
+  const locationQuery = () => legacyLocation(database, gardenId);
+  const coordinates = coordinatesSchema.safeParse(locationQuery());
   if (!coordinates.success) return null;
 
   const now = (options.now ?? Date.now)();
@@ -154,7 +152,7 @@ export async function getGardenForecast(
 
   const hours = await fetchOpenMeteo(coordinates.data, options);
   if (!hours) return null;
-  const location = locationQuery.get();
+  const location = locationQuery();
   if (
     location?.latitude !== coordinates.data.latitude ||
     location?.longitude !== coordinates.data.longitude

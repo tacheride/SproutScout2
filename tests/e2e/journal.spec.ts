@@ -60,3 +60,29 @@ test('journal keeps local photos, edits and harvest totals through reload and un
     );
   }
 });
+
+test('journal year filters the timeline and all harvest totals offline', async ({ page }) => {
+  await setup(page);
+  await page.getByRole('link', { name: 'Journal' }).click();
+  const button = (name: string) => page.getByRole('button', { name, exact: true });
+  await page.waitForFunction(() => navigator.serviceWorker.controller !== null);
+  await page.context().setOffline(true);
+  for (const year of ['2025', '2026']) {
+    await button('New entry').click();
+    const sheet = page.getByRole('dialog');
+    await sheet.getByLabel('Date', { exact: true }).fill(year + '-05-02');
+    await sheet.getByLabel('Note').fill('Peas in ' + year);
+    await sheet.getByLabel('Pounds').fill('1');
+    await button('Save entry').click();
+    await expect(page.getByText('Peas in ' + year)).toBeVisible();
+  }
+  await page.getByLabel('Journal year').selectOption('2025');
+  await expect(page.getByRole('article')).toHaveCount(1);
+  await expect(page.getByRole('article')).toContainText('Peas in 2025');
+  await button('Harvests').click();
+  await button('By year').click();
+  await expect(page.getByRole('row', { name: /2025/ })).toBeVisible();
+  await expect(page.getByRole('row', { name: /2026/ })).toHaveCount(0);
+  await page.getByLabel('Journal year').selectOption('');
+  await expect(page.getByRole('row', { name: /2026/ })).toBeVisible();
+});

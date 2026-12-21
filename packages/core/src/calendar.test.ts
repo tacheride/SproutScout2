@@ -1,6 +1,11 @@
+import { datedTaskId, withMissingOccurrences } from './recurrence.js';
+import { frostCrops, evaluateFrost, frostRiskNames, frostTask } from './frost.js';
+import { activeOutdoors } from './occupancy.js';
 import { describe, expect, it } from 'vitest';
 import {
   areaSchema,
+  isoDateSchema,
+  plantOverrideSchema,
   monthDaySchema,
   plantingSchema,
   taskSchema,
@@ -11,6 +16,9 @@ import {
   buildCalendarItems,
   calendarMonthGrid,
   calendarToday,
+  gardenDayFormatter,
+  scheduledTasks,
+  startOfGardenDay,
   calendarWeek,
   groupCalendarDays,
 } from './calendar.js';
@@ -148,4 +156,88 @@ describe('calendar', () => {
       ['2024-01-01', '2024-01-04', 1, '2023-11-15'],
     ]);
   });
+});
+
+it('aligns personal work with the calendar and keeps all household assignments in Plan', () => {
+  const zone = 'America/Chicago',
+    today = '2024-03-11';
+  const day = gardenDayFormatter(zone);
+  expect(startOfGardenDay(today, day)).toBe(task.snoozedUntil);
+  expect(startOfGardenDay('2024-11-04', day)).toBe('2024-11-04T06:00:00.000Z');
+  const tasks = [
+    task,
+    { ...task, id: id(6), assigneeUserId: id(7) },
+    { ...task, id: id(8), snoozedUntil: null, assigneeUserId: id(9) },
+    { ...task, id: id(10), completedAt: now },
+    { ...task, id: id(11), deletedAt: now },
+    { ...task, id: id(12), dueDate: isoDateSchema.parse('2024-03-12') },
+  ];
+  const personal = scheduledTasks(tasks, zone, today, id(9));
+  expect(personal.map((t) => [t.status, t.date])).toEqual([
+    ['overdue', '2024-03-09'],
+    ['completed', '2024-03-09'],
+    ['today', today],
+    ['upcoming', '2024-03-12'],
+  ]);
+  const all = scheduledTasks(tasks, zone, today);
+  expect(all.filter((t) => t.status === 'today')).toHaveLength(2);
+  expect(
+    buildCalendarItems({ garden, plantings: [], tasks, snoozeTimezone: zone })
+      .map((i) => i.start)
+      .sort(),
+  ).toEqual(all.map((t) => t.date));
+});
+
+it('projects only missing occurrences and respects their assignment', () => {
+  const template = { ...task, recurrence: 'FREQ=DAILY', assigneeUserId: id(9) };
+  const date = isoDateSchema.parse('2024-03-10');
+  const occurrence = datedTaskId(template.id, date);
+  const projected = withMissingOccurrences([template], new Set(), date);
+  expect(projected).toMatchObject([
+    { id: occurrence, assigneeUserId: id(9), snoozedUntil: null, dueDate: date },
+  ]);
+  expect(withMissingOccurrences([template], new Set([occurrence]), date)).toEqual([]);
+  expect(scheduledTasks(projected, 'UTC', date, id(7))).toEqual([]);
+});
+
+it('uses outdoor dates and household care values for the same nightly protection task', () => {
+  const night = '2024-01-04';
+  expect(activeOutdoors(planting, night, false)).toBe(true);
+  expect(activeOutdoors(planting, '2024-01-05', false)).toBe(false);
+  expect(activeOutdoors({ ...planting, removeDate: null }, night, true)).toBe(true);
+  const catalog = [
+    {
+      slug: 'kale',
+      commonName: 'Kale',
+      category: 'cool_season',
+      lifeCycle: 'annual',
+      frostTolerant: true,
+    },
+  ];
+  const override = plantOverrideSchema.parse({
+    ...base,
+    id: id(10),
+    householdId: id(7),
+    plantId: 'kale',
+    field: 'frostTolerant',
+    value: false,
+  });
+  const crops = frostCrops(garden.id, [area], [planting], catalog, [
+    override,
+    { ...override, id: id(11), value: true, deletedAt: now },
+  ]);
+  const [warning] = evaluateFrost({
+    forecast: [{ night, lowC: 0 }],
+    thresholdC: 0,
+    plantings: crops,
+  });
+  const names = frostRiskNames(warning!.risks);
+  expect(names).toEqual(['Kale · East bed']);
+  expect(frostTask(garden.id, night, names)).toMatchObject({
+    id: datedTaskId('frost:' + garden.id, isoDateSchema.parse(night)),
+    ruleKey: 'frost:' + night,
+    source: 'weather',
+    dueDate: night,
+  });
+  expect(catalog[0]!.frostTolerant).toBe(true);
 });

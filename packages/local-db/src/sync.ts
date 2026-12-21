@@ -1,15 +1,8 @@
 import { useLiveQuery } from 'dexie-react-hooks';
-import {
-  opSchema,
-  syncedTableSchemas,
-  ulidSchema,
-  type Op,
-  type Ulid,
-  type SyncedTable,
-} from '@sproutscout/shared';
-import { db, type SyncedRows } from './database.js';
+import { ulidSchema, type Op, type Ulid } from '@sproutscout/shared';
+import { db, type PullRow } from './database.js';
 import { getDeviceId } from './mutate.js';
-import { advanceHlc, tickHlc, parseHlc } from './clock.js';
+import { tickHlc } from './clock.js';
 import { newId, type Profile } from './profile.js';
 
 export const gardenTables = [
@@ -50,23 +43,50 @@ export type Binding = {
   household?: Household | undefined;
   householdId: string;
   cursor: number;
+  history?: string;
   token: string;
 };
+export async function queuedPhotoIds(ops: Op[]) {
+  const ids = new Set<Ulid>();
+  for (const op of ops) {
+    if (op.table !== 'journal_entries' || op.patch.deletedAt) continue;
+    const photos = op.patch.photoIds;
+    if (Array.isArray(photos)) {
+      for (const id of photos) ids.add(ulidSchema.parse(id));
+    } else if (op.patch.deletedAt === null && !photos) {
+      for (const id of (await db.journal_entries.get(op.rowId))?.photoIds ?? []) ids.add(id);
+    }
+  }
+  return ids;
+}
+
+// Only the open settings screen needs the journal portion of the queue.
+export function useQueuedPhotoCount() {
+  return useLiveQuery(async () => {
+    const ops = await db.outbox.where('table').equals('journal_entries').toArray();
+    return (await queuedPhotoIds(ops)).size;
+  }, []);
+}
+
 export function useSyncState() {
   return useLiveQuery(
     async () => ({
       enabled: !!(await db.device_state.get('sync')),
       linked: !!(await db.device_state.get('syncBinding')),
       pending: await db.outbox.count(),
+      lastSync: (await db.device_state.get('lastSync'))?.value,
     }),
     [],
   );
 }
-function stores() {
+export function stores() {
   return [
     db.device_state,
     db.syncClocks,
+    db.pullRows,
+    db.pullPhotos,
     db.localPhotos,
+    db.photoPreviews,
     db.pendingPhotos,
     db.outbox,
     ...gardenTables.map((t) => db.syncedTable(t)),
@@ -76,7 +96,7 @@ export async function binding() {
   const [active, state] = await db.device_state.bulkGet(['sync', 'syncBinding']);
   return active && state ? (JSON.parse(state.value) as Binding) : null;
 }
-async function checkSession(expected: Binding) {
+export async function checkSession(expected: Binding) {
   const current = await binding();
   if (!current || current.token !== expected.token || current.householdId !== expected.householdId)
     throw Error('The connection changed. Retry sync.');
@@ -104,20 +124,26 @@ export async function link(account: Account, register: boolean) {
       await db.pendingPhotos.clear();
       await db.outbox.clear();
       for (const table of gardenTables) {
-        const rows = await db.syncedTable(table).toArray();
-        const ops: Op[] = rows.map((row) => {
-          clock = tickHlc(clock, Date.now(), deviceId);
-          return {
-            id: newId(),
-            deviceId,
-            hlc: clock,
-            table,
-            rowId: row.id,
-            kind: 'put',
-            patch: { ...row },
-          };
-        });
-        await db.outbox.bulkAdd(ops);
+        const source = db.syncedTable(table);
+        let last = '';
+        for (;;) {
+          const rows = await source.where(':id').above(last).limit(100).toArray();
+          if (!rows.length) break;
+          last = rows.at(-1)!.id;
+          const ops: Op[] = rows.map((row) => {
+            clock = tickHlc(clock, Date.now(), deviceId);
+            return {
+              id: newId(),
+              deviceId,
+              hlc: clock,
+              table,
+              rowId: row.id,
+              kind: 'put',
+              patch: { ...row },
+            };
+          });
+          await db.outbox.bulkAdd(ops);
+        }
       }
       if (clock) await db.device_state.put({ key: 'hlc', value: clock });
     } else if (!prior) {
@@ -134,18 +160,35 @@ export async function link(account: Account, register: boolean) {
     const next: Binding = {
       householdId,
       cursor: register ? 0 : (prior?.cursor ?? 0),
+      ...(!register && prior?.history ? { history: prior.history } : {}),
       token: newId(),
       household: directory(account),
     };
     await db.device_state.put({ key: 'syncBinding', value: JSON.stringify(next) });
+    await db.device_state.delete('lastSync');
     await db.device_state.put({ key: 'sync', value: 'on' });
   });
 }
 
-function rowKey(op: Op) {
+export async function rememberHistory(session: Binding, history: string) {
+  await db.transaction('rw', db.device_state, async () => {
+    const current = await checkSession(session);
+    if (current.cursor === session.cursor && current.history !== history)
+      await db.device_state.put({
+        key: 'syncBinding',
+        value: JSON.stringify({ ...current, history }),
+      });
+  });
+}
+
+export function rowKey(op: Pick<PullRow, 'table' | 'rowId'>) {
   return op.table + ':' + op.rowId;
 }
-function updateFields(fields: Record<string, string>, op: Op, patch?: Record<string, unknown>) {
+export function updateFields(
+  fields: Record<string, string>,
+  op: Pick<Op, 'patch' | 'hlc'>,
+  patch?: Record<string, unknown>,
+) {
   for (const [key, value] of Object.entries(op.patch)) {
     if (key === '__proto__' || key === 'constructor' || key === 'prototype')
       throw Error('Invalid field');
@@ -157,7 +200,7 @@ function updateFields(fields: Record<string, string>, op: Op, patch?: Record<str
 }
 
 // Keep the clocks of acknowledged writes so older server pages cannot roll them back.
-export async function acknowledge(session: Binding, ops: Op[]) {
+export async function acknowledge(session: Binding, ops: Op[], history?: string) {
   await db.transaction('rw', [db.device_state, db.outbox, db.syncClocks], async () => {
     await checkSession(session);
     const keys = [...new Set(ops.map(rowKey))];
@@ -165,78 +208,7 @@ export async function acknowledge(session: Binding, ops: Op[]) {
     const clocks = new Map(keys.map((key, i) => [key, stored[i]?.fields ?? {}]));
     for (const op of ops) updateFields(clocks.get(rowKey(op))!, op);
     await db.syncClocks.bulkPut(Array.from(clocks, ([key, fields]) => ({ key, fields })));
+    if (history) await rememberHistory(session, history);
     await db.outbox.bulkDelete(ops.map((o) => o.id));
-  });
-}
-
-export async function applyRemote(
-  session: Binding,
-  events: Op[],
-  cursor: number,
-  photos: Map<string, ArrayBuffer>,
-) {
-  if (!Number.isSafeInteger(cursor) || cursor <= session.cursor)
-    throw Error('Invalid server cursor');
-  const ops = events.map((event) => opSchema.parse(event));
-  await db.transaction('rw', stores(), async () => {
-    const current = await checkSession(session);
-    if (current.cursor !== session.cursor) return; // A different tab already applied this page.
-    const groups = new Map<string, Op[]>();
-    let max = '';
-    for (const op of ops) {
-      if (!gardenTables.some((t) => t === op.table)) throw Error('Unexpected table');
-      parseHlc(op.hlc);
-      if (op.hlc > max) max = op.hlc;
-      const key = rowKey(op);
-      if (!groups.has(key)) groups.set(key, []);
-      groups.get(key)!.push(op);
-    }
-    const clocks = new Map<string, Record<string, string>>();
-    const keys = [...groups.keys()];
-    const stored = await db.syncClocks.bulkGet(keys);
-    keys.forEach((key, i) => clocks.set(key, stored[i]?.fields ?? {}));
-    // A local edit can land while a pull or photo download is in flight.
-    for (const op of await db.outbox.toArray()) {
-      const fields = clocks.get(rowKey(op));
-      if (fields) updateFields(fields, op);
-    }
-    const writes = new Map<SyncedTable, SyncedRows[SyncedTable][]>();
-    for (const [key, changes] of groups) {
-      const { table, rowId } = changes[0]!;
-      const fields = clocks.get(key)!;
-      const patch: Record<string, unknown> = {};
-      for (const op of changes) updateFields(fields, op, patch);
-      if (!Object.keys(patch).length) continue;
-      const prior = await db.syncedTable(table).get(rowId);
-      const row = syncedTableSchemas[table].parse({ deletedAt: null, ...prior, ...patch });
-      if (row.id !== rowId || ('householdId' in row && row.householdId !== session.householdId))
-        throw Error('Unexpected garden record');
-      if ('photoIds' in row) {
-        const after = row.deletedAt ? [] : row.photoIds;
-        const before = prior && 'photoIds' in prior ? prior.photoIds : [];
-        for (const id of before) if (!after.includes(id)) await db.localPhotos.delete(id);
-        for (const id of after) {
-          const file = photos.get(id);
-          if (file) await db.localPhotos.put(file, id);
-          else if (!(await db.localPhotos.get(id)))
-            throw Error('A journal photo is missing. Sync will retry.');
-        }
-      }
-      if (!writes.has(table)) writes.set(table, []);
-      writes.get(table)!.push(row);
-    }
-    for (const [table, rows] of writes) await db.syncedTable(table).bulkPut(rows);
-    await db.syncClocks.bulkPut(Array.from(clocks, ([key, fields]) => ({ key, fields })));
-    if (max) {
-      const old = (await db.device_state.get('hlc'))?.value ?? null;
-      await db.device_state.put({
-        key: 'hlc',
-        value: advanceHlc(old, max, Date.now(), await getDeviceId()),
-      });
-    }
-    await db.device_state.put({
-      key: 'syncBinding',
-      value: JSON.stringify({ ...current, cursor }),
-    });
   });
 }

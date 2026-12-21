@@ -6,7 +6,9 @@ subscription by URL and paste the link. On a server using HTTP, SproutScout may
 show a selectable address for you to copy manually.
 
 The feed publishes all-day events for synced, dated tasks and planting milestones.
-Your calendar app controls when it refreshes. The calendar app or its subscription
+On startup and daily, the server fills the next 30 garden-local days of recurring
+tasks, even when all browsers are closed. Existing occurrences keep their edits,
+completion status and deletions. Your calendar app controls when it refreshes. The calendar app or its subscription
 service needs to be able to reach the SproutScout address. If SproutScout is only
 reachable on your LAN, use a calendar app that can fetch the link on that network.
 

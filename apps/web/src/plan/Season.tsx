@@ -2,7 +2,7 @@ import { taskWindow } from '../garden/dates.js';
 import { useMemo } from 'react';
 import { Check, ChevronLeft, ChevronRight, ChevronDown } from 'lucide-react';
 import type { Planting, Task } from '@sproutscout/shared';
-import { calendarToday, shiftCalendarDay } from '@sproutscout/core';
+import { scheduledTasks, shiftCalendarDay } from '@sproutscout/core';
 import type { CalendarProps } from './Calendar.js';
 import { PlantArt } from '../PlantArt.js';
 import { taskTypeLabels } from './TaskAddSheet.js';
@@ -110,16 +110,8 @@ export default function Season({
   const areaNames = new Map<string, string>(areas.map((a) => [a.id, a.name]));
   const dated = useMemo(
     () =>
-      tasks
-        .map((task) => {
-          const snooze =
-            task.snoozedUntil && !task.completedAt
-              ? calendarToday(garden.timezone, new Date(task.snoozedUntil))
-              : null;
-          return { task, day: snooze && snooze > task.dueDate ? snooze : task.dueDate };
-        })
-        .sort((a, b) => a.day.localeCompare(b.day) || a.task.title.localeCompare(b.task.title)),
-    [tasks, garden.timezone],
+      scheduledTasks(tasks, garden.timezone, today).map(({ task, date }) => ({ task, day: date })),
+    [tasks, garden.timezone, today],
   );
   const types = [
     ...new Set([

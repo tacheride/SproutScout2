@@ -1,17 +1,25 @@
-import { useRef, useState } from 'react';
+import { db, useSyncEnabled } from '@sproutscout/local-db';
+import { syncNow, useStatus } from '../sync/engine.js';
+import { useEffect, useRef, useState } from 'react';
 import { Archive as ArchiveIcon } from 'lucide-react';
 import { useHistory } from '../garden/history.js';
 import { readLocal } from '../weather/local.js';
-import { inspectBackup, makeBackup, restoreBackup, type Archive } from './archive.js';
+import {
+  backupEstimate,
+  inspectBackup,
+  makeBackup,
+  restoreBackup,
+  type Archive,
+} from './archive.js';
 
 const reminderKey = 'sproutscout.backup.lastDownload';
 const month = 30 * 24 * 60 * 60 * 1000;
 const dateLabel = (time: number) => new Date(time).toLocaleDateString();
 
-function download(bytes: Uint8Array<ArrayBuffer>, name: string) {
+function download(bytes: Blob, name: string) {
   const link = document.createElement('a');
   const timestamp = new Date().toISOString().replaceAll(':', '-');
-  const url = URL.createObjectURL(new Blob([bytes], { type: 'application/zip' }));
+  const url = URL.createObjectURL(bytes);
   link.href = url;
   link.download = `sproutscout-${name}-${timestamp}.zip`;
   document.body.append(link);
@@ -23,6 +31,12 @@ function download(bytes: Uint8Array<ArrayBuffer>, name: string) {
   }
 }
 
+function size(bytes: number) {
+  if (bytes < 1024) return bytes + ' B';
+  if (bytes < 1048576) return Math.ceil(bytes / 1024) + ' KiB';
+  return (bytes / 1048576).toFixed(1) + ' MiB';
+}
+
 export default function Backup() {
   const picker = useRef<HTMLInputElement>(null);
   const pending = useRef(false);
@@ -31,6 +45,34 @@ export default function Backup() {
   const [lastDownload, setLastDownload] = useState(() => readLocal<number>(reminderKey));
   const [status, setStatus] = useState('');
   const [error, setError] = useState('');
+
+  const synced = useSyncEnabled();
+  const lastSync = useStatus((s) => s.last);
+  const syncStatus = useStatus((s) => s.status);
+  const [offline, setOffline] = useState(false);
+  const [stats, setStats] = useState<Awaited<ReturnType<typeof backupEstimate>>>();
+  const [estimateError, setEstimateError] = useState(false);
+  useEffect(() => {
+    if (busy || syncStatus === 'syncing') return;
+    let active = true;
+    void Promise.all([backupEstimate(), db.device_state.get('offlinePhotos')])
+      .then(([estimate, keep]) => {
+        if (active) {
+          setStats(estimate);
+          setOffline(!!keep);
+          setEstimateError(false);
+        }
+      })
+      .catch(() => {
+        if (active) {
+          setStats(undefined);
+          setEstimateError(true);
+        }
+      });
+    return () => {
+      active = false;
+    };
+  }, [lastSync, busy, synced, syncStatus]);
 
   async function run(action: () => Promise<void>, fallback: string) {
     if (pending.current) return;
@@ -66,13 +108,68 @@ export default function Backup() {
         Backups may contain private notes, photos and location settings. Store them somewhere you
         trust.
       </small>
+      {stats && (
+        <div className="photo-storage">
+          <strong>Estimated backup · {size(stats.bytes)}</strong>
+          <p>
+            {stats.localCount} of {stats.count} full photos saved here ({size(stats.localBytes)}).
+            Previews use {size(stats.previewBytes)}.
+          </p>
+          {stats.downloadBytes > 0 && (
+            <p>
+              {synced
+                ? 'The backup will download ' +
+                  size(stats.downloadBytes) +
+                  ' of full photos. Stay connected.'
+                : 'Sign in to garden sync to include your full photos.'}
+            </p>
+          )}
+          {stats.tooLarge && (
+            <p role="alert">
+              This garden exceeds the ZIP limits of 512 MiB, 9,999 photos or 16 MiB per file. Keep a
+              server backup and protect any unsynced work.
+            </p>
+          )}
+        </div>
+      )}
+      {estimateError && <p>Backup estimate unavailable. Check your garden and photo sync.</p>}
+      {synced && (
+        <>
+          <label className="row">
+            <input
+              type="checkbox"
+              style={{ width: 'auto' }}
+              checked={offline}
+              disabled={busy}
+              onChange={(event) => {
+                const enabled = event.target.checked;
+                setOffline(enabled);
+                void run(async () => {
+                  try {
+                    if (enabled) await db.device_state.put({ key: 'offlinePhotos', value: 'yes' });
+                    else await db.device_state.delete('offlinePhotos');
+                  } catch (error) {
+                    setOffline(!enabled);
+                    throw error;
+                  }
+                  if (enabled) void syncNow();
+                }, 'Could not change offline photo storage.');
+              }}
+            />
+            Keep full photos offline on this device
+          </label>
+          <small>
+            Sync downloads full photos while this is on. Turning it off keeps existing copies.
+          </small>
+        </>
+      )}
       {lastDownload && <small>Last download started {dateLabel(lastDownload)}.</small>}
       {(!lastDownload || Date.now() - lastDownload >= month) && (
         <p>Download a backup to protect your garden if browser data is cleared.</p>
       )}
       <button
         type="button"
-        disabled={busy}
+        disabled={busy || stats?.tooLarge}
         onClick={() =>
           void run(async () => {
             download(await makeBackup(), 'garden');
@@ -164,7 +261,7 @@ export default function Backup() {
             onClick={() =>
               void run(async () => {
                 await restoreBackup(preview, (bytes) => download(bytes, 'before-restore'));
-                useHistory.setState({ past: [], future: [], notice: '', error: '' });
+                useHistory.setState({ past: [], future: [], notice: '', error: '', blocked: null });
                 dismissPreview();
                 setStatus('Garden restored. The safety backup download started.');
               }, 'Could not replace the garden. Check browser storage and try again.')

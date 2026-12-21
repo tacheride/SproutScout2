@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { X } from 'lucide-react';
-import { newId, type Edit } from '@sproutscout/local-db';
+import { stableRecordId } from '@sproutscout/core/recurrence';
+import { type Edit } from '@sproutscout/local-db';
 import { isoDateSchema, type Task } from '@sproutscout/shared';
 import './task-list.css';
 import {
@@ -29,9 +30,10 @@ export function completionEdits(
     if (task.type !== 'harvest') continue;
     edits.push({
       table: 'journal_entries',
-      id: newId(),
+      id: stableRecordId('harvest:' + task.id),
       localPhotos: photos.get(task.id) ?? new Map(),
       patch: {
+        harvestTaskId: task.id,
         gardenId: task.gardenId,
         areaId: areaFor(task),
         plantingId: task.plantingId,

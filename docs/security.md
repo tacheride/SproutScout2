@@ -1,6 +1,6 @@
 # SproutScout security checklist
 
-This checklist covers the local Phase 4 server and browser implementation. It does not certify a specific deployment.
+This checklist covers the local server and browser implementation. It does not certify a specific deployment.
 
 ## Server controls
 
@@ -9,9 +9,10 @@ This checklist covers the local Phase 4 server and browser implementation. It do
 - [x] The server stores session token hashes. Session cookies are HttpOnly and SameSite=Lax. HTTPS requests set Secure. A 90-day session renews at most once a day. Logout revokes that session.
 - [x] Private writes require the matching browser Origin. Protected routes require a live session. Registration and login establish sessions. The public forecast proxy accepts coordinates and does not modify household records.
 - [x] Household scope comes from the session for records, operation history, streams, photos, member lists and assignments. Stream events announce cursors only. Each calendar link is a separate read credential for the household calendar. Rotation revokes the previous URL.
-- [x] API bodies are limited to 1 MiB, with a 15 MiB allowance on JPEG uploads. Operations and field values are schema checked. A failed batch rolls back.
+- [x] API bodies are limited to 1 MiB, with a 15 MiB allowance on JPEG uploads. New uploads must decode as JPEG within 50 million pixels. The server uses Sharp to re-encode them without EXIF data. Thumbnails require the same household access as full photos. Operations and field values are schema checked. A failed batch rolls back.
 - [x] Content Security Policy limits scripts, connections and workers to the app origin. Local photo previews use blob and data images. Inline styles support the map and responsive layout. Embedding, plugins and base URL overrides are blocked. Responses disable content sniffing and referrer disclosure.
 - [x] Request logs record the route template, method, status and duration. Error logs omit request bodies, raw URLs, query strings, headers and exception details. Automated checks exercise origin rejection, headers, size limits and sensitive data exclusion.
+- [x] Push subscriptions are session-scoped. The server validates endpoint patterns and keys before registration. Protect SQLite backups containing the private VAPID key, subscription credentials and opted-in forecast locations. Notification previews can expose task and crop names on a locked device.
 
 ## Operating a private server
 

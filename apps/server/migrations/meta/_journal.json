@@ -43,6 +43,20 @@
       "when": 1797788362644,
       "tag": "0005_garden_sync",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "6",
+      "when": 1797820769945,
+      "tag": "0006_photo_thumbnails",
+      "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "6",
+      "when": 1797869560100,
+      "tag": "0007_sync_row_cursor",
+      "breakpoints": true
     }
   ]
 }

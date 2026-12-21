@@ -1,21 +1,32 @@
 import {
+  stagePage,
+  stagePhotos,
+  commitPull,
+  discardPull,
+  type PullPage,
+} from '@sproutscout/local-db/pull';
+import {
   binding,
   refreshHousehold,
+  rememberHistory,
   link,
   unlink,
-  applyRemote,
+  newId,
   acknowledge,
+  queuedPhotoIds,
   db,
   getDeviceId,
   type Account,
   type Binding,
   type Profile,
 } from '@sproutscout/local-db';
-import { ulidSchema, type Op } from '@sproutscout/shared';
+import type { Op } from '@sproutscout/shared';
 import { create } from 'zustand';
+import { fetchPhoto, fullPhoto, missingPhotos } from '../journal/photos.js';
+import { currentPushSubscription } from '../notifications/device.js';
 
 type State = {
-  status: 'idle' | 'syncing' | 'synced' | 'offline' | 'attention';
+  status: 'recovery' | 'idle' | 'syncing' | 'synced' | 'offline' | 'attention';
   message: string;
   last?: Date;
   live?: boolean;
@@ -25,7 +36,24 @@ const set = useStatus.setState;
 let running: Promise<void> | undefined;
 let paused = false;
 let failures = 0;
+let retrySoon = false;
 
+class HistoryChanged extends Error {
+  constructor() {
+    super('The server history changed. Sync is paused to protect this garden.');
+  }
+}
+function checkpoint(session: Binding) {
+  return {
+    'X-Sprout-Cursor': String(session.cursor),
+    ...(session.history ? { 'X-Sprout-History': session.history } : {}),
+  };
+}
+function marker(response: Response, session: Binding) {
+  const value = response.headers.get('X-Sprout-History');
+  if (!value && session.history) throw new HistoryChanged();
+  return value ?? undefined;
+}
 async function request(path: string, init?: RequestInit) {
   const result = await fetch('/api/' + path, {
     cache: 'no-store',
@@ -33,6 +61,7 @@ async function request(path: string, init?: RequestInit) {
     signal: AbortSignal.timeout(30000),
     ...init,
   });
+  if (result.status === 412) throw new HistoryChanged();
   if (!result.ok) {
     const message: Record<number, string> = {
       401: 'Sign in again. Check your email and password.',
@@ -59,10 +88,6 @@ const post = (path: string, data: unknown) =>
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(data),
   });
-const photoIds = (op: Op) =>
-  op.table === 'journal_entries' && Array.isArray(op.patch.photoIds)
-    ? op.patch.photoIds.map((id) => ulidSchema.parse(id))
-    : [];
 async function checkActive(session: Binding) {
   if (paused || (await binding())?.token !== session.token) throw Error('Sync stopped.');
 }
@@ -81,33 +106,34 @@ async function push(session: Binding) {
       ops.push(op);
       size += bytes;
     }
-    const uploads = new Set(ops.filter((op) => !op.patch.deletedAt).flatMap(photoIds));
-    for (const op of ops) {
-      if (op.table === 'journal_entries' && op.patch.deletedAt === null && !op.patch.photoIds) {
-        for (const id of (await db.journal_entries.get(op.rowId))?.photoIds ?? []) uploads.add(id);
-      }
-    }
-    for (const id of uploads) {
+    for (const id of await queuedPhotoIds(ops)) {
       const body = (await db.localPhotos.get(id)) ?? (await db.pendingPhotos.get(id));
-      if (!body) throw Error('A journal photo is missing. Your changes are still on this device.');
+      // An unchanged synced photo may only have a preview here. The server
+      // verifies all references again when accepting the journal operation.
+      if (!body) continue;
       await checkActive(session);
       await request('photos/' + id, {
         method: 'PUT',
-        headers: { 'Content-Type': 'image/jpeg' },
+        headers: { 'Content-Type': 'image/jpeg', ...checkpoint(session) },
         body,
       });
     }
     await checkActive(session);
-    const reply: { accepted: string[]; rejected: { reason: string }[] } = await (
-      await post('sync/push', { deviceId, ops })
-    ).json();
+    const response = await request('sync/push', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', ...checkpoint(session) },
+      body: JSON.stringify({ deviceId, ops }),
+    });
+    const history = marker(response, session);
+    const reply: { accepted: string[]; rejected: { reason: string }[] } = await response.json();
     if (reply.rejected.length || !ops.every((op) => reply.accepted.includes(op.id)))
       throw Error(
         'Server rejected an edit. ' +
           (reply.rejected.find((item) => item.reason !== 'Batch rolled back.')?.reason ??
             'Your changes remain on this device.'),
       );
-    await acknowledge(session, ops);
+    await acknowledge(session, ops, history);
+    if (history) session.history = history;
   }
   await db.transaction('rw', [db.outbox, db.pendingPhotos, db.device_state], async () => {
     await checkActive(session);
@@ -117,51 +143,39 @@ async function push(session: Binding) {
 
 async function pull(session: Binding) {
   let cursor = session.cursor;
-  const events: Op[] = [];
-  // Apply the entire backlog together. A page boundary can split a linked
-  // planting/task change or a journal photo that was later removed.
-  for (;;) {
-    await checkActive(session);
-    const page: { ops: Op[]; nextCursor: number; hasMore: boolean } = await (
-      await request('sync/pull?limit=500&cursor=' + cursor)
-    ).json();
-    if (!page.ops.length) break;
-    if (!Number.isSafeInteger(page.nextCursor) || page.nextCursor <= cursor)
-      throw Error('Invalid sync response.');
-    cursor = page.nextCursor;
-    events.push(...page.ops);
-    if (!page.hasMore) break;
-  }
-  if (!events.length) return;
-  const photos = new Map<string, ArrayBuffer>();
-  const refs = new Map<string, { clock: string; ids: string[] }>();
-  const deletes = new Map<string, { clock: string; deleted: boolean }>();
-  for (const op of events) {
-    if (op.table !== 'journal_entries') continue;
-    if ('photoIds' in op.patch && op.hlc > (refs.get(op.rowId)?.clock ?? ''))
-      refs.set(op.rowId, { clock: op.hlc, ids: photoIds(op) });
-    if ('deletedAt' in op.patch && op.hlc > (deletes.get(op.rowId)?.clock ?? ''))
-      deletes.set(op.rowId, { clock: op.hlc, deleted: !!op.patch.deletedAt });
-  }
-  for (const [rowId, state] of deletes) {
-    if (!state.deleted && !refs.has(rowId))
-      refs.set(rowId, {
-        clock: state.clock,
-        ids: (await db.journal_entries.get(rowId))?.photoIds ?? [],
-      });
-  }
-  for (const [rowId, { ids }] of refs) {
-    if (deletes.get(rowId)?.deleted) continue;
-    for (const id of ids) {
-      if (await db.localPhotos.get(id)) continue;
+  let run: string | undefined;
+  try {
+    for (;;) {
       await checkActive(session);
-      const response = await request('photos/' + id);
-      if (response.headers.get('content-type') !== 'image/jpeg')
-        throw Error('Invalid journal photo.');
-      photos.set(id, await response.arrayBuffer());
+      const response = await request('sync/pull?view=rows&limit=100&cursor=' + cursor, {
+        headers: { ...checkpoint(session), 'X-Sprout-Household': session.householdId },
+      });
+      const history = marker(response, session);
+      if (history) session.history = history;
+      const page: PullPage = await response.json();
+      if (
+        !run &&
+        page.nextCursor === cursor &&
+        page.hasMore === false &&
+        ('rows' in page ? page.rows : page.ops)?.length === 0
+      ) {
+        if (history) await rememberHistory(session, history);
+        return;
+      }
+      run ??= Date.now() + ':' + newId();
+      await stagePage(run, page, cursor);
+      cursor = page.nextCursor;
+      if (!page.hasMore) break;
     }
+    await stagePhotos(run, async (id) => {
+      await checkActive(session);
+      return fetchPhoto(session, id, true);
+    });
+    await checkActive(session);
+    await commitPull(session, run, cursor, session.history);
+  } finally {
+    if (run) await discardPull(run);
   }
-  await applyRemote(session, events, cursor, photos);
 }
 
 export function syncNow() {
@@ -177,16 +191,43 @@ export function syncNow() {
     const account: Account = await (await request('me')).json();
     if (account.householdId !== session.householdId)
       throw Error('This account is for another garden.');
+    // Verify the previous checkpoint before sending even the first queued photo.
+    if ((session.history || session.cursor) && (await db.outbox.count())) {
+      const check = await request('sync/pull?limit=1&cursor=' + session.cursor, {
+        headers: checkpoint(session),
+      });
+      const history = marker(check, session);
+      if (history) session.history = history;
+    }
     await refreshHousehold(session, account);
     await push(session);
     await pull(session);
+    if (await db.device_state.get('offlinePhotos')) {
+      for (const id of await missingPhotos()) {
+        await checkActive(session);
+        if (!(await db.device_state.get('offlinePhotos'))) break;
+        await fullPhoto(id, true);
+      }
+    }
     if (!(await db.gardens.count()))
       throw Error('Waiting for the first device to upload its garden.');
     failures = 0;
-    set({ status: 'synced', message: '', last: new Date() });
+    retrySoon = false;
+    const last = new Date();
+    await db.transaction('rw', db.device_state, async () => {
+      await checkActive(session);
+      await db.device_state.put({ key: 'lastSync', value: last.toISOString() });
+    });
+    set({ status: 'synced', message: '', last });
   })()
     .catch((error) => {
+      if (error instanceof HistoryChanged) {
+        set({ status: 'recovery', message: error.message });
+        return;
+      }
       failures++;
+      // A single poll can hit a restarting server without triggering an online event.
+      retrySoon = failures === 1 && error instanceof TypeError;
       set({
         status: navigator.onLine ? 'attention' : 'offline',
         message: error instanceof Error ? error.message : 'Could not sync. Edits remain local.',
@@ -250,9 +291,15 @@ export function runSync() {
     if (useStatus.getState().status === 'synced') openStream();
     else closeStream();
     clearTimeout(timer);
-    timer = window.setTimeout(() => void tick(), Math.min(300000, 10000 * 2 ** failures));
+    if (useStatus.getState().status === 'recovery') return;
+    timer = window.setTimeout(
+      () => void tick(),
+      retrySoon ? 2000 : Math.min(300000, 10000 * 2 ** failures),
+    );
   }
-  const refresh = () => void tick();
+  const refresh = () => {
+    if (useStatus.getState().status !== 'recovery') void tick();
+  };
   async function reconnect() {
     // A request that began before the outage may still be failing.
     await running;
@@ -311,6 +358,13 @@ export async function disconnect() {
   paused = true;
   try {
     await running;
+    if (
+      (await missingPhotos()).length &&
+      !window.confirm(
+        'Some full photos are only on the server. Sign in again to open them or make a complete backup. Sign out anyway?',
+      )
+    )
+      return;
     const response = await fetch('/api/auth/logout', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -319,6 +373,9 @@ export async function disconnect() {
     });
     if (!response.ok && response.status !== 401)
       throw Error('Could not sign out. Reconnect and retry.');
+    void currentPushSubscription()
+      .then((subscription) => subscription?.unsubscribe())
+      .catch(() => undefined);
     await unlink();
     set({ status: 'idle', message: '' }, true);
   } finally {

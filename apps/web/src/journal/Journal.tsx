@@ -2,7 +2,16 @@ import { useEffect, useRef, useState } from 'react';
 import { Link } from '@tanstack/react-router';
 import { BookOpen, ChartColumn, Pencil, Plus, Scale, X } from 'lucide-react';
 import { aggregateYield, calendarToday, formatWeight, type YieldGroup } from '@sproutscout/core';
-import { newId, useProfile, useSyncedRows } from '@sproutscout/local-db';
+import {
+  newId,
+  useProfile,
+  useSyncedRows,
+  useSyncEnabled,
+  useAreas,
+  usePlantings,
+  useJournalRows,
+  useJournalYears,
+} from '@sproutscout/local-db';
 import {
   isoDateSchema,
   type Area,
@@ -140,6 +149,7 @@ export function Editor({
             date,
             text,
             harvestWeightG,
+            ...(entry?.conflictingWeightsG?.length ? { conflictingWeightsG: null } : {}),
             photoIds,
             areaId: links.area,
             plantingId: links.planting,
@@ -198,6 +208,13 @@ export function Editor({
             placeholder="What did you notice in the garden?"
           />
         </label>
+        {entry?.conflictingWeightsG?.length ? (
+          <p role="alert">
+            Two devices reported different weights. Check the harvest and save the correct weight to
+            resolve this. Reports include{' '}
+            {entry.conflictingWeightsG.map((g) => weight(g, metric)).join(' and ')}.
+          </p>
+        ) : null}
         <WeightFields metric={metric} grams={entry?.harvestWeightG ?? null} name="weight" />
         <div className="row">
           {kept.map((id) => (
@@ -325,14 +342,23 @@ const dateFormat = new Intl.DateTimeFormat('en', { dateStyle: 'medium', timeZone
 export default function Journal() {
   const gardens = useSyncedRows('gardens');
   const garden = gardens?.find((g) => !g.deletedAt);
-  const areas = useSyncedRows('areas');
-  const plantings = useSyncedRows('plantings');
-  const rows = useSyncedRows('journal_entries');
+  const areas = useAreas(garden?.id);
+  const plantings = usePlantings(garden?.id, undefined, true);
+  const synced = useSyncEnabled();
+  const years = useJournalYears(garden?.id);
+  const [year, setYear] = useState('');
+  const [limit, setLimit] = useState(50);
   const profile = useProfile();
   const metric = profile?.units !== 'imperial';
   const [names, setNames] = useState(new Map<string, string>());
   const [filter, setFilter] = useState(all);
   const [stats, setStats] = useState(false);
+  const rows = useJournalRows(garden?.id, {
+    ...filter,
+    year,
+    limit: stats ? undefined : limit + 1,
+  });
+  const more = !stats && rows && rows.length > limit;
   const [editor, setEditor] = useState<JournalEntry | null | undefined>();
   useEffect(() => {
     void prepareCatalog()
@@ -358,15 +384,7 @@ export default function Journal() {
     plantings: plantings.filter((p) => gardenAreas.some((a) => a.id === p.areaId)),
     names,
   };
-  const entries = rows
-    .filter(
-      (e) =>
-        !e.deletedAt &&
-        e.gardenId === garden.id &&
-        (!filter.area || filter.area === e.areaId) &&
-        (!filter.planting || filter.planting === e.plantingId),
-    )
-    .sort((a, b) => b.date.localeCompare(a.date) || b.createdAt.localeCompare(a.createdAt));
+  const entries = more ? rows.slice(0, limit) : rows;
   return (
     <section className="studio journal">
       <div className="bar">
@@ -379,7 +397,11 @@ export default function Journal() {
           New entry
         </button>
       </div>
-      <p className="muted">Entries and photos are saved only in this browser on this device.</p>
+      <p className="muted">
+        {synced
+          ? 'Tap a photo to open it full size. Manage offline photos in More under Garden backup.'
+          : 'Entries stay in this browser. Previously synced photos may need a connection to open full size.'}
+      </p>
       <div className="row">
         <button aria-pressed={!stats} onClick={() => setStats(false)}>
           <BookOpen />
@@ -390,9 +412,35 @@ export default function Journal() {
           Harvests
         </button>
       </div>
-      <LocationFields choices={choices} value={filter} update={setFilter} filter />
+      <LocationFields
+        choices={choices}
+        value={filter}
+        update={(next) => {
+          setFilter(next);
+          setLimit(50);
+        }}
+        filter
+      />
+      {(year || (years?.length ?? 0) > 1) && (
+        <label>
+          Journal year
+          <select
+            value={year}
+            onChange={(e) => {
+              setYear(e.target.value);
+              setLimit(50);
+            }}
+          >
+            <option value="">All years</option>
+            {years?.map((y) => (
+              <option key={y}>{y}</option>
+            ))}
+          </select>
+        </label>
+      )}
       <div className="bar">
         <small>
+          {more ? 'Showing ' : ''}
           {entries.length} {entries.length === 1 ? 'entry' : 'entries'}
         </small>
         <HistoryTools />
@@ -420,6 +468,13 @@ export default function Journal() {
                   <Pencil />
                 </button>
               </div>
+              {entry.conflictingWeightsG?.length ? (
+                <p role="alert">
+                  Check harvest weight. Devices reported{' '}
+                  {entry.conflictingWeightsG.map((g) => weight(g, metric)).join(' and ')}. Edit this
+                  entry to confirm the weight counted in totals.
+                </p>
+              ) : null}
               {entry.harvestWeightG !== null && (
                 <strong className="row">
                   <Scale /> {weight(entry.harvestWeightG, metric)}
@@ -438,10 +493,17 @@ export default function Journal() {
         })
       ) : (
         <div className="garden-form">
-          {filter.area || filter.planting ? (
+          {filter.area || filter.planting || year ? (
             <>
               <h2>No matching entries</h2>
-              <button onClick={() => setFilter(all)}>Clear filters</button>
+              <button
+                onClick={() => {
+                  setFilter(all);
+                  setYear('');
+                }}
+              >
+                Clear filters
+              </button>
             </>
           ) : (
             <>
@@ -454,6 +516,11 @@ export default function Journal() {
           )}
         </div>
       )}
+      {more && (
+        <button type="button" onClick={() => setLimit((n) => n + 50)}>
+          Show older entries
+        </button>
+      )}
       {editor !== undefined && (
         <Editor
           entry={editor}
@@ -464,6 +531,8 @@ export default function Journal() {
           today={calendarToday(garden.timezone)}
           close={() => {
             setEditor(undefined);
+            setYear('');
+            setLimit(50);
             setFilter(all);
             setStats(false);
           }}

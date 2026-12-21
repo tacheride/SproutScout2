@@ -3,6 +3,7 @@ import { Link, useNavigate } from '@tanstack/react-router';
 import { ArrowRight, MapPin, Check } from 'lucide-react';
 import { monthDaySchema, type Garden } from '@sproutscout/shared';
 import { saveProfile, type Profile, type AreaDraft } from '@sproutscout/local-db';
+import { DisplayFields } from '../Appearance.js';
 import { AreaForm } from './AreaForm.js';
 export default function Setup({
   profile,
@@ -121,33 +122,7 @@ export default function Setup({
                 />
               </label>
               <small>Your local profile stays on this device.</small>
-              <label>
-                Display units
-                <select
-                  value={prefs.units}
-                  onChange={(e) =>
-                    setPrefs({
-                      ...prefs,
-                      units: e.target.value === 'metric' ? 'metric' : 'imperial',
-                    })
-                  }
-                >
-                  <option value="imperial">Feet and inches</option>
-                  <option value="metric">Centimeters</option>
-                </select>
-              </label>
-              <label>
-                Theme
-                <select
-                  value={prefs.theme}
-                  onChange={(e) =>
-                    setPrefs({ ...prefs, theme: e.target.value === 'light' ? 'light' : 'dark' })
-                  }
-                >
-                  <option value="dark">Dark</option>
-                  <option value="light">Light</option>
-                </select>
-              </label>
+              <DisplayFields prefs={prefs} setPrefs={setPrefs} />
             </>
           ) : (
             <>

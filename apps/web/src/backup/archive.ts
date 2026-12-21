@@ -1,3 +1,4 @@
+import { stableRecordId } from '@sproutscout/core/recurrence';
 import { db, type Profile, type SyncedRows } from '@sproutscout/local-db';
 import {
   isoDateSchema,
@@ -6,7 +7,16 @@ import {
   ulidSchema,
 } from '@sproutscout/shared';
 import type { Settings } from '../weather/local.js';
-import { createZip, maxArchiveBytes, readZip } from './zip.js';
+import { fullPhoto } from '../journal/photos.js';
+import {
+  backupWriter,
+  storedBytes,
+  maxEntries,
+  maxEntryBytes,
+  createZip,
+  maxArchiveBytes,
+  readZip,
+} from './zip.js';
 
 const format = 'sproutscout-garden';
 const version = 1;
@@ -36,7 +46,12 @@ export type Archive = {
   photos: Map<string, ArrayBuffer>;
 };
 
-const dataTables = () => [...tables.map((t) => db.syncedTable(t)), db.device_state, db.localPhotos];
+const dataTables = () => [
+  ...tables.map((t) => db.syncedTable(t)),
+  db.device_state,
+  db.localPhotos,
+  db.photoPreviews,
+];
 const weatherKey = (id: string) => 'sproutscout.weather.' + id;
 const photoPath = (id: string) => 'photos/' + id + '.jpg';
 const object = (value: unknown): Record<string, unknown> => {
@@ -120,6 +135,18 @@ function validateLinks(rows: Rows, householdId: string | null, photoIds: string[
   const plantings = new Map<string, SyncedRows['plantings']>(
     rows.plantings.map((row) => [row.id, row]),
   );
+  const tasks = new Map(rows.tasks.map((row) => [row.id, row]));
+  for (const entry of rows.journal_entries) {
+    if (!entry.harvestTaskId) continue;
+    const source = tasks.get(entry.harvestTaskId);
+    if (
+      !source ||
+      source.type !== 'harvest' ||
+      source.gardenId !== entry.gardenId ||
+      entry.id !== stableRecordId('harvest:' + entry.harvestTaskId)
+    )
+      invalidBackup();
+  }
   const photos = new Set(photoIds);
   for (const row of [...rows.gardens, ...rows.plant_overrides, ...rows.photos]) {
     if (row.householdId !== householdId) invalidBackup();
@@ -170,7 +197,7 @@ function validateJpeg<T extends ArrayBufferLike>(
     invalidBackup();
 }
 
-async function snapshot(): Promise<Archive> {
+async function snapshot(writer?: ReturnType<typeof backupWriter>) {
   const rows = parseRows(
     Object.fromEntries(
       await Promise.all(
@@ -183,36 +210,80 @@ async function snapshot(): Promise<Archive> {
     db.device_state.get('localHouseholdId'),
     db.localPhotos.toCollection().primaryKeys(),
   ]);
-  const photoIds = photoKeys.map((id) => ulidSchema.parse(id));
+  const local = new Set(photoKeys);
+  const remote = [
+    ...new Set(rows.journal_entries.flatMap((row) => (row.deletedAt ? [] : row.photoIds))),
+  ].filter((id) => !local.has(id));
+  const photoIds = [...photoKeys, ...remote].map((id) => ulidSchema.parse(id));
   const householdId = household ? ulidSchema.parse(household.value) : null;
   validateLinks(rows, householdId, photoIds);
-  const localPhotos = await db.localPhotos.bulkGet(photoIds);
+
   const weather = Object.fromEntries(
     rows.gardens.flatMap(({ id }) => {
       const settings = localStorage.getItem(weatherKey(id));
       return settings === null ? [] : [[id, parseWeather(JSON.parse(settings))]];
     }),
   );
-  const photos = new Map<string, ArrayBuffer>();
-  for (const [index, id] of photoIds.entries()) {
-    const file = localPhotos[index];
-    if (!file) invalidBackup();
-    validateJpeg(new Uint8Array(file));
-    photos.set(id, file);
-  }
-  return {
-    manifest: {
-      format,
-      version,
-      createdAt: new Date().toISOString(),
-      profile: profile ? parseProfile(JSON.parse(profile.value)) : null,
-      householdId,
-      rows,
-      weather,
-      photoIds,
-    },
-    photos,
+  const manifest: Archive['manifest'] = {
+    format,
+    version,
+    createdAt: new Date().toISOString(),
+    profile: profile ? parseProfile(JSON.parse(profile.value)) : null,
+    householdId,
+    rows,
+    weather,
+    photoIds,
   };
+  const json = new TextEncoder().encode(JSON.stringify(manifest));
+  let bytes = 22 + storedBytes('garden.json', json.length),
+    localBytes = 0,
+    previewBytes = 0,
+    downloadBytes = 0;
+  let tooLarge = photoIds.length + 1 > maxEntries || json.length > maxEntryBytes;
+  const sizes = new Map<string, number>();
+  await db.photoPreviews.each((preview, key) => {
+    sizes.set(String(key.primaryKey), preview.fullBytes);
+    previewBytes += preview.jpeg.byteLength;
+  });
+  for (const id of photoIds) {
+    let size = sizes.get(id);
+    if (local.has(id)) {
+      if (writer || !size) {
+        const file = await db.localPhotos.get(id);
+        if (!file) invalidBackup();
+        size = file.byteLength;
+        if (writer) {
+          const jpeg = new Uint8Array(file);
+          validateJpeg(jpeg);
+          writer.add(photoPath(id), jpeg);
+        }
+      }
+      localBytes += size;
+    } else {
+      if (!size) throw Error('A journal photo is missing. Reconnect and sync before backing up.');
+      downloadBytes += size;
+    }
+    bytes += storedBytes(photoPath(id), size);
+    if (size > maxEntryBytes) tooLarge = true;
+  }
+  writer?.add('garden.json', json);
+  return {
+    manifest,
+    remote,
+    stats: {
+      bytes,
+      localBytes,
+      previewBytes,
+      downloadBytes,
+      localCount: photoKeys.length,
+      count: photoIds.length,
+      tooLarge: tooLarge || bytes > maxArchiveBytes,
+    },
+  };
+}
+
+export async function backupEstimate() {
+  return db.transaction('r', dataTables(), async () => (await snapshot()).stats);
 }
 
 export function encodeArchive({ manifest, photos }: Archive) {
@@ -274,37 +345,65 @@ export async function inspectBackup(file: File) {
 }
 
 export async function makeBackup() {
-  return encodeArchive(await db.transaction('r', dataTables(), snapshot));
+  const writer = backupWriter();
+  const { remote, stats } = await db.transaction('r', dataTables(), () => snapshot(writer));
+  if (stats.tooLarge) throw Error('This garden exceeds the size limit for a backup.');
+  for (const id of remote) {
+    const jpeg = new Uint8Array(await fullPhoto(id, false));
+    validateJpeg(jpeg);
+    writer.add(photoPath(id), jpeg);
+  }
+  return writer.finish();
 }
 
 export const connectedMessage = 'Disconnect garden sync on this device before restoring a backup.';
 
-export async function restoreBackup(
-  archive: Archive,
-  saveSafetyCopy: (bytes: Uint8Array<ArrayBuffer>) => void,
-) {
+export async function restoreBackup(archive: Archive, saveSafetyCopy: (bytes: Blob) => void) {
   const { manifest, photos } = archive;
   const weatherChanges = new Map<string, string | null>();
   try {
     await db.transaction(
       'rw',
-      [...dataTables(), db.outbox, db.syncClocks, db.pendingPhotos, db.households, db.users],
+      [
+        ...dataTables(),
+        db.outbox,
+        db.syncClocks,
+        db.pullRows,
+        db.pullPhotos,
+        db.pendingPhotos,
+        db.households,
+        db.users,
+      ],
       async () => {
         if (await db.device_state.get('sync')) throw new Error(connectedMessage);
-        const before = await snapshot();
-        saveSafetyCopy(encodeArchive(before));
+        const writer = backupWriter();
+        const before = await snapshot(writer);
+        if (before.remote.length)
+          throw Error(
+            'Sign in and keep full photos offline before restoring. The safety copy needs all photos.',
+          );
+        saveSafetyCopy(writer.finish());
         for (const table of tables) {
           await db.syncedTable(table).clear();
           await db.syncedTable(table).bulkAdd(manifest.rows[table]);
         }
         await db.localPhotos.clear();
+        await db.photoPreviews.clear();
         await db.localPhotos.bulkAdd([...photos.values()], [...photos.keys()]);
+        await db.pullRows.clear();
+        await db.pullPhotos.clear();
         await db.pendingPhotos.clear();
         await db.outbox.clear();
         await db.syncClocks.clear();
         await db.households.clear();
         await db.users.clear();
-        await db.device_state.bulkDelete(['profile', 'localHouseholdId', 'sync', 'syncBinding']);
+        await db.device_state.bulkDelete([
+          'profile',
+          'localHouseholdId',
+          'sync',
+          'syncBinding',
+          'offlinePhotos',
+        ]);
         if (manifest.profile)
           await db.device_state.put({ key: 'profile', value: JSON.stringify(manifest.profile) });
         if (manifest.householdId)

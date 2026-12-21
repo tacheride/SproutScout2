@@ -1,6 +1,6 @@
 import { applyEdits, db, type Edit } from '@sproutscout/local-db';
-import { isoDateSchema, type Garden } from '@sproutscout/shared';
-import { datedTaskId, type ForecastHour, type NightLow } from '@sproutscout/core';
+import { type Garden } from '@sproutscout/shared';
+import { frostTask, type ForecastHour, type NightLow } from '@sproutscout/core';
 
 export type Settings = {
   source: 'manual' | 'live' | 'off';
@@ -24,32 +24,11 @@ export async function ensureTasks(garden: Garden, nights: { night: string; names
     const tasks = await db.tasks.where('gardenId').equals(garden.id).toArray();
     const edits: Edit[] = [];
     for (const { night, names } of nights) {
-      const ruleKey = 'frost:' + night;
-      // Include tombstones and completed tasks so refresh never recreates dismissed work.
-      if (tasks.some((t) => t.source === 'weather' && t.ruleKey === ruleKey)) continue;
-      edits.push({
-        table: 'tasks',
-        id: datedTaskId('frost:' + garden.id, isoDateSchema.parse(night)),
-        patch: {
-          gardenId: garden.id,
-          areaId: null,
-          plantingId: null,
-          type: 'frost_protect',
-          title: 'Protect plants from frost',
-          notes:
-            'Check the forecast before nightfall. At risk when warned: ' + names.join(', ') + '.',
-          dueDate: isoDateSchema.parse(night),
-          completedAt: null,
-          completedByUserId: null,
-          snoozedUntil: null,
-          source: 'weather',
-          ruleKey,
-          userEdited: false,
-          recurrence: null,
-          assigneeUserId: null,
-          deletedAt: null,
-        },
-      });
+      const { id, ...patch } = frostTask(garden.id, night, names);
+      // Include legacy IDs, edits and tombstones.
+      if (tasks.some((t) => t.id === id || (t.source === 'weather' && t.ruleKey === patch.ruleKey)))
+        continue;
+      edits.push({ table: 'tasks', id, patch });
     }
     return edits;
   });

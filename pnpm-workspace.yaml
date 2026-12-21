@@ -5,5 +5,7 @@ allowBuilds:
   # 13.2.0 ships native binaries for Windows, macOS and Linux including musl.
   better-sqlite3: false
   esbuild: true
+  # Use Sharp’s prebuilt native bindings for the target platform.
+  sharp: false
 catalog:
   vite: 8.4.0

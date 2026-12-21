@@ -1,3 +1,4 @@
+import { createServerBackup } from '../../apps/server/dist/backup.js';
 import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
@@ -16,8 +17,8 @@ export async function startTestServer(port: number) {
     WEB_DIST_DIR: resolve('apps/web/dist'),
     LOG_LEVEL: 'silent',
   });
-  async function listen(listenPort: number) {
-    const { database, client } = openDatabase(config);
+  async function listen(listenPort: number, configForDatabase = config) {
+    const { database, client } = openDatabase(configForDatabase);
     const streams = new AbortController();
     const app = createApp(config, createLogger(config), database, streams.signal);
     const server = serve({ fetch: app.fetch, hostname: '127.0.0.1', port: listenPort });
@@ -53,6 +54,11 @@ export async function startTestServer(port: number) {
   });
   return {
     url: 'http://127.0.0.1:' + active.port,
+    useBackup: async () => {
+      const backup = await createServerBackup(config);
+      await active.stop();
+      active = await listen(active.port, { ...config, DATA_DIR: backup });
+    },
     restart: async () => {
       await active.stop();
       active = await listen(active.port);

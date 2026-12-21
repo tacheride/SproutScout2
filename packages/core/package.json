@@ -20,6 +20,10 @@
     "./ical": {
       "types": "./dist/src/ical.d.ts",
       "default": "./dist/src/ical.js"
+    },
+    "./frost": {
+      "types": "./dist/src/frost.d.ts",
+      "default": "./dist/src/frost.js"
     }
   },
   "scripts": {

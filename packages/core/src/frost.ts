@@ -1,4 +1,13 @@
-import type { Planting } from '@sproutscout/shared';
+import {
+  isoDateSchema,
+  type Area,
+  type Planting,
+  type PlantOverride,
+  type Task,
+} from '@sproutscout/shared';
+import { resolvePlants } from './care.js';
+import { datedTaskId } from './recurrence.js';
+import { activeOutdoors } from './occupancy.js';
 import { calendarToday, shiftCalendarDay } from './calendar.js';
 
 export type ForecastHour = { time: string; temperatureC: number | null; rainMm?: number };
@@ -62,19 +71,76 @@ export function evaluateFrost({
     .filter(({ lowC }) => lowC <= thresholdC)
     .map(({ night, lowC }) => {
       const risks = plantings.flatMap((p) => {
-        if (p.deletedAt || p.status === 'done' || p.status === 'removed') return [];
-        const start = p.transplantDate ?? p.sowDate;
-        const end = p.removeDate ?? (p.perennial ? null : p.harvestEnd);
-        if (
-          (start && start > night) ||
-          (end && end < night) ||
-          (!start && (p.status === 'planned' || p.status === 'started'))
-        )
-          return [];
+        if (!activeOutdoors(p, night, p.perennial)) return [];
         const assumed = p.frostTolerant === null && p.category === 'warm_season';
         if (p.frostTolerant !== false && !assumed) return [];
         return [{ id: p.id, areaId: p.areaId, name: p.name, assumed }];
       });
       return { night, lowC, risks };
     });
+}
+
+export type CatalogCrop = {
+  slug: string;
+  commonName: string;
+  category: string;
+  lifeCycle: string;
+  frostTolerant?: boolean | null;
+};
+
+export function frostCrops(
+  gardenId: string,
+  areas: readonly Area[],
+  rows: readonly Planting[],
+  catalog: readonly CatalogCrop[],
+  overrides: readonly PlantOverride[] = [],
+) {
+  const names = new Map(
+    areas.filter((a) => !a.deletedAt && a.gardenId === gardenId).map((a) => [a.id, a.name]),
+  );
+  const plants = new Map(resolvePlants(catalog, overrides).map((p) => [p.slug, p]));
+  return rows.flatMap((p) => {
+    const plant = plants.get(p.plantId);
+    if (!plant || !names.has(p.areaId)) return [];
+    return [
+      {
+        ...p,
+        name: (p.label || plant.commonName) + ' · ' + names.get(p.areaId),
+        perennial: plant.lifeCycle === 'perennial',
+        category: plant.category,
+        frostTolerant: typeof plant.frostTolerant === 'boolean' ? plant.frostTolerant : null,
+      },
+    ];
+  });
+}
+
+export function frostRiskNames(risks: ReturnType<typeof evaluateFrost>[number]['risks']) {
+  return [...new Set(risks.map((r) => r.name + (r.assumed ? ' (assumed)' : '')))];
+}
+
+export function frostTask(
+  gardenId: Task['gardenId'],
+  night: string,
+  names: string[],
+): Omit<Task, 'createdAt' | 'updatedAt'> {
+  const date = isoDateSchema.parse(night);
+  return {
+    id: datedTaskId('frost:' + gardenId, date),
+    deletedAt: null,
+    gardenId,
+    areaId: null,
+    plantingId: null,
+    type: 'frost_protect',
+    title: 'Protect plants from frost',
+    notes: 'Check the forecast before nightfall. At risk when warned: ' + names.join(', ') + '.',
+    dueDate: date,
+    completedAt: null,
+    completedByUserId: null,
+    snoozedUntil: null,
+    source: 'weather',
+    ruleKey: 'frost:' + night,
+    userEdited: false,
+    recurrence: null,
+    assigneeUserId: null,
+  };
 }
