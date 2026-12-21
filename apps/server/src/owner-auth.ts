@@ -1,9 +1,16 @@
-import { createHash, randomBytes, randomUUID, scrypt, timingSafeEqual } from 'node:crypto';
+import {
+  createHash,
+  randomBytes,
+  randomInt,
+  randomUUID,
+  scrypt,
+  timingSafeEqual,
+} from 'node:crypto';
 import { getConnInfo } from '@hono/node-server/conninfo';
 import { ulidSchema } from '@sproutscout/shared';
 import { and, eq, isNull, lte } from 'drizzle-orm';
 import type { Context, Hono } from 'hono';
-import { bodyLimit } from 'hono/body-limit';
+
 import { deleteCookie, getCookie, setCookie } from 'hono/cookie';
 import { z } from 'zod';
 import type { ServerConfig } from './config.js';
@@ -30,6 +37,51 @@ const registrationSchema = credentials.extend({
   householdId: ulidSchema,
   profile: profileSchema,
 });
+const joinSchema = credentials
+  .extend({
+    password: registrationSchema.shape.password,
+    inviteCode: z
+      .string()
+      .trim()
+      .toUpperCase()
+      .regex(/^[A-HJKMNP-Z2-9]{8}$/),
+    displayName: profileSchema.shape.name,
+  })
+  .strict();
+const alphabet = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+function freshInvite(db: Database) {
+  for (;;) {
+    const code = Array.from({ length: 8 }, () => alphabet[randomInt(alphabet.length)]).join('');
+    if (
+      !db
+        .select({ id: households.id })
+        .from(households)
+        .where(eq(households.inviteCode, code))
+        .get()
+    )
+      return code;
+  }
+}
+
+// Older sessions reference UUIDs. Represent the same 128 bits in task IDs.
+export function memberId(id: string) {
+  if (ulidSchema.safeParse(id).success) return id;
+  let value = BigInt('0x' + id.replaceAll('-', ''));
+  let result = '';
+  for (let i = 0; i < 26; i++) {
+    result = '0123456789ABCDEFGHJKMNPQRSTVWXYZ'[Number(value & 31n)]! + result;
+    value >>= 5n;
+  }
+  return result;
+}
+export function membersOf(database: Database, householdId: string) {
+  return database
+    .select({ id: users.id, displayName: users.displayName, role: users.role })
+    .from(users)
+    .where(and(eq(users.householdId, householdId), isNull(users.deletedAt)))
+    .all()
+    .map((user) => ({ ...user, id: memberId(user.id) }));
+}
 const defaultSalt = randomBytes(16);
 const jsonType = (context: Context) =>
   context.req.header('content-type')?.split(';')[0]?.trim() === 'application/json';
@@ -92,11 +144,12 @@ function attemptLimiter() {
 export function protectPrivateRoute(context: Context, config: ServerConfig): Response | undefined {
   context.header('Cache-Control', 'no-store');
   const origin = context.req.header('origin');
+  const write = !['GET', 'HEAD', 'OPTIONS'].includes(context.req.method);
   const expected = new URL(context.req.url);
   if (isSecureRequest(context.req.raw, config.TRUST_PROXY)) expected.protocol = 'https:';
   if (
     context.req.header('sec-fetch-site') === 'cross-site' ||
-    (origin !== undefined && origin !== expected.origin)
+    ((write || origin !== undefined) && origin !== expected.origin)
   ) {
     return context.json({ error: 'Request origin is not allowed.' }, 403);
   }
@@ -118,13 +171,21 @@ export function addOwnerAuth(app: Hono, database: Database, config: ServerConfig
       maxAge: sessionDays * 86_400,
     });
 
-  function account(householdId: string) {
+  function account(householdId: string, userId: string) {
     const profile = database
       .select({ profile: settings.value })
       .from(settings)
       .where(eq(settings.key, profileKey(householdId)))
       .get();
-    return { householdId, profile: profileSchema.parse(profile?.profile) };
+    const members = membersOf(database, householdId);
+    const id = memberId(userId);
+    const member = members.find((m) => m.id === id)!;
+    return {
+      householdId,
+      profile: { ...profileSchema.parse(profile?.profile), name: member.displayName },
+      userId: id,
+      members,
+    };
   }
 
   function startSession(context: Context, userId: string) {
@@ -148,12 +209,13 @@ export function addOwnerAuth(app: Hono, database: Database, config: ServerConfig
     applySessionCookie(context, token);
   }
 
-  function authenticate(context: Context) {
+  function authenticate(context: Context, renew = true) {
     const token = getCookie(context, sessionCookie);
     if (!token || !/^[A-Za-z\d_-]{43}$/.test(token)) return undefined;
     const authenticated = database
       .select({
         session: sessions,
+        role: users.role,
         userId: users.id,
         householdId: users.householdId,
       })
@@ -163,7 +225,6 @@ export function addOwnerAuth(app: Hono, database: Database, config: ServerConfig
       .where(
         and(
           eq(sessions.tokenHash, tokenHash(token)),
-          eq(users.role, 'owner'),
           isNull(users.deletedAt),
           isNull(households.deletedAt),
         ),
@@ -171,7 +232,7 @@ export function addOwnerAuth(app: Hono, database: Database, config: ServerConfig
       .get();
     const now = Date.now();
     if (!authenticated || Date.parse(authenticated.session.expiresAt) <= now) return undefined;
-    if (Date.parse(authenticated.session.lastSeenAt) <= now - dayMs) {
+    if (renew && Date.parse(authenticated.session.lastSeenAt) <= now - dayMs) {
       database
         .update(sessions)
         .set({
@@ -185,16 +246,16 @@ export function addOwnerAuth(app: Hono, database: Database, config: ServerConfig
     return authenticated;
   }
 
-  for (const path of ['/api/auth/*', '/api/me', '/api/sync/*', '/api/photos/*']) {
+  for (const path of [
+    '/api/auth/*',
+    '/api/household/*',
+    '/api/calendar/*',
+    '/api/me',
+    '/api/sync/*',
+    '/api/photos/*',
+  ]) {
     app.use(path, async (context, next) => protectPrivateRoute(context, config) ?? (await next()));
   }
-  app.use(
-    '/api/auth/*',
-    bodyLimit({
-      maxSize: 1024 * 1024,
-      onError: (context) => context.json({ error: 'Request is too large.' }, 413),
-    }),
-  );
   function rejectWrongType(context: Context) {
     return context.json({ error: 'Expected JSON.' }, 415);
   }
@@ -204,57 +265,106 @@ export function addOwnerAuth(app: Hono, database: Database, config: ServerConfig
     if (address && !isLocalAddress(address))
       return context.json({ error: 'Create the owner account from the local network.' }, 403);
     if (!jsonType(context)) return rejectWrongType(context);
-    const body = registrationSchema.safeParse(await context.req.json().catch(() => null));
+    const body = z
+      .union([joinSchema, registrationSchema.strict()])
+      .safeParse(await context.req.json().catch(() => null));
     if (!body.success) return context.json({ error: 'Invalid account details.' }, 400);
-    if (database.select({ id: users.id }).from(users).limit(1).get())
+    if (
+      !('inviteCode' in body.data) &&
+      database.select({ id: users.id }).from(users).limit(1).get()
+    )
       return context.json({ error: 'An account already exists.' }, 409);
     if (!allowAttempt([`register:${address ?? 'unknown'}`]))
       return context.json({ error: 'Too many attempts. Try again in 15 minutes.' }, 429);
-    const { email, password, householdId, profile } = body.data;
+    const { email, password } = body.data;
+    const join = 'inviteCode' in body.data ? body.data : null;
+    const owner = 'householdId' in body.data ? body.data : null;
     const salt = randomBytes(16);
     const key = await passwordKey(password, salt);
     const passwordHash = `${salt.toString('hex')}:${key.toString('hex')}`;
     const now = new Date().toISOString();
-    const userId = randomUUID();
-    const created = database.transaction(
-      (transaction) => {
-        if (transaction.select({ id: users.id }).from(users).limit(1).get()) return false;
-        transaction
-          .insert(households)
-          .values({
-            id: householdId,
-            name: profile.name,
-            inviteCode: randomBytes(24).toString('base64url'),
-            createdAt: now,
-            updatedAt: now,
-          })
-          .onConflictDoNothing()
-          .run();
-        transaction
-          .insert(users)
+    const userId = memberId(randomUUID());
+    const householdId = database.transaction(
+      (tx) => {
+        if (tx.select({ id: users.id }).from(users).where(eq(users.email, email)).get())
+          return null;
+        let id: string;
+        if (join) {
+          const home = tx
+            .select({ id: households.id })
+            .from(households)
+            .where(and(eq(households.inviteCode, join.inviteCode), isNull(households.deletedAt)))
+            .get();
+          if (!home) return null;
+          id = home.id;
+        } else if (owner) {
+          if (tx.select({ id: users.id }).from(users).limit(1).get()) return null;
+          id = owner.householdId;
+          const inserted = tx
+            .insert(households)
+            .values({
+              id,
+              name: owner.profile.name,
+              inviteCode: freshInvite(database),
+              createdAt: now,
+              updatedAt: now,
+            })
+            .onConflictDoNothing()
+            .run();
+          if (!inserted.changes) return null;
+          tx.insert(settings)
+            .values({ key: profileKey(id), value: owner.profile, updatedAt: now })
+            .run();
+        } else return null;
+        tx.insert(users)
           .values({
             id: userId,
-            householdId,
+            householdId: id,
             email,
-            displayName: profile.name,
+            displayName: join?.displayName ?? owner!.profile.name,
             passwordHash,
-            role: 'owner',
+            role: join ? 'member' : 'owner',
             calendarToken: randomBytes(32).toString('base64url'),
             createdAt: now,
             updatedAt: now,
           })
           .run();
-        transaction
-          .insert(settings)
-          .values({ key: profileKey(householdId), value: profile, updatedAt: now })
-          .run();
-        return true;
+        return id;
       },
       { behavior: 'immediate' },
     );
-    if (!created) return context.json({ error: 'An account already exists.' }, 409);
+    if (!householdId)
+      return context.json(
+        { error: 'Check your invitation and account details.' },
+        join ? 403 : 409,
+      );
     startSession(context, userId);
-    return context.json({ householdId, profile });
+    return context.json(account(householdId, userId));
+  });
+
+  app.get('/api/household/members', (context) => {
+    const auth = authenticate(context);
+    if (!auth) return context.json({ error: 'Sign in required.' }, 401);
+    const members = membersOf(database, auth.householdId);
+    if (auth.role !== 'owner') return context.json({ members });
+    const code = database
+      .select({ code: households.inviteCode })
+      .from(households)
+      .where(eq(households.id, auth.householdId))
+      .get()!.code;
+    return context.json({ members, inviteCode: code.length === 8 ? code : null });
+  });
+  app.post('/api/household/invite/rotate', (context) => {
+    const auth = authenticate(context);
+    if (!auth) return context.json({ error: 'Sign in required.' }, 401);
+    if (auth.role !== 'owner') return context.json({ error: 'Owner access required.' }, 403);
+    const inviteCode = freshInvite(database);
+    database
+      .update(households)
+      .set({ inviteCode, updatedAt: new Date().toISOString() })
+      .where(eq(households.id, auth.householdId))
+      .run();
+    return context.json({ inviteCode });
   });
 
   app.post('/api/auth/login', async (context) => {
@@ -269,14 +379,7 @@ export function addOwnerAuth(app: Hono, database: Database, config: ServerConfig
       .select()
       .from(users)
       .innerJoin(households, eq(households.id, users.householdId))
-      .where(
-        and(
-          eq(users.email, email),
-          eq(users.role, 'owner'),
-          isNull(users.deletedAt),
-          isNull(households.deletedAt),
-        ),
-      )
+      .where(and(eq(users.email, email), isNull(users.deletedAt), isNull(households.deletedAt)))
       .get()?.users;
     const stored = /^([\da-f]{32}):([\da-f]{128})$/.exec(user?.passwordHash ?? '');
     const computed = await passwordKey(
@@ -285,13 +388,13 @@ export function addOwnerAuth(app: Hono, database: Database, config: ServerConfig
     );
     if (!user || !stored || !timingSafeEqual(computed, Buffer.from(stored[2]!, 'hex')))
       return context.json({ error: 'Invalid email or password.' }, 401);
-    const result = account(user.householdId);
+    const result = account(user.householdId, user.id);
     startSession(context, user.id);
     return context.json(result);
   });
 
   app.post('/api/auth/logout', (context) => {
-    const authenticated = authenticate(context);
+    const authenticated = authenticate(context, false);
     if (!authenticated) return context.json({ error: 'Sign in required.' }, 401);
     database.delete(sessions).where(eq(sessions.id, authenticated.session.id)).run();
     deleteCookie(context, sessionCookie, cookieOptions(context));
@@ -301,7 +404,7 @@ export function addOwnerAuth(app: Hono, database: Database, config: ServerConfig
   app.get('/api/me', (context) => {
     const authenticated = authenticate(context);
     return authenticated
-      ? context.json(account(authenticated.householdId))
+      ? context.json(account(authenticated.householdId, authenticated.userId))
       : context.json({ error: 'Sign in required.' }, 401);
   });
   return authenticate;

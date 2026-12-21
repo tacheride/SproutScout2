@@ -18,6 +18,7 @@ import { PlantArt } from '../PlantArt.js';
 import { shiftDay } from '../garden/dates.js';
 import { change } from '../garden/history.js';
 import { taskTypeLabels } from './TaskAddSheet.js';
+import { CompletionTime, TaskAvatar, type TaskHousehold } from './TaskPeople.js';
 import './task-list.css';
 
 export type TaskData = {
@@ -27,6 +28,7 @@ export type TaskData = {
   plants: Map<string, CatalogPlant>;
   tasks: Task[];
   today: string;
+  household: TaskHousehold;
   onOpenTask: (id: string) => void;
 };
 type TaskListProps = TaskData &
@@ -72,6 +74,9 @@ function TaskRow({
   area,
   plant,
   guidance,
+  assignee,
+  completer,
+  timezone,
   selecting,
   selected,
   busy,
@@ -85,6 +90,9 @@ function TaskRow({
   area: string | undefined;
   plant: string | undefined;
   guidance: string;
+  assignee: string | undefined;
+  completer: string | undefined;
+  timezone: string;
   selecting: boolean;
   selected: boolean;
   busy: boolean;
@@ -208,6 +216,22 @@ function TaskRow({
           <time dateTime={date}>{format(parseISO(date), 'MMM d')}</time>
           {!task.completedAt && task.snoozedUntil && date > task.dueDate ? ' · Snoozed' : ''}
         </small>
+        {completer && task.completedAt ? (
+          <small className="plan-task-person">
+            <TaskAvatar name={completer} />
+            <span>
+              Completed by {completer} ·{' '}
+              <CompletionTime time={task.completedAt} timezone={timezone} />
+            </span>
+          </small>
+        ) : (
+          assignee && (
+            <small className="plan-task-person">
+              <TaskAvatar name={assignee} />
+              <span>Assigned to {assignee}</span>
+            </small>
+          )
+        )}
         {!selecting && !task.completedAt && (
           <div className="plan-task-actions">
             <button
@@ -241,6 +265,7 @@ export default function TaskList(props: TaskListProps) {
     tasks,
     areas,
     today,
+    household,
     onOpenTask,
     areaFilter,
     typeFilter,
@@ -273,6 +298,9 @@ export default function TaskList(props: TaskListProps) {
   const areaFor = (task: Task) =>
     task.areaId ?? (task.plantingId && plantingById.get(task.plantingId)?.areaId) ?? null;
   const names = new Map<string, string>(areas.map((area) => [area.id, area.name]));
+  const members = new Map<string, string>(
+    household?.members.map(({ id, displayName }) => [id, displayName]),
+  );
   const filtered = tasks
     .filter(
       (task) =>
@@ -324,7 +352,14 @@ export default function TaskList(props: TaskListProps) {
   }
 
   function finish(items: Task[], weights = new Map<string, number>(), photos?: HarvestPhotos) {
-    const edits = completionEdits(items, today, areaFor, weights, photos);
+    const edits = completionEdits(
+      items,
+      today,
+      areaFor,
+      household?.userId ?? null,
+      weights,
+      photos,
+    );
     void save(
       items.length === 1 ? 'Task completed' : `${items.length} tasks completed`,
       edits,
@@ -376,6 +411,9 @@ export default function TaskList(props: TaskListProps) {
         date={date}
         area={areaId ? names.get(areaId) : undefined}
         plant={row?.plantId}
+        assignee={task.assigneeUserId ? members.get(task.assigneeUserId) : undefined}
+        completer={task.completedByUserId ? members.get(task.completedByUserId) : undefined}
+        timezone={garden.timezone}
         guidance={
           row && crop && task.source === 'generated'
             ? taskWindow(task.type, row, crop, props.garden)

@@ -1,10 +1,10 @@
 import { isDeepStrictEqual } from 'node:util';
 import { opSchema, syncedTableSchemas, ulidSchema, type Op } from '@sproutscout/shared';
-import { and, asc, eq, gt, sql } from 'drizzle-orm';
+import { and, asc, desc, eq, gt, sql } from 'drizzle-orm';
 import type { Context, Hono } from 'hono';
 import { bodyLimit } from 'hono/body-limit';
 import { z } from 'zod';
-import type { addOwnerAuth, Database } from './owner-auth.js';
+import { membersOf, memberId, type addOwnerAuth, type Database } from './owner-auth.js';
 import { ops, photoBlobs, syncRows } from './schema.js';
 
 const tables = z.enum([
@@ -113,13 +113,22 @@ function pushOps(database: Database, householdId: string, userId: string, reques
               ),
             )
             .get();
+        const members = new Set(membersOf(database, householdId).map((m) => m.id));
         const changedRows = new Map<string, { row: StoredRow; index: number }>();
-        const accepted = request.ops.map((input, index) => {
+        const batch = request.ops.map((input, index) => {
           const parsed = pushOpSchema.safeParse(input);
           if (!parsed.success) throw new BatchError(index, 'Invalid operation.');
           const op = parsed.data;
           if (op.deviceId !== request.deviceId || !op.hlc.endsWith(`:${op.deviceId}`))
             throw new BatchError(index, 'The operation device does not match.');
+          return { op, index };
+        });
+        // A batch can arrive with a patch before the row's initial snapshot.
+        // Stage complete records first, retaining input indices for acknowledgements.
+        const ordered = [...batch].sort(
+          (a, b) => Number(b.op.kind === 'put') - Number(a.op.kind === 'put'),
+        );
+        for (const { op, index } of ordered) {
           const existing = transaction
             .select({ ...opColumns, householdId: ops.householdId })
             .from(ops)
@@ -128,7 +137,19 @@ function pushOps(database: Database, householdId: string, userId: string, reques
           if (existing) {
             if (!isDeepStrictEqual(existing, { ...op, householdId }))
               throw new BatchError(index, 'The operation ID is already in use.');
-            return op.id;
+            continue;
+          }
+          if (
+            op.table === 'tasks' &&
+            typeof op.patch.completedByUserId === 'string' &&
+            op.patch.completedByUserId !== memberId(userId)
+          ) {
+            const old = getRow(op.table, op.rowId);
+            if (
+              old?.data.completedByUserId !== op.patch.completedByUserId ||
+              ('completedAt' in op.patch && op.patch.completedAt !== old.data.completedAt)
+            )
+              throw new BatchError(index, 'Cannot complete tasks for someone else.');
           }
           const row = applyOperation(householdId, op, getRow(op.table, op.rowId), index);
           transaction
@@ -144,8 +165,7 @@ function pushOps(database: Database, householdId: string, userId: string, reques
             .values({ ...op, householdId })
             .run();
           changedRows.set(`${op.table}:${op.rowId}`, { row, index });
-          return op.id;
-        });
+        }
         // Check links after staging the whole batch so parent records can arrive later in it.
         for (const { row, index } of changedRows.values()) {
           const data = row.data;
@@ -158,7 +178,7 @@ function pushOps(database: Database, householdId: string, userId: string, reques
               throw new BatchError(index, `The ${field} record is missing from this household.`);
           }
           for (const field of ['completedByUserId', 'assigneeUserId']) {
-            if (typeof data[field] === 'string' && data[field] !== userId)
+            if (typeof data[field] === 'string' && !members.has(data[field]))
               throw new BatchError(index, `The ${field} account is outside this household.`);
           }
           if (!data.deletedAt && Array.isArray(data.photoIds)) {
@@ -173,7 +193,7 @@ function pushOps(database: Database, householdId: string, userId: string, reques
             }
           }
         }
-        return accepted;
+        return batch.map(({ op }) => op.id);
       },
       { behavior: 'immediate' },
     );
@@ -201,15 +221,90 @@ export function addGardenSync(
   app: Hono,
   database: Database,
   authenticate: ReturnType<typeof addOwnerAuth>,
+  shutdown?: AbortSignal,
 ) {
-  app.post('/api/sync/push', limitBody(1024 * 1024), async (context) => {
+  const listeners = new Set<{ householdId: string; notify: () => void; close: () => void }>();
+  shutdown?.addEventListener(
+    'abort',
+    () => {
+      for (const listener of listeners) listener.close();
+    },
+    { once: true },
+  );
+  app.get('/api/sync/stream', (context) => {
+    const account = authenticate(context);
+    if (!account) return unauthorized(context);
+    if (shutdown?.aborted) return context.body(null, 503);
+    const { householdId } = account;
+    const encoder = new TextEncoder();
+    let cleanup: () => void;
+    const body = new ReadableStream<Uint8Array>({
+      start(controller) {
+        let last = -1;
+        let closed = false;
+        function close() {
+          if (closed) return;
+          cleanup();
+          controller.close();
+        }
+        function notify(heartbeat = false) {
+          if (closed) return;
+          try {
+            // Recheck the original cookie without prolonging an idle session.
+            if (authenticate(context, false)?.householdId !== householdId) return close();
+            const cursor =
+              database
+                .select({ seq: ops.seq })
+                .from(ops)
+                .where(eq(ops.householdId, householdId))
+                .orderBy(desc(ops.seq))
+                .limit(1)
+                .get()?.seq ?? 0;
+            if (cursor === last && !heartbeat) return;
+            if ((controller.desiredSize ?? 0) <= 0) return close();
+            const frame = cursor === last ? ': keep-alive' : 'data: ' + JSON.stringify({ cursor });
+            controller.enqueue(encoder.encode(frame + '\n\n'));
+            last = cursor;
+          } catch {
+            close();
+          }
+        }
+        const listener = { householdId, notify, close };
+        const timer = setInterval(() => notify(true), 20000);
+        cleanup = () => {
+          closed = true;
+          clearInterval(timer);
+          listeners.delete(listener);
+          context.req.raw.signal.removeEventListener('abort', close);
+        };
+        listeners.add(listener);
+        context.req.raw.signal.addEventListener('abort', close, { once: true });
+        if (context.req.raw.signal.aborted) close();
+        else notify();
+      },
+      cancel() {
+        cleanup();
+      },
+    });
+    context.header('Content-Type', 'text/event-stream; charset=utf-8');
+    context.header('Cache-Control', 'no-store, no-transform');
+    context.header('X-Accel-Buffering', 'no');
+    return context.body(body);
+  });
+
+  app.post('/api/sync/push', async (context) => {
     const account = authenticate(context);
     if (!account) return unauthorized(context);
     if (context.req.header('content-type')?.split(';')[0]?.trim() !== 'application/json')
       return context.json({ error: 'Expected JSON.' }, 415);
     const body = pushSchema.safeParse(await context.req.json().catch(() => null));
     if (!body.success) return context.json({ error: 'Invalid sync batch.' }, 400);
-    return context.json(pushOps(database, account.householdId, account.userId, body.data));
+    const result = pushOps(database, account.householdId, account.userId, body.data);
+    if (result.accepted.length) {
+      for (const listener of listeners)
+        if (listener.householdId === account.householdId) listener.notify();
+    }
+    return context.json(result);
   });
 
   app.get('/api/sync/pull', (context) => {

@@ -4,6 +4,7 @@ import {
   syncedTableSchemas,
   ulidSchema,
   type Op,
+  type Ulid,
   type SyncedTable,
 } from '@sproutscout/shared';
 import { db, type SyncedRows } from './database.js';
@@ -19,8 +20,38 @@ export const gardenTables = [
   'tasks',
   'journal_entries',
 ] as const;
-export type Account = { householdId: string; profile: Profile };
-export type Binding = { householdId: string; cursor: number; token: string };
+export type Household = {
+  userId: Ulid;
+  members: { id: Ulid; displayName: string; role: 'owner' | 'member' }[];
+};
+export type Account = { householdId: string; profile: Profile } & Partial<Household>;
+function directory(account: Account): Household | undefined {
+  if (!account.userId || !account.members) return;
+  return { userId: account.userId, members: account.members };
+}
+export function useHousehold() {
+  return useLiveQuery(async () => (await binding())?.household ?? null, []);
+}
+export async function refreshHousehold(session: Binding, account: Account) {
+  const household = directory(account);
+  if (!household) return;
+  if (session.household && session.household.userId !== household.userId)
+    throw Error('Sign in with the original account for this browser.');
+  if (JSON.stringify(session.household) === JSON.stringify(household)) return;
+  await db.transaction('rw', db.device_state, async () => {
+    const current = await checkSession(session);
+    await db.device_state.put({
+      key: 'syncBinding',
+      value: JSON.stringify({ ...current, household }),
+    });
+  });
+}
+export type Binding = {
+  household?: Household | undefined;
+  householdId: string;
+  cursor: number;
+  token: string;
+};
 export function useSyncState() {
   return useLiveQuery(
     async () => ({
@@ -62,6 +93,8 @@ export async function link(account: Account, register: boolean) {
     const local = await db.device_state.get('localHouseholdId');
     if ((prior && prior.householdId !== householdId) || (local && local.value !== householdId))
       throw Error('This browser belongs to another garden. Use a separate browser profile.');
+    if (prior?.household && prior.household.userId !== account.userId)
+      throw Error('Use a separate browser profile for a different household member.');
     if (register) {
       if (!local || !(await db.gardens.count())) throw Error('Create a garden first.');
       // Seed complete rows instead of replaying old undo history or missing photo references.
@@ -102,6 +135,7 @@ export async function link(account: Account, register: boolean) {
       householdId,
       cursor: register ? 0 : (prior?.cursor ?? 0),
       token: newId(),
+      household: directory(account),
     };
     await db.device_state.put({ key: 'syncBinding', value: JSON.stringify(next) });
     await db.device_state.put({ key: 'sync', value: 'on' });

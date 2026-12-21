@@ -1,5 +1,6 @@
 import {
   binding,
+  refreshHousehold,
   link,
   unlink,
   applyRemote,
@@ -17,6 +18,7 @@ type State = {
   status: 'idle' | 'syncing' | 'synced' | 'offline' | 'attention';
   message: string;
   last?: Date;
+  live?: boolean;
 };
 export const useStatus = create<State>(() => ({ status: 'idle', message: '' }));
 const set = useStatus.setState;
@@ -37,7 +39,10 @@ async function request(path: string, init?: RequestInit) {
       409: path.startsWith('photos/')
         ? 'A different photo already uses this ID. Download a backup before resolving it.'
         : 'This server already has a garden owner. Sign in with the existing account.',
-      403: 'This connection was refused. Check the server address and trusted network.',
+      403:
+        path === 'auth/register'
+          ? 'Check your invitation, email and local network.'
+          : 'This connection was refused. Check the server address and trusted network.',
       429: 'Too many sign-in attempts. Try again in 15 minutes.',
       413: 'The change exceeds the server upload limit.',
     };
@@ -172,6 +177,7 @@ export function syncNow() {
     const account: Account = await (await request('me')).json();
     if (account.householdId !== session.householdId)
       throw Error('This account is for another garden.');
+    await refreshHousehold(session, account);
     await push(session);
     await pull(session);
     if (!(await db.gardens.count()))
@@ -194,23 +200,73 @@ export function syncNow() {
 export function runSync() {
   let stopped = false;
   let timer: number;
+  let source: EventSource | undefined;
+  function closeStream() {
+    source?.close();
+    source = undefined;
+    set({ live: false });
+  }
+  function openStream() {
+    if (source || typeof EventSource === 'undefined' || stopped || paused || !navigator.onLine)
+      return;
+    let stream: EventSource;
+    try {
+      stream = new EventSource('/api/sync/stream');
+    } catch {
+      // Some browser policies block opening a stream. Keep polling active.
+      return;
+    }
+    source = stream;
+    stream.onmessage = async (event) => {
+      if (source !== stream) return;
+      let cursor: number;
+      try {
+        cursor = JSON.parse(event.data).cursor;
+      } catch {
+        return;
+      }
+      if (!Number.isSafeInteger(cursor) || cursor < 0) return;
+      if (!useStatus.getState().live) set({ live: true });
+      // A push can land after our current pull's last page. Check the committed
+      // cursor after that pull finishes, never advance it from an SSE hint.
+      await running;
+      const session = await binding().catch(() => null);
+      if (source === stream && session && session.cursor < cursor && !paused && navigator.onLine)
+        void tick();
+    };
+    stream.onerror = () => {
+      if (source !== stream) return;
+      set({ live: false });
+      // EventSource retries dropped connections. A terminal HTTP error needs
+      // a new stream after a successful authenticated poll.
+      if (stream.readyState === EventSource.CLOSED) closeStream();
+    };
+  }
   async function tick() {
     clearTimeout(timer);
+    if (!navigator.onLine) closeStream();
     await syncNow();
-    if (!stopped) {
-      clearTimeout(timer);
-      timer = window.setTimeout(() => void tick(), Math.min(300000, 10000 * 2 ** failures));
-    }
+    if (stopped) return;
+    if (useStatus.getState().status === 'synced') openStream();
+    else closeStream();
+    clearTimeout(timer);
+    timer = window.setTimeout(() => void tick(), Math.min(300000, 10000 * 2 ** failures));
   }
   const refresh = () => void tick();
+  async function reconnect() {
+    // A request that began before the outage may still be failing.
+    await running;
+    if (!stopped && navigator.onLine) refresh();
+  }
   refresh();
-  window.addEventListener('online', refresh);
+  window.addEventListener('online', reconnect);
   window.addEventListener('offline', refresh);
   window.addEventListener('focus', refresh);
   return () => {
     stopped = true;
     clearTimeout(timer);
-    window.removeEventListener('online', refresh);
+    closeStream();
+    window.removeEventListener('online', reconnect);
     window.removeEventListener('offline', refresh);
     window.removeEventListener('focus', refresh);
   };
@@ -220,13 +276,14 @@ export async function connect(
   email: string,
   password: string,
   profile: Profile | null | undefined,
+  join?: { displayName: string; inviteCode: string },
 ) {
   const local = await db.device_state.get('localHouseholdId');
   const account: Account = await (
-    await post('auth/' + (register ? 'register' : 'login'), {
+    await post('auth/' + (register || join ? 'register' : 'login'), {
       email: email.trim(),
       password,
-      ...(register ? { profile, householdId: local?.value } : {}),
+      ...(register ? { profile, householdId: local?.value } : (join ?? {})),
     })
   ).json();
   try {

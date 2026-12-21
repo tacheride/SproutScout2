@@ -16,31 +16,50 @@ export async function startTestServer(port: number) {
     WEB_DIST_DIR: resolve('apps/web/dist'),
     LOG_LEVEL: 'silent',
   });
-  const { database, client } = openDatabase(config);
-  const app = createApp(config, createLogger(config), database);
-  const server = serve({ fetch: app.fetch, hostname: '127.0.0.1', port });
-  async function cleanup() {
-    client.close();
-    await rm(dataDir, { recursive: true, force: true });
+  async function listen(listenPort: number) {
+    const { database, client } = openDatabase(config);
+    const streams = new AbortController();
+    const app = createApp(config, createLogger(config), database, streams.signal);
+    const server = serve({ fetch: app.fetch, hostname: '127.0.0.1', port: listenPort });
+    try {
+      await new Promise<void>((ready, reject) => {
+        server.once('listening', ready);
+        server.once('error', reject);
+      });
+    } catch (error) {
+      client.close();
+      throw error;
+    }
+    const address = server.address();
+    if (!address || typeof address === 'string') throw Error('Expected an HTTP port.');
+    return {
+      port: address.port,
+      stop: async () => {
+        streams.abort();
+        try {
+          await new Promise<void>((done, reject) =>
+            server.close((error) => (error ? reject(error) : done())),
+          );
+        } finally {
+          client.close();
+        }
+      },
+    };
   }
-  try {
-    await new Promise<void>((resolveReady, reject) => {
-      server.once('listening', resolveReady);
-      server.once('error', reject);
-    });
-  } catch (error) {
+  const cleanup = () => rm(dataDir, { recursive: true, force: true });
+  let active = await listen(port).catch(async (error) => {
     await cleanup();
     throw error;
-  }
-  const address = server.address();
-  if (address === null || typeof address === 'string') throw new Error('Expected an HTTP port.');
+  });
   return {
-    url: `http://127.0.0.1:${address.port}`,
+    url: 'http://127.0.0.1:' + active.port,
+    restart: async () => {
+      await active.stop();
+      active = await listen(active.port);
+    },
     close: async () => {
       try {
-        await new Promise<void>((resolveClose, reject) =>
-          server.close((error) => (error ? reject(error) : resolveClose())),
-        );
+        await active.stop();
       } finally {
         await cleanup();
       }

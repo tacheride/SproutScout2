@@ -87,3 +87,54 @@ test('two local browsers synchronize journal photos and independent offline plan
     await server.close();
   }
 });
+
+test('live sync reconnects to a restarted server and receives edits without a reload', async ({
+  browser,
+}) => {
+  test.setTimeout(75000);
+  const server = await startTestServer(0);
+  const first = await browser.newContext({ baseURL: server.url });
+  const second = await browser.newContext({ baseURL: server.url });
+  try {
+    const a = await first.newPage(),
+      b = await second.newPage();
+    await setup(a);
+    await nav(a, 'More');
+    await connect(a, true);
+    await b.goto('/more');
+    await connect(b, false);
+    const live = async () => {
+      for (const page of [a, b])
+        await expect(page.locator('#sync')).toContainText('Live updates connected', {
+          timeout: 15000,
+        });
+    };
+    await live();
+    const reopened = b.waitForResponse(
+      (response) => response.url().endsWith('/api/sync/stream') && response.status() === 200,
+    );
+    await server.restart();
+    await reopened;
+    await live();
+    await nav(b, 'Journal');
+    await nav(a, 'Journal');
+    await button(a, 'New entry').click();
+    await a.getByLabel('Note', { exact: true }).fill('After restart');
+    await button(a, 'Save entry').click();
+    await expect(b.getByText('After restart')).toBeVisible({ timeout: 6000 });
+
+    // An older browser still catches up using the periodic pull.
+    await b.addInitScript(() => Object.defineProperty(window, 'EventSource', { value: undefined }));
+    await b.goto('/more');
+    await expect(b.locator('#sync')).toContainText('Checking periodically for updates');
+    await nav(b, 'Journal');
+    await button(a, 'New entry').click();
+    await a.getByLabel('Note', { exact: true }).fill('Polling fallback');
+    await button(a, 'Save entry').click();
+    await expect(b.getByText('Polling fallback')).toBeVisible({ timeout: 16000 });
+  } finally {
+    await first.close();
+    await second.close();
+    await server.close();
+  }
+});

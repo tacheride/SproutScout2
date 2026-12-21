@@ -11,6 +11,7 @@ import {
 } from '@sproutscout/shared';
 import type { CatalogPlant } from '../catalog-client.js';
 import { change } from '../garden/history.js';
+import { AssigneeField, type TaskHousehold } from './TaskPeople.js';
 
 const weekdays = [
   ['MO', 'Mon', 'Monday'],
@@ -43,6 +44,7 @@ export default function TaskAddSheet({
   plantings,
   plants,
   today,
+  household,
   onClose,
 }: {
   garden: Garden;
@@ -50,6 +52,7 @@ export default function TaskAddSheet({
   plantings: Planting[];
   plants: Map<string, CatalogPlant>;
   today: string;
+  household: TaskHousehold;
   onClose: () => void;
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
@@ -98,6 +101,7 @@ export default function TaskAddSheet({
           const title = String(data.get('title') ?? '').trim();
           const dueDate = isoDateSchema.safeParse(data.get('dueDate'));
           const type = taskTypeSchema.safeParse(data.get('type'));
+          const assignee = household?.members.find(({ id }) => id === data.get('assignee'));
           const byDay = weekdays
             .filter(([code]) => data.getAll('weekday').includes(code))
             .map(([code]) => code);
@@ -144,7 +148,7 @@ export default function TaskAddSheet({
                 ruleKey: null,
                 userEdited: false,
                 recurrence,
-                assigneeUserId: null,
+                assigneeUserId: assignee?.id ?? null,
                 deletedAt: null,
               };
               // Save the visible instances with the template so one undo restores the prior list.
@@ -235,6 +239,7 @@ export default function TaskAddSheet({
               </select>
             </label>
           </div>
+          {household && <AssigneeField members={household.members} />}
           <label>
             Repeat
             <select

@@ -84,7 +84,7 @@
   position: relative;
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto;
-  grid-template-areas: 'select title actions' 'select meta actions';
+  grid-template-areas: 'select title actions' 'select meta actions' 'select person person';
   align-items: start;
   column-gap: 6px;
   min-width: 0;
@@ -135,6 +135,32 @@
   min-width: 0;
   padding-inline: 3px;
   overflow-wrap: anywhere;
+}
+
+.plan-task-row-content .plan-task-person {
+  grid-area: person;
+  padding: 3px 3px 0;
+}
+
+.plan-task-person {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  overflow-wrap: anywhere;
+}
+
+.plan-task-avatar {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  min-width: 24px;
+  height: 24px;
+  padding-inline: 3px;
+  border-radius: 999px;
+  background: var(--shell-raised);
+  color: var(--shell-green);
+  font-size: 10px;
+  font-weight: 750;
 }
 
 .plan-task-actions {

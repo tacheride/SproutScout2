@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
 import { Link } from '@tanstack/react-router';
 import { Cloud, RefreshCw } from 'lucide-react';
-import { useSyncState, useProfile, useSyncedRows } from '@sproutscout/local-db';
+import CalendarFeed from './CalendarFeed.js';
+import { useHousehold, useSyncState, useProfile, useSyncedRows } from '@sproutscout/local-db';
 import { connect, disconnect, runSync, syncNow, useStatus } from './engine.js';
 import './sync.css';
 
@@ -29,8 +30,8 @@ export default function Sync() {
   const state = useSyncState();
   const profile = useProfile();
   const gardens = useSyncedRows('gardens');
-  const { status, last, message } = useStatus();
-  const [action, setAction] = useState<'register' | 'login'>();
+  const { status, last, message, live } = useStatus();
+  const [action, setAction] = useState<'register' | 'login' | 'join'>();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const garden = gardens?.find((g) => !g.deletedAt);
@@ -47,6 +48,7 @@ export default function Sync() {
     }
   }
   if (!state || !gardens || profile === undefined) return null;
+  const joining = action === 'join';
   const register = action === 'register';
   return (
     <section className="garden-form sync-section" id="sync">
@@ -69,6 +71,9 @@ export default function Sync() {
                       ? 'Synced at ' + last.toLocaleTimeString()
                       : 'Connecting…'}
           </strong>
+          {status === 'synced' && (
+            <small>{live ? 'Live updates connected' : 'Checking periodically for updates'}</small>
+          )}
           {message && <p>{message}</p>}
           <small>
             Local edits stay on this device when you sign out. Anyone using this browser can still
@@ -83,6 +88,8 @@ export default function Sync() {
               Sign out
             </button>
           </div>
+          <HouseholdSettings />
+          <CalendarFeed />
           {status === 'attention' && !action && (
             <button onClick={() => setAction('login')}>Sign in again</button>
           )}
@@ -101,6 +108,9 @@ export default function Sync() {
               {garden && !state.linked && (
                 <button onClick={() => setAction('register')}>Set up sync</button>
               )}
+              {!garden && !state.linked && (
+                <button onClick={() => setAction('join')}>Join household</button>
+              )}
               <button onClick={() => setAction('login')}>Sign in to sync</button>
             </div>
           )}
@@ -113,20 +123,52 @@ export default function Sync() {
             e.preventDefault();
             const form = new FormData(e.currentTarget);
             void perform(() =>
-              connect(register, String(form.get('email')), String(form.get('password')), profile),
+              connect(
+                register,
+                String(form.get('email')),
+                String(form.get('password')),
+                profile,
+                joining
+                  ? {
+                      displayName: String(form.get('displayName')),
+                      inviteCode: String(form.get('inviteCode')),
+                    }
+                  : undefined,
+              ),
             );
           }}
         >
           <p>
             {register
               ? 'Create the owner account on this server. This uploads your garden, tasks, plant edits, journal and photos. Use the same account on your other devices.'
-              : 'Use the owner account for this server. An interrupted first upload will resume if the server is empty. Separate gardens will not be merged.'}
+              : joining
+                ? 'Create your own account to share the household garden.'
+                : 'Use your account for this server. An interrupted first upload will resume if the server is empty. Separate gardens will not be merged.'}
           </p>
           {location.protocol === 'http:' && (
             <small>
               This address uses HTTP. Only connect on a trusted network. Use HTTPS for an encrypted
               connection.
             </small>
+          )}
+          {joining && (
+            <>
+              <label>
+                Display name
+                <input required name="displayName" maxLength={120} autoComplete="name" />
+              </label>
+              <label>
+                Invite code
+                <input
+                  required
+                  name="inviteCode"
+                  minLength={8}
+                  maxLength={8}
+                  autoCapitalize="characters"
+                  autoComplete="off"
+                />
+              </label>
+            </>
           )}
           <label>
             Email
@@ -140,7 +182,7 @@ export default function Sync() {
               type="password"
               minLength={12}
               maxLength={128}
-              autoComplete={register ? 'new-password' : 'current-password'}
+              autoComplete={register || joining ? 'new-password' : 'current-password'}
             />
           </label>
           <small>Use at least 12 characters. Keep the password somewhere safe.</small>
@@ -156,12 +198,98 @@ export default function Sync() {
               Cancel
             </button>
             <button disabled={busy} className="primary">
-              {register ? 'Create account & sync' : 'Sign in'}
+              {register ? 'Create account & sync' : joining ? 'Join & sync' : 'Sign in'}
             </button>
           </div>
         </form>
       )}
       {error && <p role="alert">{error}</p>}
     </section>
+  );
+}
+
+function HouseholdSettings() {
+  const household = useHousehold();
+  const owner = household?.members.find((m) => m.id === household.userId)?.role === 'owner';
+  const [code, setCode] = useState<string | null>();
+  const [error, setError] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [confirm, setConfirm] = useState(false);
+  useEffect(() => {
+    if (!owner) return;
+    const controller = new AbortController();
+    void fetch('/api/household/members', { signal: controller.signal, cache: 'no-store' })
+      .then(async (response) => {
+        if (!response.ok) throw Error();
+        const result = await response.json();
+        if (!controller.signal.aborted) setCode(result.inviteCode);
+      })
+      .catch(() => {
+        if (!controller.signal.aborted)
+          setError('Reconnect and reopen More to load the invitation.');
+      });
+    return () => controller.abort();
+  }, [owner]);
+  async function rotate() {
+    setBusy(true);
+    setError('');
+    try {
+      const response = await fetch('/api/household/invite/rotate', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: '{}',
+      });
+      if (!response.ok) throw Error();
+      setCode((await response.json()).inviteCode);
+      setConfirm(false);
+    } catch {
+      setError('Could not confirm the new code. Reopen More before sharing an invitation.');
+    } finally {
+      setBusy(false);
+    }
+  }
+  if (!household) return null;
+  return (
+    <div className="sync-form">
+      <h3>Household</h3>
+      {household.members.map((m) => (
+        <div key={m.id}>
+          {m.displayName}
+          {m.id === household.userId ? ' (you)' : ''} · {m.role === 'owner' ? 'Owner' : 'Member'}
+        </div>
+      ))}
+      {owner && code !== undefined && (
+        <>
+          {code && (
+            <label>
+              Invite code
+              <input value={code} readOnly onFocus={(e) => e.currentTarget.select()} />
+            </label>
+          )}
+          <small>
+            Anyone with this code can join and edit your garden, including journal entries and
+            photos. Share it privately.
+          </small>
+          {confirm ? (
+            <>
+              <p>Replace the code? Existing members keep access.</p>
+              <div className="row">
+                <button disabled={busy} onClick={() => setConfirm(false)}>
+                  Cancel
+                </button>
+                <button disabled={busy} onClick={() => void rotate()}>
+                  Replace code
+                </button>
+              </div>
+            </>
+          ) : (
+            <button disabled={busy} onClick={() => (code ? setConfirm(true) : void rotate())}>
+              {code ? 'Rotate invite code' : 'Create invite code'}
+            </button>
+          )}
+        </>
+      )}
+      {error && <p role="alert">{error}</p>}
+    </div>
   );
 }

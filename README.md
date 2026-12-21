@@ -80,6 +80,8 @@ The container runs as UID 1000. On Linux, make sure it can write to `./data`. St
 2. To share that garden through your own server, open **More → Device sync → Set up sync**. Create the server’s single owner account on a trusted network. Wait for **Synced at** before connecting a second device.
 3. On the second device, open the same SproutScout server in an empty browser profile. Choose **More → Sign in to sync** before creating a garden. Use the same account. Use HTTPS for credentials and private data.
 
+To share with someone else, give them the invite code under **More → Device sync**. They can choose **Join household** in a fresh browser profile. Members can assign tasks, see completed work and [subscribe to the garden calendar](docs/calendar-feed.md). The server keeps [nightly backups](docs/server-backups.md) of synced records. Review the [security checklist](docs/security.md) before connecting other devices.
+
 Sync is optional. Offline changes stay in the browser and upload when the app reconnects. A deletion can reach every signed-in device, so keep independent backups. See [backup, restore and sync](docs/backup-restore.md) for restore previews, sign-out behavior, conflict handling and limits.
 
 ## Map first

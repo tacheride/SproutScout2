@@ -38,5 +38,6 @@ COPY --from=build --chown=node:node /workspace/apps/web/dist ./web/dist
 RUN mkdir -p /data && chown node:node /data
 USER node
 RUN cd /app/server && node -e "const DB=require('better-sqlite3');const db=new DB(':memory:');db.prepare('select 1').get();db.close()"
+RUN cd /app/server && node --input-type=module -e "await import('./dist/index.js')"
 EXPOSE 3000
 CMD ["node", "/app/server/dist/index.js"]

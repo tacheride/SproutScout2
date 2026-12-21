@@ -11,8 +11,9 @@
   and the feature notes below. Check the implementation for later changes.
   Matt chose P5-01 through P5-04, Growing Plans (P5A), Garden Blocks,
   the local journal and harvests, in-app frost warnings, browser ZIP backups
-  and optional single-owner sync. Background push and multi-user households
-  are still deferred. See [backup and sync](docs/backup-restore.md).
+  and optional household sync with invitations and calendar feeds. Background
+  push remains deferred. See [backup and sync](docs/backup-restore.md) and
+  [server backups](docs/server-backups.md).
 - Garden edits live in browser IndexedDB per device, browser and origin.
   Keep the same protocol, host and port when testing existing gardens.
   Only synced edits and their journal photos reach server SQLite. Preserve
