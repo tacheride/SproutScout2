@@ -10,16 +10,28 @@ const status = {
   Unknown: { symbol: '?', color: '#e3e0d5' },
 };
 
-export const Spacing = memo(function Spacing({ markers }: { markers: Marker[] }) {
+// Convert screen pixels once per zoom so a pan can reuse the same painted strokes.
+export const Spacing = memo(function Spacing({
+  markers,
+  cmPerPixel,
+}: {
+  markers: Marker[];
+  cmPerPixel: number;
+}) {
   return (
-    <g aria-hidden="true" pointerEvents="none" fill="none" strokeWidth="1" strokeDasharray="4 3">
+    <g
+      aria-hidden="true"
+      pointerEvents="none"
+      fill="none"
+      strokeWidth={cmPerPixel}
+      strokeDasharray={[4 * cmPerPixel, 3 * cmPerPixel].join(' ')}
+    >
       {markers.map(({ row, point, radius, ghost, dormant, conflict }) => (
         <circle
           key={row.id}
           cx={point.x}
           cy={point.y}
           r={radius}
-          vectorEffect="non-scaling-stroke"
           stroke={status[conflict].color}
           opacity={ghost ? 0.28 : dormant ? 0.52 : 0.76}
         />
@@ -61,7 +73,7 @@ export const Plants = memo(function Plants({
     <g onKeyDown={activate} onClick={activate}>
       <style>{`
         [data-plant]:focus-visible { outline: none; }
-        [data-plant]:focus-visible .bed-plant-token { stroke: #fff4c8; stroke-width: 3; opacity: 1; }
+        [data-plant]:focus-visible .bed-plant-token { stroke: #fff4c8; stroke-width: ${3 * cmPerPixel}; opacity: 1; }
       `}</style>
       {markers.map((marker) => {
         const { row, point, plant, radius, ghost, dormant, conflict, friend } = marker;
@@ -95,9 +107,8 @@ export const Plants = memo(function Plants({
               r={size}
               fill={ghost ? '#3d3a32' : dormant ? '#505340' : '#263b28'}
               stroke={active ? '#fff4c8' : ghost ? '#b0a48a' : '#99b480'}
-              strokeWidth={active ? 2.5 : 1.2}
-              strokeDasharray={ghost ? '3 2' : undefined}
-              vectorEffect="non-scaling-stroke"
+              strokeWidth={(active ? 2.5 : 1.2) * cmPerPixel}
+              strokeDasharray={ghost ? [3 * cmPerPixel, 2 * cmPerPixel].join(' ') : undefined}
               pointerEvents="none"
             />
             <use

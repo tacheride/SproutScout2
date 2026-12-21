@@ -1,4 +1,5 @@
 import {
+  useCallback,
   useEffect,
   useLayoutEffect,
   useRef,
@@ -70,10 +71,26 @@ function clearHold(gesture: Gesture) {
   delete gesture.holdTimer;
 }
 
+function viewTransform(view: View) {
+  return 'scale(' + view.zoom + ') translate(' + -view.x + ' ' + -view.y + ')';
+}
+
 export function Viewport({ w, h, children, onTap, onPickup, onDragPlant, onCancelDrag }: Props) {
   const ref = useRef<SVGSVGElement>(null);
   const [size, setSize] = useState({ width: 1, height: 1 });
-  const [view, setView] = useState(initialView);
+  // Pan only translates the existing scene. React needs to render the layers
+  // again on zoom, when their screen-space labels and hit targets change size.
+  const scene = useRef<SVGGElement>(null);
+  const camera = useRef(initialView);
+  const [magnification, setMagnification] = useState(initialView.zoom);
+  const setView = useCallback((update: View | ((current: View) => View)) => {
+    const current = camera.current;
+    const next = typeof update === 'function' ? update(current) : update;
+    if (next.x === current.x && next.y === current.y && next.zoom === current.zoom) return;
+    camera.current = next;
+    scene.current?.setAttribute('transform', viewTransform(next));
+    if (next.zoom !== current.zoom) setMagnification(next.zoom);
+  }, []);
   const [pan, setPan] = useState(false);
   const pointers = useRef(new Map<number, Point>());
   const start = useRef<Gesture | null>(null);
@@ -124,7 +141,7 @@ export function Viewport({ w, h, children, onTap, onPickup, onDragPlant, onCance
       observer.disconnect();
       svg.removeEventListener('wheel', wheel);
     };
-  }, [w, h]);
+  }, [w, h, setView]);
   function local(e: MapPointerEvent) {
     const r = e.currentTarget.getBoundingClientRect();
     return { x: e.clientX - r.left, y: e.clientY - r.top };
@@ -133,7 +150,7 @@ export function Viewport({ w, h, children, onTap, onPickup, onDragPlant, onCance
     const previous = start.current;
     start.current = {
       p: { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 },
-      view,
+      view: camera.current,
       pinchDistance: distance(a, b),
       moved: true,
     };
@@ -143,7 +160,7 @@ export function Viewport({ w, h, children, onTap, onPickup, onDragPlant, onCance
     if (previous.drag) callbacks.current.onCancelDrag?.();
   }
   function dragPoint(drag: NonNullable<Gesture['drag']>, p: Point) {
-    const point = screen(view).toCm(p);
+    const point = screen(camera.current).toCm(p);
     return { x: point.x + drag.offset.x, y: point.y + drag.offset.y };
   }
   function down(e: MapPointerEvent) {
@@ -158,12 +175,12 @@ export function Viewport({ w, h, children, onTap, onPickup, onDragPlant, onCance
       beginPinch(a, b);
       return;
     }
-    const gesture: Gesture = { p, view, moved: false };
+    const gesture: Gesture = { p, view: camera.current, moved: false };
     start.current = gesture;
     if (!hit) return;
     gesture.id = hit.id;
     if (!onPickup || !onDragPlant) return;
-    const proj = screen(view);
+    const proj = screen(gesture.view);
     gesture.holdTimer = window.setTimeout(() => {
       delete gesture.holdTimer;
       const anchor = pointers.current.get(pointerId);
@@ -240,7 +257,7 @@ export function Viewport({ w, h, children, onTap, onPickup, onDragPlant, onCance
       return;
     }
     if (e.type !== 'pointerup' || s.moved || distance(s.p, p) > moveThresholdPx) return;
-    const cm = screen(view).toCm(p);
+    const cm = screen(camera.current).toCm(p);
     const now = performance.now();
     if (
       !s.id &&
@@ -248,7 +265,7 @@ export function Viewport({ w, h, children, onTap, onPickup, onDragPlant, onCance
       now - last.current.time < 320 &&
       distance(last.current.p, p) < 24
     ) {
-      setView(zoomAt(view, view.zoom * 1.5, cm, w, h));
+      setView((v) => zoomAt(v, v.zoom * 1.5, cm, w, h));
       last.current = null;
       return;
     }
@@ -272,8 +289,12 @@ export function Viewport({ w, h, children, onTap, onPickup, onDragPlant, onCance
           if (start.current?.id) event.preventDefault();
         }}
       >
-        <g transform={'scale(' + view.zoom + ') translate(' + -view.x + ' ' + -view.y + ')'}>
-          {children(screen(view).scale)}
+        <g
+          ref={scene}
+          style={magnification > 1 ? { willChange: 'transform' } : undefined}
+          transform={viewTransform(initialView)}
+        >
+          {children(screen({ ...initialView, zoom: magnification }).scale)}
         </g>
       </svg>
       <div className="zoom-tools">
@@ -281,7 +302,7 @@ export function Viewport({ w, h, children, onTap, onPickup, onDragPlant, onCance
           <Plus />
         </button>
         <button title="Reset view" aria-label="Reset view" onClick={() => setView(initialView)}>
-          {view.zoom === 1 ? <Scan /> : view.zoom.toFixed(1) + '×'}
+          {magnification === 1 ? <Scan /> : magnification.toFixed(1) + '×'}
         </button>
         <button aria-label="Zoom out" onClick={() => zoom(1 / 1.5)}>
           <Minus />
@@ -294,7 +315,7 @@ export function Viewport({ w, h, children, onTap, onPickup, onDragPlant, onCance
         <div className="pan-tools">
           <Arrows
             move={(dx, dy) =>
-              setView(
+              setView((view) =>
                 bounded(
                   {
                     ...view,

@@ -98,7 +98,7 @@ export const Canvas = memo(function Canvas({
           })}
         </g>
       )}
-      {layers.spacing && <Spacing markers={visible} />}
+      {layers.spacing && <Spacing markers={visible} cmPerPixel={cmPerPixel} />}
       <Plants
         id={id}
         markers={visible}
