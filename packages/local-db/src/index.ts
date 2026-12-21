@@ -8,7 +8,7 @@ export {
   removePlantOverride,
   savePlantOverride,
 } from './mutate.js';
-export { useSyncedRow, useSyncedRows } from './queries.js';
+export { useSyncEnabled, useSyncedRow, useSyncedRows } from './queries.js';
 
 export { useHouseholdOverrides } from './queries.js';
 export {
@@ -23,3 +23,4 @@ export {
 export * from './profile.js';
 export * from './commands.js';
 export * from './recurrence.js';
+export * from './sync.js';

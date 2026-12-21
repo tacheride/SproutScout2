@@ -39,6 +39,7 @@ describe('offline catalog search index', () => {
   it('matches prefixes and scientific names, ranking common-name matches first', () => {
     const search = createPlantSearchIndex(plants);
     expect(search('toma').map((plant) => plant.slug)).toEqual(['tomato']);
+    expect(search('tomto').map((plant) => plant.slug)).toEqual(['tomato']);
     expect(search('solanum').map((plant) => plant.slug)).toEqual(['tomato']);
     expect(search('').map((plant) => plant.slug)).toEqual(['tomato', 'basil']);
   });

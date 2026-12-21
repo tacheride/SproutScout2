@@ -28,7 +28,7 @@ export type SyncedRows = {
 };
 
 export interface DeviceRecord {
-  key: 'deviceId' | 'hlc' | 'localHouseholdId' | 'profile';
+  key: 'deviceId' | 'hlc' | 'localHouseholdId' | 'profile' | 'sync' | 'syncBinding';
   value: string;
 }
 
@@ -44,6 +44,8 @@ export class SproutScoutDatabase extends Dexie {
   journal_entries!: Table<JournalEntry, string>;
   photos!: Table<Photo, string>;
   localPhotos!: Table<ArrayBuffer, string>;
+  pendingPhotos!: Table<ArrayBuffer, string>;
+  syncClocks!: Table<{ key: string; fields: Record<string, string> }, string>;
   outbox!: Table<Op, string>;
   device_state!: Table<DeviceRecord, string>;
 
@@ -64,6 +66,7 @@ export class SproutScoutDatabase extends Dexie {
     });
     this.version(2).stores({ catalog: '' });
     this.version(3).stores({ localPhotos: '' });
+    this.version(4).stores({ syncClocks: '&key', pendingPhotos: '' });
   }
 
   syncedTable(table: SyncedTable): Table<SyncedRows[SyncedTable], string> {

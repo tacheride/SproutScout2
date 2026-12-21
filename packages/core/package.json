@@ -12,6 +12,14 @@
     "./recurrence": {
       "types": "./dist/src/recurrence.d.ts",
       "default": "./dist/src/recurrence.js"
+    },
+    "./calendar": {
+      "types": "./dist/src/calendar.d.ts",
+      "default": "./dist/src/calendar.js"
+    },
+    "./ical": {
+      "types": "./dist/src/ical.d.ts",
+      "default": "./dist/src/ical.js"
     }
   },
   "scripts": {

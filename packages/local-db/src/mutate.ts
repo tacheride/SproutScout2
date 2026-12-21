@@ -108,7 +108,18 @@ async function mutateMany(edits: Mutation[]) {
           table,
           rowId: ulidSchema.parse(rowId),
           kind: !prior ? 'put' : parsed.deletedAt !== null ? 'delete' : 'patch',
-          patch: cleanPatch,
+          // A settings form can submit unchanged fields. Do not let those
+          // fields overwrite an independent offline edit on another device.
+          patch: prior
+            ? Object.fromEntries(
+                Object.entries(cleanPatch).filter(
+                  ([field, value]) =>
+                    field === 'id' ||
+                    field === 'updatedAt' ||
+                    JSON.stringify(Reflect.get(prior, field)) !== JSON.stringify(value),
+                ),
+              )
+            : cleanPatch,
         });
         return { prior, parsed };
       });

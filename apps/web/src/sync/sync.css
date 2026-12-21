@@ -1,0 +1,17 @@
+.sync-section {
+  scroll-margin-top: 84px;
+}
+.sync-form {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+.sync-notice {
+  display: block;
+  padding: 12px;
+  margin-top: 8px;
+  background: var(--shell-raised);
+  color: var(--shell-text);
+  border: 1px solid var(--shell-border);
+  border-radius: 14px;
+}

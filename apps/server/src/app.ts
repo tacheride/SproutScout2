@@ -5,7 +5,12 @@ import { createHash } from 'node:crypto';
 import { gzipSync } from 'node:zlib';
 import { Hono, type Context } from 'hono';
 import type { Logger } from 'pino';
+import { localForecastService } from './weather.js';
 import type { ServerConfig } from './config.js';
+import { addOwnerAuth, type Database } from './owner-auth.js';
+import { bodyLimit } from 'hono/body-limit';
+import { addCalendarFeed } from './calendar-feed.js';
+import { addGardenSync } from './garden-sync.js';
 
 const contentTypes: Record<string, string> = {
   '.css': 'text/css; charset=utf-8',
@@ -33,7 +38,12 @@ interface CatalogDocument {
   relations: Array<{ plantId: string; otherPlantId: string | null }>;
 }
 
-export function createApp(config: ServerConfig, logger: Logger) {
+export function createApp(
+  config: ServerConfig,
+  logger: Logger,
+  database?: Database,
+  shutdown?: AbortSignal,
+) {
   const app = new Hono();
   const webRoot = resolve(
     config.WEB_DIST_DIR ?? fileURLToPath(new URL('../../web/dist', import.meta.url)),
@@ -73,12 +83,19 @@ export function createApp(config: ServerConfig, logger: Logger) {
   };
 
   app.use('*', async (context, next) => {
+    context.header(
+      'Content-Security-Policy',
+      "default-src 'self'; base-uri 'none'; frame-ancestors 'none'; object-src 'none'; form-action 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'",
+    );
+    context.header('X-Content-Type-Options', 'nosniff');
+    context.header('Referrer-Policy', 'no-referrer');
+    context.header('X-Frame-Options', 'DENY');
     const startedAt = performance.now();
     await next();
     logger.info(
       {
         method: context.req.method,
-        path: context.req.path,
+        route: context.req.routePath,
         status: context.res.status,
         durationMs: Math.round(performance.now() - startedAt),
       },
@@ -86,7 +103,30 @@ export function createApp(config: ServerConfig, logger: Logger) {
     );
   });
 
+  const limit = bodyLimit({
+    maxSize: 1024 * 1024,
+    onError: (c) => c.json({ error: 'Request is too large.' }, 413),
+  });
+  app.use('/api/*', (c, next) =>
+    c.req.method === 'PUT' && c.req.path.startsWith('/api/photos/') ? next() : limit(c, next),
+  );
   app.get('/healthz', (context) => context.json({ status: 'ok' }));
+
+  if (database) {
+    const authenticate = addOwnerAuth(app, database, config);
+    addGardenSync(app, database, authenticate, shutdown);
+    addCalendarFeed(app, database, authenticate);
+  }
+
+  const forecast = localForecastService(config);
+  app.post('/api/weather/forecast', async (context) => {
+    context.header('Cache-Control', 'no-store');
+    if (!config.WEATHER_ENABLED) return context.json({ error: 'Weather disabled' }, 403);
+    if (context.req.header('content-type')?.split(';')[0] !== 'application/json')
+      return context.json({ error: 'Expected JSON' }, 415);
+    const data = await forecast(await context.req.json().catch(() => null));
+    return data ? context.json(data) : context.json({ error: 'Forecast unavailable' }, 503);
+  });
 
   app.get('/api/catalog/version', async (context) => {
     try {
@@ -156,8 +196,8 @@ export function createApp(config: ServerConfig, logger: Logger) {
     }
   });
 
-  app.onError((error, context) => {
-    logger.error({ err: error, path: context.req.path }, 'request failed');
+  app.onError((_error, context) => {
+    logger.error({ method: context.req.method, route: context.req.routePath }, 'request failed');
     return context.json({ error: 'Internal server error' }, 500);
   });
 

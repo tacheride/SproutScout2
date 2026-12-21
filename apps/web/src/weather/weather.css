@@ -1,0 +1,52 @@
+.weather-options,
+.weather-outlook,
+.weather-night {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+}
+.weather-outlook {
+  border-radius: 16px;
+  background: var(--raised);
+  padding: 14px;
+}
+.weather-night {
+  border-top: 1px solid var(--line);
+  padding-top: 10px;
+  gap: 4px;
+}
+.weather-night ul {
+  margin: 0;
+  padding-left: 20px;
+}
+.studio .weather-check {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+}
+.weather-check input {
+  width: 20px;
+  height: 20px;
+  flex: none;
+}
+.frost-banner {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 12px;
+  margin-top: 8px;
+  border-radius: 14px;
+  background: #d9eeff;
+  color: #153957;
+  font-size: 14px;
+  font-weight: 650;
+  min-height: 44px;
+}
+.frost-banner svg {
+  flex: none;
+}
+.weather-panel {
+  scroll-margin-top: 80px;
+}

@@ -36,6 +36,13 @@
       "when": 1797701116387,
       "tag": "0004_area_blocks",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "6",
+      "when": 1797788362644,
+      "tag": "0005_garden_sync",
+      "breakpoints": true
     }
   ]
 }

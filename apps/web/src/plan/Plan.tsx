@@ -1,6 +1,6 @@
-import { useEffect, useRef, useState } from 'react';
+import { lazy, useEffect, useRef, useState } from 'react';
 import { getRouteApi, Link, useNavigate } from '@tanstack/react-router';
-import { CalendarDays, Download, Ellipsis, ListChecks, Plus } from 'lucide-react';
+import { Sun, CalendarDays, Download, Ellipsis, ListChecks, Plus } from 'lucide-react';
 import {
   calendarDayDifference,
   buildCalendarItems,
@@ -8,7 +8,7 @@ import {
   calendarToday,
   shiftCalendarDay,
 } from '@sproutscout/core';
-import { db, useSyncedRows } from '@sproutscout/local-db';
+import { db, useHousehold, useSyncedRows } from '@sproutscout/local-db';
 import {
   isoDateSchema,
   taskTypeSchema,
@@ -22,9 +22,11 @@ import { useSchedule } from '../garden/Schedule.js';
 import { setGardenDate } from '../garden/Timeline.js';
 import TaskAddSheet, { taskTypeLabels } from './TaskAddSheet.js';
 import TaskList from './TaskList.js';
+import { AssigneeField, CompletionTime, TaskAvatar, type TaskHousehold } from './TaskPeople.js';
 import Calendar, { calendarViews } from './Calendar.js';
 import './plan.css';
 
+const Today = lazy(() => import('./Today.js'));
 const planRoute = getRouteApi('/plan');
 const headingDate = new Intl.DateTimeFormat('en', {
   weekday: 'long',
@@ -52,7 +54,9 @@ export default function Plan() {
 
 function GardenPlan({ garden }: { garden: Garden }) {
   const navigate = useNavigate();
+  const household = useHousehold();
   const search: Record<string, unknown> = planRoute.useSearch();
+  const dashboard = search.panel === 'today';
   const calendar = search.panel === 'calendar';
   const view = calendarViews.find((name) => name === search.view) ?? 'Season';
   const tools = useRef<HTMLDialogElement>(null);
@@ -81,8 +85,13 @@ function GardenPlan({ garden }: { garden: Garden }) {
   }
   useEffect(() => {
     const refresh = () => setToday(calendarToday(garden.timezone));
+    refresh();
     const timer = setInterval(refresh, 60000);
-    return () => clearInterval(timer);
+    document.addEventListener('visibilitychange', refresh);
+    return () => {
+      clearInterval(timer);
+      document.removeEventListener('visibilitychange', refresh);
+    };
   }, [garden.timezone]);
   const {
     lookup: plants,
@@ -195,7 +204,7 @@ function GardenPlan({ garden }: { garden: Garden }) {
       </section>
     );
   if (loading || !areaRows || !taskRows) return <p role="status">Loading plan…</p>;
-  const common = { garden, areas, plantings, tasks, plants, today, onOpenTask: open };
+  const common = { garden, areas, plantings, tasks, plants, today, household, onOpenTask: open };
   return (
     <section className="studio plan">
       <header className="plan-heading">
@@ -225,8 +234,15 @@ function GardenPlan({ garden }: { garden: Garden }) {
       </header>
       <div className="plan-tabs" role="group" aria-label="Plan view">
         <button
-          aria-pressed={!calendar}
-          onClick={() => calendar && updateSearch({ panel: undefined })}
+          aria-pressed={dashboard}
+          onClick={() => !dashboard && updateSearch({ panel: 'today' })}
+        >
+          <Sun aria-hidden="true" />
+          Today
+        </button>
+        <button
+          aria-pressed={!calendar && !dashboard}
+          onClick={() => (calendar || dashboard) && updateSearch({ panel: undefined })}
         >
           <ListChecks aria-hidden="true" />
           Tasks
@@ -284,7 +300,13 @@ function GardenPlan({ garden }: { garden: Garden }) {
       )}
       {scheduleError && <p role="alert">Could not refresh missing tasks. Reload to retry.</p>}
       {error && <p role="alert">{error}</p>}
-      {calendar ? (
+      {dashboard ? (
+        <Today
+          {...common}
+          onOpenPlanting={openPlanting}
+          showTasks={() => updateSearch({ panel: undefined, area: undefined, type: undefined })}
+        />
+      ) : calendar ? (
         <Calendar
           {...common}
           view={view}
@@ -314,6 +336,7 @@ function GardenPlan({ garden }: { garden: Garden }) {
           area={areas.find((a) => a.id === active.areaId)?.name}
           planting={plantings.find((p) => p.id === active.plantingId)}
           timezone={garden.timezone}
+          household={household}
           close={() => open(null)}
           reschedule={(date) => void reschedule('task', active.id, date)}
           openPlanting={openPlanting}
@@ -328,6 +351,7 @@ function TaskDetails({
   area,
   planting,
   timezone,
+  household,
   task,
   close,
   reschedule,
@@ -337,17 +361,46 @@ function TaskDetails({
   area: string | undefined;
   planting: Planting | undefined;
   timezone: string;
+  household: TaskHousehold;
   close: () => void;
   reschedule: (date: string) => void;
   openPlanting: (id: string) => void;
 }) {
   const [date, setDate] = useState<string>(task.dueDate);
+  const [assigning, setAssigning] = useState(false);
+  const [assignmentError, setAssignmentError] = useState('');
+  const assignee = household?.members.find(({ id }) => id === task.assigneeUserId)?.displayName;
+  const completer = household?.members.find(({ id }) => id === task.completedByUserId)?.displayName;
   const ref = useRef<HTMLDialogElement>(null);
   useEffect(() => {
     const el = ref.current!;
     el.showModal();
     return () => el.close();
   }, []);
+
+  async function assign(assigneeUserId: Task['assigneeUserId']) {
+    if (assigning || assigneeUserId === task.assigneeUserId) return;
+    setAssigning(true);
+    setAssignmentError('');
+    try {
+      await change(assigneeUserId ? 'Task assigned' : 'Task unassigned', async () => {
+        const latest = await db.tasks.get(task.id);
+        if (
+          !latest ||
+          latest.deletedAt ||
+          latest.completedAt ||
+          latest.assigneeUserId !== task.assigneeUserId
+        )
+          throw Error('Task changed');
+        return [{ table: 'tasks', id: task.id, patch: { assigneeUserId } }];
+      });
+    } catch {
+      setAssignmentError('Could not update the assignee. Check the latest task and try again.');
+    } finally {
+      setAssigning(false);
+    }
+  }
+
   return (
     <dialog ref={ref} className="history-sheet" aria-label="Task details" onCancel={close}>
       <div className="bar">
@@ -364,11 +417,19 @@ function TaskDetails({
             ? 'Repeating task'
             : task.source === 'generated'
               ? 'Planting task'
-              : 'Garden task'}{' '}
+              : task.source === 'weather'
+                ? 'Frost warning'
+                : 'Garden task'}{' '}
           · Due {task.dueDate}
         </span>
         {!task.completedAt && task.snoozedUntil && (
           <span>Snoozed until {calendarToday(timezone, new Date(task.snoozedUntil))}</span>
+        )}
+        {task.completedAt && assignee && (
+          <span className="plan-task-person">
+            <TaskAvatar name={assignee} />
+            <span>Assigned to {assignee}</span>
+          </span>
         )}
       </div>
       {task.notes && <p>{task.notes}</p>}
@@ -376,9 +437,24 @@ function TaskDetails({
         <button onClick={() => openPlanting(task.plantingId!)}>Open planting</button>
       )}
       {task.completedAt ? (
-        <p>Completed · {calendarToday(timezone, new Date(task.completedAt))}</p>
+        <p className="plan-task-person">
+          {completer && <TaskAvatar name={completer} />}
+          <span>
+            {completer ? `Completed by ${completer}` : 'Completed'} ·{' '}
+            <CompletionTime time={task.completedAt} timezone={timezone} />
+          </span>
+        </p>
       ) : (
         <>
+          {household && (
+            <AssigneeField
+              members={household.members}
+              value={task.assigneeUserId}
+              onChange={(id) => void assign(id)}
+              disabled={assigning}
+            />
+          )}
+          {assignmentError && <p role="alert">{assignmentError}</p>}
           <label>
             Due date
             <input type="date" value={date} onChange={(event) => setDate(event.target.value)} />
@@ -398,6 +474,7 @@ function TaskDetails({
           <button
             className="primary"
             disabled={
+              assigning ||
               !isoDateSchema.safeParse(date).success ||
               (date === task.dueDate && !task.snoozedUntil)
             }

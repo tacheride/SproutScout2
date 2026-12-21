@@ -1,0 +1,118 @@
+.today-panel,
+.today-columns,
+.today-cards {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+  align-items: start;
+  overflow-wrap: anywhere;
+}
+.studio .today-panel h2 {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 18px;
+  margin: 0;
+}
+.today-panel h2 svg,
+.today-actions svg {
+  color: var(--shell-green);
+  flex: none;
+}
+.today-actions {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+.studio .today-actions button {
+  flex-direction: column;
+  font-size: 14px;
+  padding: 10px 3px;
+  line-height: 1.25;
+  gap: 6px;
+}
+.today-cards section,
+.studio .today-weather {
+  background: var(--shell-surface);
+  border: 1px solid var(--shell-border);
+  border-radius: 16px;
+  padding: 14px;
+}
+.studio .today-weather {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  text-decoration: none;
+  color: var(--shell-text);
+  background: color-mix(in srgb, var(--shell-green) 9%, var(--shell-surface));
+}
+.today-weather > svg {
+  width: 30px;
+  height: 30px;
+  flex: none;
+  color: var(--shell-green);
+}
+.today-weather > span {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  font-size: 14px;
+}
+.today-weather strong {
+  flex-basis: 100%;
+  font-size: 16px;
+}
+.today-weather small:empty {
+  display: none;
+}
+.today-cards p,
+.today-cards small {
+  color: var(--shell-muted);
+  font-size: 14px;
+  font-weight: 400;
+}
+.today-cards p {
+  margin: 8px 0 0;
+}
+.today-line,
+.today-entry {
+  border-top: 1px solid var(--shell-border);
+  margin-top: 10px;
+  padding-top: 10px;
+}
+.studio .today-line {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  text-decoration: none;
+  color: var(--shell-green);
+}
+.today-line small {
+  flex: none;
+}
+.studio button.today-crop {
+  display: grid;
+  justify-items: start;
+  background: none;
+  border: 0;
+  text-align: left;
+  color: var(--shell-green);
+  padding: 0;
+  gap: 3px;
+}
+.today-entry div {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+@media (min-width: 800px) {
+  .today-columns {
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  }
+  .studio .today-actions button {
+    flex-direction: row;
+  }
+}

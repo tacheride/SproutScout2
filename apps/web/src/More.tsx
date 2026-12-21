@@ -3,6 +3,9 @@ import { Link } from '@tanstack/react-router';
 import { Settings2, ChevronRight, CloudOff, CheckCircle2, BookOpen } from 'lucide-react';
 import { useProfile, useSyncedRows } from '@sproutscout/local-db';
 import { prepareCatalog } from './catalog-client.js';
+import Backup from './backup/Backup.js';
+import Sync from './sync/Sync.js';
+import Weather from './weather/Weather.js';
 import { Attribution } from './libraryContext.js';
 export default function More() {
   const profile = useProfile(),
@@ -38,6 +41,11 @@ export default function More() {
         </span>
         <ChevronRight />
       </Link>
+      <Backup />
+      <Sync />
+      {garden && (
+        <Weather key={garden.id} garden={garden} metric={profile?.units === 'metric'} settings />
+      )}
       <section className="garden-form">
         <h2>On this device</h2>
         <div className="row">

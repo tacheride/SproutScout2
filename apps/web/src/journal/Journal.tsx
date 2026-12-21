@@ -89,7 +89,8 @@ function LocationFields({
   );
 }
 
-function Editor({
+export function Editor({
+  quick,
   entry,
   initial,
   choices,
@@ -98,6 +99,7 @@ function Editor({
   gardenId,
   today,
 }: {
+  quick?: 'Watered' | 'Harvest' | 'Note';
   entry: JournalEntry | null;
   initial: Links;
   choices: Choices;
@@ -153,7 +155,13 @@ function Editor({
       );
     }
   }
-  const title = entry ? 'Edit entry' : 'New entry';
+  const title = entry
+    ? 'Edit entry'
+    : quick === 'Watered'
+      ? 'Log watering'
+      : quick === 'Harvest'
+        ? 'Record harvest'
+        : 'New entry';
   return (
     <dialog
       className="plan-task-sheet"
@@ -186,7 +194,7 @@ function Editor({
           <textarea
             name="note"
             rows={3}
-            defaultValue={entry?.text}
+            defaultValue={entry?.text ?? (quick === 'Note' ? '' : quick)}
             placeholder="What did you notice in the garden?"
           />
         </label>
@@ -237,7 +245,7 @@ function Editor({
   );
 }
 
-function weight(grams: number, metric: boolean) {
+export function weight(grams: number, metric: boolean) {
   return metric
     ? grams.toLocaleString('en', { maximumFractionDigits: 2 }) + ' g'
     : formatWeight(grams);

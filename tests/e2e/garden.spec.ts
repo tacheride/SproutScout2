@@ -663,3 +663,69 @@ test('map first actions stay above navigation on phones and beside the map on de
     'Red Leaf Lettuce',
   );
 });
+
+test('local frost warnings use the outdoor planting and keep a single completed task', async ({
+  page,
+}) => {
+  await page.clock.setFixedTime(new Date('2026-05-12T19:00:00Z'));
+  let requests = 0;
+  page.on('request', (r) => {
+    if (r.url().includes('/api/weather/')) requests++;
+  });
+  await openBed(page);
+  await choosePlant(page, 'Cherokee Purple');
+  await datesForTest(page);
+  await page.getByRole('button', { name: 'Place here' }).click();
+  await expect(page.locator('.bed-inspector')).toBeVisible();
+  await page.getByRole('link', { name: 'More', exact: true }).click();
+  await page.getByLabel('Forecast source').selectOption('manual');
+  await page.getByLabel(/Tonight/).fill('32');
+  await page.getByLabel(/Tomorrow/).fill('46');
+  await page.getByRole('button', { name: 'Save weather settings' }).click();
+  await expect(page.locator('.weather-outlook')).toContainText('Cherokee Purple · Sunny bed');
+  await page.getByRole('link', { name: 'View Plan' }).click();
+  const task = page.getByRole('button', {
+    name: 'Complete Protect plants from frost',
+    exact: true,
+  });
+  await expect(task).toHaveCount(1);
+  await page.reload();
+  await expect(task).toHaveCount(1);
+  await task.click();
+  await expect(page.locator('.plan-task-done')).toContainText('Protect plants from frost');
+  await page.reload();
+  await expect(page.locator('.plan-task-done')).toContainText('Protect plants from frost');
+  await expect(task).toHaveCount(0);
+  await page.locator('.frost-banner').click();
+  await expect(page.getByLabel('Forecast source')).toHaveValue('manual');
+  expect(requests).toBe(0);
+});
+
+test('Today preselects the planting and bed when logging an estimated harvest', async ({
+  page,
+}) => {
+  await page.clock.setFixedTime(new Date('2026-05-12T15:00:00Z'));
+  await openBed(page);
+  await choosePlant(page, 'Cherokee Purple');
+  await page.getByLabel('Plant date', { exact: true }).fill('2026-05-22');
+  await page.getByText('Placement options', { exact: true }).click();
+  await page.getByLabel('Harvest end', { exact: true }).fill('2026-08-31');
+  await page.getByRole('button', { name: 'Place here' }).click();
+  await expect(page.locator('.bed-inspector')).toBeVisible();
+  await page.getByRole('link', { name: 'Plan', exact: true }).click();
+  await page.getByRole('button', { name: 'Today', exact: true }).click();
+  await expect(page.getByText('No harvest windows open today.')).toBeVisible();
+  await page.clock.setFixedTime(new Date('2026-08-31T15:00:00Z'));
+  await page.reload();
+  await page.getByRole('button', { name: 'Log harvest for Cherokee Purple' }).click();
+  const sheet = page.getByRole('dialog', { name: 'Record harvest' });
+  await expect(sheet.locator('option:checked')).toHaveText(['Sunny bed', /Cherokee Purple/]);
+  await sheet.getByLabel('Pounds').fill('2');
+  await sheet.getByLabel('Harvest weight (oz)').fill('4');
+  await sheet.getByRole('button', { name: 'Save entry' }).click();
+  await expect(page.locator('.today-entry')).toContainText('2 lb 4 oz');
+  await expect(page.locator('.today-entry')).toContainText('Cherokee Purple');
+  await page.clock.setFixedTime(new Date('2026-09-01T15:00:00Z'));
+  await page.reload();
+  await expect(page.getByText('No harvest windows open today.')).toBeVisible();
+});

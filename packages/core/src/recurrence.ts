@@ -95,7 +95,7 @@ function localDate(now: Date, timeZone: string): IsoDate {
   return `${year}-${month}-${day}` as IsoDate;
 }
 
-function instanceId(templateId: string, date: IsoDate): Task['id'] {
+export function datedTaskId(templateId: string, date: IsoDate): Task['id'] {
   // FNV-1a 128 over domain-separated ASCII, encoded in the same base32 alphabet as ULIDs.
   // A deterministic ID lets offline clients and the server materialize the same occurrence.
   let hash = 0x6c62272e07bb014262b821756295c58dn;
@@ -145,7 +145,7 @@ export function recurringTaskInstances<Template extends RecurringTaskTemplate>(
     title: details.title,
     notes: details.notes,
     assigneeUserId: details.assigneeUserId,
-    id: instanceId(id, dueDate),
+    id: datedTaskId(id, dueDate),
     dueDate,
     deletedAt: null,
     completedAt: null,

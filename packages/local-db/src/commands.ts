@@ -22,6 +22,7 @@ export async function applyEdits(batch: Batch) {
       db.tasks,
       db.journal_entries,
       db.localPhotos,
+      db.pendingPhotos,
       db.device_state,
       db.outbox,
     ],
@@ -47,6 +48,8 @@ export async function applyEdits(batch: Batch) {
             const blob = await db.localPhotos.get(id);
             if (blob) {
               (undo.localPhotos ??= new Map()).set(id, blob);
+              // An earlier offline edit may still need these bytes on its way to the server.
+              if (await db.device_state.get('syncBinding')) await db.pendingPhotos.put(blob, id);
               await db.localPhotos.delete(id);
             }
           }

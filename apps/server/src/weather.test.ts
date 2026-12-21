@@ -4,22 +4,29 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { eq } from 'drizzle-orm';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { createApp } from './app.js';
+import { createLogger } from './logger.js';
 import { loadConfig } from './config.js';
 import { openDatabase } from './database.js';
 import { gardens } from './schema.js';
-import { getGardenForecast } from './weather.js';
+import { getGardenForecast, localForecastService } from './weather.js';
 
 const checkedAt = '2026-12-15T12:10:00.000Z';
 const firstHour = Date.parse('2026-12-15T12:00:00Z') / 1_000;
 const validResponse = {
-  hourly_units: { temperature_2m: '°C' },
-  hourly: { time: [firstHour, firstHour + 3_600], temperature_2m: [null, -2.5] },
+  hourly_units: { temperature_2m: '°C', rain: 'mm', showers: 'mm' },
+  hourly: {
+    time: [firstHour, firstHour + 3_600],
+    temperature_2m: [null, -2.5],
+    rain: [null, 1],
+    showers: [0, 0.5],
+  },
 };
 const expectedForecast = {
   fetchedAt: checkedAt,
   hours: [
     { time: '2026-12-15T12:00:00.000Z', temperatureC: null },
-    { time: '2026-12-15T13:00:00.000Z', temperatureC: -2.5 },
+    { time: '2026-12-15T13:00:00.000Z', temperatureC: -2.5, rainMm: 1.5 },
   ],
 };
 
@@ -75,7 +82,7 @@ describe('garden weather', () => {
     expect(Object.fromEntries((url as URL).searchParams)).toEqual({
       latitude: '0',
       longitude: '-89.5',
-      hourly: 'temperature_2m',
+      hourly: 'temperature_2m,rain,showers',
       temperature_unit: 'celsius',
       timeformat: 'unixtime',
       forecast_hours: '52',
@@ -201,4 +208,45 @@ describe('garden weather', () => {
     );
     expect(mockFetch).toHaveBeenCalledTimes(2);
   });
+});
+
+it('shares rounded forecast requests without a server garden and respects the weather switch', async () => {
+  const fetch = vi.fn<typeof globalThis.fetch>(async () => Response.json(validResponse));
+  const options = { fetch, now: () => Date.parse(checkedAt) };
+  const data = { latitude: 0.001, longitude: -89.501 };
+  expect(await localForecastService({ WEATHER_ENABLED: false }, options)(data)).toBeNull();
+  const request = localForecastService({ WEATHER_ENABLED: true }, options);
+  expect(await request({ ...data, latitude: 91 })).toBeNull();
+  expect(await request({ ...data, garden: 'private' })).toBeNull();
+  expect(fetch).not.toHaveBeenCalled();
+  const results = await Promise.all([request(data), request({ ...data, latitude: 0 })]);
+  expect(results).toEqual([expectedForecast, expectedForecast]);
+  expect(fetch).toHaveBeenCalledTimes(1);
+  expect(String(fetch.mock.calls[0]![0])).toContain('latitude=0&longitude=-89.5&');
+});
+
+it('serves local forecasts as uncached JSON and blocks requests when disabled', async () => {
+  const config = loadConfig({ LOG_LEVEL: 'silent' });
+  const logger = createLogger(config);
+  const fetch = vi.fn(async () => Response.json(validResponse));
+  vi.stubGlobal('fetch', fetch);
+  try {
+    const request = () =>
+      new Request('http://localhost/api/weather/forecast', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ latitude: 0, longitude: -89.5 }),
+      });
+    const disabled = createApp({ ...config, WEATHER_ENABLED: false }, logger);
+    expect((await disabled.request(request())).status).toBe(403);
+    expect(fetch).not.toHaveBeenCalled();
+    const app = createApp(config, logger);
+    const result = await app.request(request());
+    expect(result.status).toBe(200);
+    expect(result.headers.get('cache-control')).toBe('no-store');
+    expect(await result.json()).toMatchObject({ hours: expectedForecast.hours });
+    expect(fetch).toHaveBeenCalledTimes(1);
+  } finally {
+    vi.unstubAllGlobals();
+  }
 });

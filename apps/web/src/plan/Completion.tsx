@@ -15,6 +15,7 @@ export function completionEdits(
   items: Task[],
   today: string,
   areaFor: (t: Task) => Task['areaId'],
+  completedByUserId: Task['completedByUserId'],
   weights = new Map<string, number>(),
   photos: HarvestPhotos = new Map(),
 ) {
@@ -22,7 +23,7 @@ export function completionEdits(
   const edits: Edit[] = items.map((task) => ({
     table: 'tasks',
     id: task.id,
-    patch: { completedAt: now, snoozedUntil: null },
+    patch: { completedAt: now, completedByUserId, snoozedUntil: null },
   }));
   for (const task of items) {
     if (task.type !== 'harvest') continue;

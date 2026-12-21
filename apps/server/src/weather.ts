@@ -16,15 +16,30 @@ const coordinatesSchema = z.object({
 type Coordinates = z.infer<typeof coordinatesSchema>;
 
 const temperatureSchema = z.number().nullable();
+const rainSeries = z.array(z.number().nonnegative().nullable()).max(forecastHours).optional();
 const providerSchema = z.object({
-  hourly_units: z.object({ temperature_2m: z.literal('°C') }),
+  hourly_units: z.object({
+    temperature_2m: z.literal('°C'),
+    rain: z.string().optional(),
+    showers: z.string().optional(),
+  }),
   hourly: z.object({
     time: z.array(z.int().min(0).max(253_402_300_799)).min(1).max(forecastHours),
+    rain: rainSeries,
+    showers: rainSeries,
     temperature_2m: z.array(temperatureSchema).min(1).max(forecastHours),
   }),
 });
 const cachePayloadSchema = coordinatesSchema.extend({
-  hours: z.array(z.object({ time: z.iso.datetime(), temperatureC: temperatureSchema })).min(1),
+  hours: z
+    .array(
+      z.object({
+        time: z.iso.datetime(),
+        temperatureC: temperatureSchema,
+        rainMm: z.number().nonnegative().optional(),
+      }),
+    )
+    .min(1),
 });
 
 export type GardenForecast = Pick<z.infer<typeof cachePayloadSchema>, 'hours'> & {
@@ -42,7 +57,7 @@ async function fetchOpenMeteo(coordinates: Coordinates, options: WeatherOptions)
   url.search = new URLSearchParams({
     latitude: String(coordinates.latitude),
     longitude: String(coordinates.longitude),
-    hourly: 'temperature_2m',
+    hourly: 'temperature_2m,rain,showers',
     temperature_unit: 'celsius',
     timeformat: 'unixtime',
     forecast_hours: String(forecastHours),
@@ -57,7 +72,17 @@ async function fetchOpenMeteo(coordinates: Coordinates, options: WeatherOptions)
 
     const parsed = providerSchema.safeParse(await response.json());
     if (!parsed.success) return null;
-    const { time, temperature_2m: temperatures } = parsed.data.hourly;
+    const { time, temperature_2m: temperatures, rain, showers } = parsed.data.hourly;
+    const units = parsed.data.hourly_units;
+    const rainTotals =
+      units.rain === 'mm' &&
+      units.showers === 'mm' &&
+      rain?.length === time.length &&
+      showers?.length === time.length
+        ? rain.map((value, i) =>
+            value != null && showers[i] != null ? value + showers[i] : undefined,
+          )
+        : undefined;
     if (time.length !== temperatures.length || temperatures.every((value) => value === null)) {
       return null;
     }
@@ -67,6 +92,7 @@ async function fetchOpenMeteo(coordinates: Coordinates, options: WeatherOptions)
     return time.map((timestamp, index) => ({
       time: new Date(timestamp * 1_000).toISOString(),
       temperatureC: temperatures[index]!,
+      ...(rainTotals?.[index] != null ? { rainMm: rainTotals[index] } : {}),
     }));
   } catch {
     return null;
@@ -141,4 +167,31 @@ export async function getGardenForecast(
     .where(and(eq(weatherCache.gardenId, gardenId), eq(weatherCache.fetchedAt, startedAt)))
     .run();
   return saved.changes === 1 ? { fetchedAt: startedAt, hours } : null;
+}
+
+// Browser-only gardens have no server row. Share a bounded, short-lived
+// forecast per approximate location without writing garden data to SQLite.
+export function localForecastService(
+  config: Pick<ServerConfig, 'WEATHER_ENABLED'>,
+  options: WeatherOptions = {},
+) {
+  const cache = new Map<string, { expires: number; forecast: Promise<GardenForecast | null> }>();
+  return async (input: unknown) => {
+    if (!config.WEATHER_ENABLED) return null;
+    const coordinates = coordinatesSchema.strict().safeParse(input);
+    if (!coordinates.success) return null;
+    const latitude = Number(coordinates.data.latitude.toFixed(2));
+    const longitude = Number(coordinates.data.longitude.toFixed(2));
+    const key = latitude + ',' + longitude;
+    const now = (options.now ?? Date.now)();
+    for (const [location, row] of cache) if (row.expires <= now) cache.delete(location);
+    const previous = cache.get(key);
+    if (previous) return previous.forecast;
+    if (cache.size >= 64) return null;
+    const forecast = fetchOpenMeteo({ latitude, longitude }, options).then((hours) =>
+      hours ? { hours, fetchedAt: new Date(now).toISOString() } : null,
+    );
+    cache.set(key, { expires: now + cacheDurationMs, forecast });
+    return forecast;
+  };
 }

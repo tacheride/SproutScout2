@@ -39,7 +39,13 @@ import {
   MoveDown,
 } from 'lucide-react';
 import type { Area, Garden, Task } from '@sproutscout/shared';
-import { useHouseholdOverrides, newId, useSyncedRows, type AreaDraft } from '@sproutscout/local-db';
+import {
+  useHousehold,
+  useHouseholdOverrides,
+  newId,
+  useSyncedRows,
+  type AreaDraft,
+} from '@sproutscout/local-db';
 import { formatLength } from '@sproutscout/core';
 import { AreaForm, sunlight } from './AreaForm.js';
 import { HistoryTools, change } from './history.js';
@@ -625,6 +631,7 @@ function Today({
 }) {
   const tasks = useSyncedRows('tasks');
   const plantings = useSyncedRows('plantings');
+  const household = useHousehold();
   const [today, refresh] = useState(() => calendarToday(garden.timezone));
   useEffect(() => {
     const timer = setInterval(() => refresh(calendarToday(garden.timezone)), 60000);
@@ -642,6 +649,7 @@ function Today({
         [task],
         today,
         (t) => t.areaId ?? plantings?.find((row) => row.id === t.plantingId)?.areaId ?? null,
+        household?.userId ?? null,
         weights,
       );
       await change('Task completed', edits);

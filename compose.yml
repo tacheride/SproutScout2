@@ -9,6 +9,8 @@ services:
     environment:
       PORT: '3000'
       DATA_DIR: /data
+      BACKUP_HOUR: ${BACKUP_HOUR:-3}
+      BACKUP_RETENTION: ${BACKUP_RETENTION:-14}
       WEB_DIST_DIR: /app/web/dist
       MIGRATIONS_DIR: /app/server/migrations
       LOG_LEVEL: info

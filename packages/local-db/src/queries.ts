@@ -23,3 +23,7 @@ export function useHouseholdOverrides() {
       .toArray();
   }, []);
 }
+
+export function useSyncEnabled() {
+  return useLiveQuery(async () => Boolean(await db.device_state.get('sync')), []);
+}
