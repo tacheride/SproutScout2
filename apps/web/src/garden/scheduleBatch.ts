@@ -1,10 +1,10 @@
-import { occupancy } from '@sproutscout/core';
+import { occupancy, stableRecordId } from '@sproutscout/core';
 import { hasPlans, memberships, reservations, reserved } from './blockGeometry.js';
 import { plannedTasks, prepFor, plantingDates } from './growingTasks.js';
 import { fromPlanting, movePlan, editStep } from './growing.js';
 import { indoorOpening } from './dates.js';
 import { calendarToday, generateTasks, type GenerateTasksInput } from '@sproutscout/core';
-import { applyEdits, db, newId, type Edit } from '@sproutscout/local-db';
+import { applyEdits, db, type Edit } from '@sproutscout/local-db';
 import {
   lifeCycleSchema,
   plantingSchema,
@@ -25,6 +25,14 @@ export const scheduleFields = [
   'harvestEnd',
   'removeDate',
 ] as const;
+
+function protectedTask(task: Task) {
+  return task.completedAt || task.userEdited || task.snoozedUntil;
+}
+
+function generatedId(plantingId: string, ruleKey: string) {
+  return stableRecordId('generated:' + plantingId + ':' + ruleKey);
+}
 export function scheduleFor(
   garden: Garden,
   plant: CatalogPlant,
@@ -83,9 +91,10 @@ export async function scheduleBatch(
   const planned = edits.some((edit, i) => edit.patch.growing || prior[i]?.growing);
   if (prior.some(Boolean) || planned) {
     for (const task of await db.tasks.where('gardenId').equals(garden.id).toArray()) {
-      if (task.deletedAt || task.source !== 'generated') continue;
+      if (task.source !== 'generated') continue;
       if (!task.plantingId) {
-        if (task.ruleKey?.startsWith('prep:')) shared.set(task.ruleKey, task);
+        if (task.ruleKey?.startsWith('prep:') && (!shared.has(task.ruleKey) || !task.deletedAt))
+          shared.set(task.ruleKey, task);
         continue;
       }
       const group = byId.get(task.plantingId) ?? [];
@@ -148,12 +157,14 @@ export async function scheduleBatch(
     }
     const existing = byId.get(row.id) ?? [];
     const diff = scheduleFor(garden, plant, row, existing);
-    if (
+    const scheduleChanged =
       old &&
-      scheduleFields.some(
+      (scheduleFields.some(
         (key) => key in edit.patch && (key === 'growing' || old[key] !== row[key]),
-      )
-    ) {
+      ) ||
+        (old.deletedAt !== row.deletedAt && !row.deletedAt) ||
+        old.status !== row.status);
+    if (scheduleChanged) {
       snapshot.push([old, existing, diff]);
       for (const key of scheduleFields)
         if (key !== 'growing' && old[key] !== row[key])
@@ -166,8 +177,17 @@ export async function scheduleBatch(
           );
     }
     for (const patch of diff.create) {
+      const removed = existing.find((task) => task.deletedAt && task.ruleKey === patch.ruleKey);
+      if (removed && (!scheduleChanged || protectedTask(removed))) continue;
       lines.push('Add · ' + patch.title + ' · ' + patch.dueDate);
-      changes.push({ table: 'tasks', id: newId(), patch });
+      // Restore an explicitly re-enabled rule, retaining its ID and assignment.
+      changes.push({
+        table: 'tasks',
+        id: removed?.id ?? generatedId(patch.plantingId, patch.ruleKey),
+        patch: removed
+          ? { ...patch, deletedAt: null, assigneeUserId: removed.assigneeUserId }
+          : patch,
+      });
     }
     for (const { id, patch } of diff.update) {
       const before = existing.find((t) => t.id === id)!;
@@ -230,13 +250,13 @@ export async function scheduleBatch(
       const task = shared.get(key),
         date = due.get(key);
       if (snapshot.length) snapshot.push([key, task, date]);
-      if (task?.completedAt || task?.userEdited || task?.snoozedUntil) continue;
+      if (task && protectedTask(task)) continue;
       if (task) {
-        if (task.dueDate === date) continue;
+        if (task.deletedAt ? !date : task.dueDate === date) continue;
         changes.push({
           table: 'tasks',
           id: task.id,
-          patch: date ? { dueDate: date } : { deletedAt: now },
+          patch: date ? { dueDate: date, deletedAt: null } : { deletedAt: now },
         });
         lines.push(
           date
@@ -247,7 +267,7 @@ export async function scheduleBatch(
         const areaId = [...rows.values()].find((r) => prepFor(r)?.key === key)!.areaId;
         changes.push({
           table: 'tasks',
-          id: newId(),
+          id: stableRecordId('prep:' + garden.id + ':' + key),
           patch: {
             areaId,
             gardenId: garden.id,
@@ -288,7 +308,7 @@ export async function addMissingTasks(
     if (!plantings.length) return [];
     const grouped = new Map<string, Task[]>();
     for (const task of await db.tasks.where('gardenId').equals(garden.id).toArray()) {
-      if (!task.plantingId || task.deletedAt || task.source !== 'generated') continue;
+      if (!task.plantingId || task.source !== 'generated') continue;
       const group = grouped.get(task.plantingId) ?? [];
       group.push(task);
       grouped.set(task.plantingId, group);
@@ -299,8 +319,13 @@ export async function addMissingTasks(
       if (row.deletedAt || row.status === 'removed' || row.status === 'done') continue;
       const plant = plants.get(row.plantId);
       if (!plant) continue;
-      const diff = scheduleFor(garden, plant, row, grouped.get(row.id) ?? [], year);
-      for (const patch of diff.create) edits.push({ table: 'tasks', id: newId(), patch });
+      const existing = grouped.get(row.id) ?? [];
+      const knownRules = new Set(existing.map((task) => task.ruleKey));
+      const diff = scheduleFor(garden, plant, row, existing, year);
+      for (const patch of diff.create) {
+        if (!knownRules.has(patch.ruleKey))
+          edits.push({ table: 'tasks', id: generatedId(row.id, patch.ruleKey), patch });
+      }
     }
     return edits;
   });

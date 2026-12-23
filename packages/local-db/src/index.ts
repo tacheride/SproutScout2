@@ -1,6 +1,7 @@
-export { db, SproutScoutDatabase, type SyncedRows } from './database.js';
+export { db, SproutScoutDatabase, type PhotoPreview, type SyncedRows } from './database.js';
 export { advanceHlc, formatHlc, parseHlc, tickHlc, type HybridClockValue } from './clock.js';
 export {
+  HistoryConflictError,
   getDeviceId,
   getLocalHouseholdId,
   mutate,
@@ -8,7 +9,17 @@ export {
   removePlantOverride,
   savePlantOverride,
 } from './mutate.js';
-export { useSyncEnabled, useSyncedRow, useSyncedRows } from './queries.js';
+export {
+  useAreas,
+  useGardenTasks,
+  usePlantingTasks,
+  usePlantings,
+  useJournalRows,
+  useJournalYears,
+  useSyncEnabled,
+  useSyncedRow,
+  useSyncedRows,
+} from './queries.js';
 
 export { useHouseholdOverrides } from './queries.js';
 export {
@@ -23,4 +34,19 @@ export {
 export * from './profile.js';
 export * from './commands.js';
 export * from './recurrence.js';
-export * from './sync.js';
+export {
+  gardenTables,
+  type Household,
+  type Account,
+  type Binding,
+  useHousehold,
+  refreshHousehold,
+  useSyncState,
+  queuedPhotoIds,
+  useQueuedPhotoCount,
+  binding,
+  unlink,
+  link,
+  rememberHistory,
+  acknowledge,
+} from './sync.js';

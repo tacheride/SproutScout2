@@ -1,0 +1,19 @@
+#notifications {
+  scroll-margin-top: 84px;
+}
+.notification-form {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+.studio .notification-check {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+}
+.notification-check input {
+  width: 20px;
+  height: 20px;
+  flex: none;
+}

@@ -1,9 +1,9 @@
 import { useState } from 'react';
 import { Link } from '@tanstack/react-router';
 import { Droplets, NotebookPen, ShoppingBasket as Basket, Sprout } from 'lucide-react';
-import { useProfile, useSyncedRows } from '@sproutscout/local-db';
+import { useProfile, useJournalRows } from '@sproutscout/local-db';
 import type { Planting } from '@sproutscout/shared';
-import { shiftCalendarDay } from '@sproutscout/core';
+import { activeOutdoors, shiftCalendarDay } from '@sproutscout/core';
 import { monthNumber, monthRange, zoneWindows } from '../garden/dates.js';
 import Weather from '../weather/Weather.js';
 import { Editor, weight } from '../journal/Journal.js';
@@ -65,12 +65,8 @@ export default function Today({
   const { garden, areas, plantings, plants, today } = data;
   const profile = useProfile();
   const metric = profile?.units !== 'imperial';
-  const entries = useSyncedRows('journal_entries');
+  const recent = useJournalRows(garden.id, { through: today, limit: 3 });
   const [log, setLog] = useState<Log>();
-  const recent = entries
-    ?.filter((e) => !e.deletedAt && e.gardenId === garden.id && e.date <= today)
-    .sort((a, b) => b.date.localeCompare(a.date) || b.createdAt.localeCompare(a.createdAt))
-    .slice(0, 3);
   const crop = (p: Planting) => p.label || plants.get(p.plantId)?.commonName || p.plantId;
   const area = (id: string | null) => areas.find((a) => a.id === id)?.name;
   // Legacy plantings may have a maturity-derived task but no stored harvest start.
@@ -85,10 +81,7 @@ export default function Today({
       if (
         !start ||
         start > today ||
-        p.status === 'removed' ||
-        p.status === 'done' ||
-        (p.transplantDate ?? p.sowDate ?? today) > today ||
-        (p.removeDate && today > p.removeDate)
+        !activeOutdoors(p, today, plants.get(p.plantId)?.lifeCycle === 'perennial')
       )
         return [];
       const end = p.harvestEnd ?? p.removeDate ?? start;

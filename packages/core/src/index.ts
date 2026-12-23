@@ -27,3 +27,4 @@ export * from './ical.js';
 export * from './succession.js';
 export * from './yield.js';
 export * from './frost.js';
+export * from './care.js';

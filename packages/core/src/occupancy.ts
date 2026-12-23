@@ -20,3 +20,15 @@ export function seasonState(row: Dates, perennial: boolean, date: string) {
   const dormant = perennial && active && !!row.harvestEnd && date > row.harvestEnd;
   return { ghost: !active, dormant };
 }
+
+export function activeOutdoors(
+  row: Dates & Pick<Planting, 'deletedAt' | 'status'>,
+  day: string,
+  perennial: boolean,
+) {
+  if (row.deletedAt || row.status === 'removed' || row.status === 'done') return false;
+  const start = row.transplantDate ?? row.sowDate;
+  const end = row.removeDate ?? (perennial ? null : row.harvestEnd);
+  if (!start && (row.status === 'planned' || row.status === 'started')) return false;
+  return (!start || start <= day) && (!end || day <= end);
+}

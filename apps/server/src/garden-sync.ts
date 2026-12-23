@@ -1,214 +1,14 @@
-import { isDeepStrictEqual } from 'node:util';
-import { opSchema, syncedTableSchemas, ulidSchema, type Op } from '@sproutscout/shared';
-import { and, asc, desc, eq, gt, sql } from 'drizzle-orm';
+import { createHash } from 'node:crypto';
+import { ulidSchema } from '@sproutscout/shared';
+import { and, eq, sql } from 'drizzle-orm';
 import type { Context, Hono } from 'hono';
 import { bodyLimit } from 'hono/body-limit';
-import { z } from 'zod';
-import { membersOf, memberId, type addOwnerAuth, type Database } from './owner-auth.js';
-import { ops, photoBlobs, syncRows } from './schema.js';
-
-const tables = z.enum([
-  'gardens',
-  'areas',
-  'plantings',
-  'plant_overrides',
-  'tasks',
-  'journal_entries',
-]);
-const deviceIdSchema = z
-  .string()
-  .min(1)
-  .max(128)
-  .regex(/^[A-Za-z\d_-]+$/);
-const pushOpSchema = opSchema.extend({
-  table: tables,
-  deviceId: deviceIdSchema,
-  hlc: z.string().regex(/^\d{13}:\d{6}:[A-Za-z\d_-]{1,128}$/),
-});
-type PushOp = z.infer<typeof pushOpSchema>;
-const maxOps = 500;
-const pushSchema = z.object({ deviceId: deviceIdSchema, ops: z.array(z.unknown()).max(maxOps) });
-const pagination = z.object({
-  cursor: z.coerce.number().int().min(0).max(Number.MAX_SAFE_INTEGER).default(0),
-  limit: z.coerce.number().int().min(1).max(maxOps).default(maxOps),
-});
-type PushRequest = z.infer<typeof pushSchema>;
-type StoredRow = typeof syncRows.$inferSelect;
-const opColumns = {
-  id: ops.id,
-  deviceId: ops.deviceId,
-  hlc: ops.hlc,
-  table: ops.table,
-  rowId: ops.rowId,
-  kind: ops.kind,
-  patch: ops.patch,
-};
-
-class BatchError extends Error {
-  constructor(
-    readonly index: number,
-    reason: string,
-  ) {
-    super(reason);
-  }
-}
-
-function requestOpId(input: unknown): string {
-  if (typeof input !== 'object' || input === null || !('id' in input)) return '';
-  const id = ulidSchema.safeParse(input.id);
-  return id.success ? id.data : '';
-}
-
-function applyOperation(
-  householdId: string,
-  op: PushOp,
-  row: StoredRow | undefined,
-  index: number,
-): StoredRow {
-  if (!row && op.kind !== 'put') throw new BatchError(index, 'A new record requires a put.');
-  const clocks = { ...row?.clocks };
-  const data: Record<string, unknown> = { deletedAt: null, ...row?.data };
-  const schema = syncedTableSchemas[op.table];
-  const shape: Record<string, z.ZodType> = schema.shape;
-  if (Object.hasOwn(op.patch, 'id') && op.patch.id !== op.rowId)
-    throw new BatchError(index, 'The row ID does not match the record.');
-  if (Object.hasOwn(op.patch, 'householdId') && op.patch.householdId !== householdId)
-    throw new BatchError(index, 'The record belongs to another household.');
-  // Local edits to an existing tombstone can also be tagged as deletes. Only an
-  // explicit deletedAt field changes the deletion clock.
-  if (op.kind === 'delete' && op.patch.deletedAt === null)
-    throw new BatchError(index, 'Use a patch to restore a deleted record.');
-  for (const [field, value] of Object.entries(op.patch)) {
-    if (!Object.hasOwn(shape, field) || !shape[field]!.safeParse(value).success)
-      throw new BatchError(index, `Invalid ${op.table} field: ${field.slice(0, 80)}.`);
-    const clock = clocks[field];
-    if (!clock || op.hlc > clock) {
-      data[field] = value;
-      clocks[field] = op.hlc;
-    } else if (op.hlc === clock && !isDeepStrictEqual(data[field], value)) {
-      throw new BatchError(index, 'A different value already uses this clock.');
-    }
-  }
-  const validated = schema.safeParse(data);
-  if (!validated.success || validated.data.id !== op.rowId)
-    throw new BatchError(index, `Invalid ${op.table} record.`);
-  if ('householdId' in validated.data && validated.data.householdId !== householdId)
-    throw new BatchError(index, 'The record belongs to another household.');
-  return { householdId, table: op.table, rowId: op.rowId, data: validated.data, clocks };
-}
-
-function pushOps(database: Database, householdId: string, userId: string, request: PushRequest) {
-  try {
-    const accepted = database.transaction(
-      (transaction) => {
-        const getRow = (table: string, rowId: string) =>
-          transaction
-            .select()
-            .from(syncRows)
-            .where(
-              and(
-                eq(syncRows.householdId, householdId),
-                eq(syncRows.table, table),
-                eq(syncRows.rowId, rowId),
-              ),
-            )
-            .get();
-        const members = new Set(membersOf(database, householdId).map((m) => m.id));
-        const changedRows = new Map<string, { row: StoredRow; index: number }>();
-        const batch = request.ops.map((input, index) => {
-          const parsed = pushOpSchema.safeParse(input);
-          if (!parsed.success) throw new BatchError(index, 'Invalid operation.');
-          const op = parsed.data;
-          if (op.deviceId !== request.deviceId || !op.hlc.endsWith(`:${op.deviceId}`))
-            throw new BatchError(index, 'The operation device does not match.');
-          return { op, index };
-        });
-        // A batch can arrive with a patch before the row's initial snapshot.
-        // Stage complete records first, retaining input indices for acknowledgements.
-        const ordered = [...batch].sort(
-          (a, b) => Number(b.op.kind === 'put') - Number(a.op.kind === 'put'),
-        );
-        for (const { op, index } of ordered) {
-          const existing = transaction
-            .select({ ...opColumns, householdId: ops.householdId })
-            .from(ops)
-            .where(eq(ops.id, op.id))
-            .get();
-          if (existing) {
-            if (!isDeepStrictEqual(existing, { ...op, householdId }))
-              throw new BatchError(index, 'The operation ID is already in use.');
-            continue;
-          }
-          if (
-            op.table === 'tasks' &&
-            typeof op.patch.completedByUserId === 'string' &&
-            op.patch.completedByUserId !== memberId(userId)
-          ) {
-            const old = getRow(op.table, op.rowId);
-            if (
-              old?.data.completedByUserId !== op.patch.completedByUserId ||
-              ('completedAt' in op.patch && op.patch.completedAt !== old.data.completedAt)
-            )
-              throw new BatchError(index, 'Cannot complete tasks for someone else.');
-          }
-          const row = applyOperation(householdId, op, getRow(op.table, op.rowId), index);
-          transaction
-            .insert(syncRows)
-            .values(row)
-            .onConflictDoUpdate({
-              target: [syncRows.householdId, syncRows.table, syncRows.rowId],
-              set: { data: row.data, clocks: row.clocks },
-            })
-            .run();
-          transaction
-            .insert(ops)
-            .values({ ...op, householdId })
-            .run();
-          changedRows.set(`${op.table}:${op.rowId}`, { row, index });
-        }
-        // Check links after staging the whole batch so parent records can arrive later in it.
-        for (const { row, index } of changedRows.values()) {
-          const data = row.data;
-          for (const [field, target] of [
-            ['gardenId', 'gardens'],
-            ['areaId', 'areas'],
-            ['plantingId', 'plantings'],
-          ] as const) {
-            if (typeof data[field] === 'string' && !getRow(target, data[field]))
-              throw new BatchError(index, `The ${field} record is missing from this household.`);
-          }
-          for (const field of ['completedByUserId', 'assigneeUserId']) {
-            if (typeof data[field] === 'string' && !members.has(data[field]))
-              throw new BatchError(index, `The ${field} account is outside this household.`);
-          }
-          if (!data.deletedAt && Array.isArray(data.photoIds)) {
-            for (const id of data.photoIds as string[]) {
-              const photo = transaction
-                .select({ id: photoBlobs.id })
-                .from(photoBlobs)
-                .where(and(eq(photoBlobs.householdId, householdId), eq(photoBlobs.id, id)))
-                .get();
-              if (!photo)
-                throw new BatchError(index, 'Upload journal photos before syncing their entries.');
-            }
-          }
-        }
-        return batch.map(({ op }) => op.id);
-      },
-      { behavior: 'immediate' },
-    );
-    return { accepted, rejected: [] };
-  } catch (error) {
-    if (!(error instanceof BatchError)) throw error;
-    return {
-      accepted: [],
-      rejected: request.ops.map((input, index) => ({
-        id: requestOpId(input),
-        reason: index === error.index ? error.message : 'Batch rolled back.',
-      })),
-    };
-  }
-}
+import type { Database } from './database.js';
+import type { addOwnerAuth } from './owner-auth.js';
+import { photoBlobs } from './schema.js';
+import { syncHistory, historyHead } from './sync-history.js';
+import { pushSchema, pagination, pushOps, pullOps, pullRows } from './garden-operations.js';
+import { resizePhoto } from './journal-photo.js';
 
 const limitBody = (maxSize: number) =>
   bodyLimit({
@@ -223,7 +23,13 @@ export function addGardenSync(
   authenticate: ReturnType<typeof addOwnerAuth>,
   shutdown?: AbortSignal,
 ) {
+  const history = syncHistory(database);
+  const mismatch = (context: Context) =>
+    context.json({ error: 'Sync history changed. Save a garden backup before recovery.' }, 412);
   const listeners = new Set<{ householdId: string; notify: () => void; close: () => void }>();
+  function notifyHousehold(householdId: string) {
+    for (const listener of listeners) if (listener.householdId === householdId) listener.notify();
+  }
   shutdown?.addEventListener(
     'abort',
     () => {
@@ -252,14 +58,7 @@ export function addGardenSync(
           try {
             // Recheck the original cookie without prolonging an idle session.
             if (authenticate(context, false)?.householdId !== householdId) return close();
-            const cursor =
-              database
-                .select({ seq: ops.seq })
-                .from(ops)
-                .where(eq(ops.householdId, householdId))
-                .orderBy(desc(ops.seq))
-                .limit(1)
-                .get()?.seq ?? 0;
+            const cursor = historyHead(database, householdId)?.seq ?? 0;
             if (cursor === last && !heartbeat) return;
             if ((controller.desiredSize ?? 0) <= 0) return close();
             const frame = cursor === last ? ': keep-alive' : 'data: ' + JSON.stringify({ cursor });
@@ -299,11 +98,10 @@ export function addGardenSync(
       return context.json({ error: 'Expected JSON.' }, 415);
     const body = pushSchema.safeParse(await context.req.json().catch(() => null));
     if (!body.success) return context.json({ error: 'Invalid sync batch.' }, 400);
+    if (!history.matches(context, account.householdId)) return mismatch(context);
     const result = pushOps(database, account.householdId, account.userId, body.data);
-    if (result.accepted.length) {
-      for (const listener of listeners)
-        if (listener.householdId === account.householdId) listener.notify();
-    }
+    if (result.accepted.length) notifyHousehold(account.householdId);
+    history.stamp(context, account.householdId);
     return context.json(result);
   });
 
@@ -313,19 +111,14 @@ export function addGardenSync(
     const parsed = pagination.safeParse(context.req.query());
     if (!parsed.success) return context.json({ error: 'Invalid sync cursor or limit.' }, 400);
     const { cursor, limit } = parsed.data;
-    const entries = database
-      .select({ seq: ops.seq, op: opColumns })
-      .from(ops)
-      .where(and(eq(ops.householdId, account.householdId), gt(ops.seq, cursor)))
-      .orderBy(asc(ops.seq))
-      .limit(limit + 1)
-      .all();
-    const page = entries.slice(0, limit);
-    return context.json({
-      ops: page.map(({ op }) => op as Op),
-      nextCursor: page.at(-1)?.seq ?? cursor,
-      hasMore: entries.length > limit,
-    });
+    if (!history.matches(context, account.householdId, cursor)) return mismatch(context);
+    history.stamp(context, account.householdId);
+    if (context.req.query('view') === 'rows') {
+      const expected = context.req.header('X-Sprout-Household');
+      if (expected && expected !== account.householdId) return mismatch(context);
+      return context.json(pullRows(database, account.householdId, cursor, limit));
+    }
+    return context.json(pullOps(database, account.householdId, cursor, limit));
   });
 
   const maxPhotoBytes = 15 * 1024 * 1024;
@@ -336,35 +129,70 @@ export function addGardenSync(
     if (!id.success) return context.json({ error: 'Invalid photo ID.' }, 400);
     if (context.req.header('content-type')?.toLowerCase() !== 'image/jpeg')
       return context.json({ error: 'Expected a JPEG image.' }, 415);
+    if (!history.matches(context, account.householdId)) return mismatch(context);
     const jpeg = Buffer.from(await context.req.arrayBuffer());
     if (jpeg.length > maxPhotoBytes) return context.json({ error: 'Photo is too large.' }, 413);
-    if (!jpeg.subarray(0, 3).equals(Buffer.from([0xff, 0xd8, 0xff])))
-      return context.json({ error: 'Invalid JPEG image.' }, 400);
+    const key = { id: id.data, householdId: account.householdId };
+    const uploadHash = createHash('sha256').update(jpeg).digest('hex');
+    // The originating device retries its upload. Other devices may send the
+    // normalized copy back when editing an entry or restoring a backup.
+    function existing() {
+      const row = database
+        .select({ jpeg: photoBlobs.jpeg, uploadHash: photoBlobs.uploadHash })
+        .from(photoBlobs)
+        .where(and(eq(photoBlobs.householdId, key.householdId), eq(photoBlobs.id, key.id)))
+        .get();
+      if (!row) return;
+      return row.uploadHash === uploadHash || row.jpeg.equals(jpeg)
+        ? context.body(null, 204)
+        : context.json({ error: 'Photo ID is already in use.' }, 409);
+    }
+    const prior = existing();
+    if (prior) return prior;
+    const full = await resizePhoto(jpeg, 2048);
+    if (!full) return context.json({ error: 'Invalid JPEG image.' }, 400);
+    const thumbnail = await resizePhoto(full, 400);
+    if (!thumbnail) return context.json({ error: 'Cannot prepare photo.' }, 500);
     const inserted = database
       .insert(photoBlobs)
-      .values({ id: id.data, householdId: account.householdId, jpeg })
-      .onConflictDoUpdate({
-        target: [photoBlobs.householdId, photoBlobs.id],
-        set: { jpeg: sql`excluded.jpeg` },
-        setWhere: sql`${photoBlobs.jpeg} = excluded.jpeg`,
-      })
+      .values({ ...key, jpeg: full, thumbnail, uploadHash })
+      .onConflictDoNothing()
       .run();
-    if (!inserted.changes) return context.json({ error: 'Photo ID is already in use.' }, 409);
+    if (!inserted.changes)
+      return existing() ?? context.json({ error: 'Photo upload failed.' }, 409);
     return context.body(null, 204);
   });
-  app.get('/api/photos/:id', (context) => {
+  app.get('/api/photos/:id', async (context) => {
     const account = authenticate(context);
     if (!account) return unauthorized(context);
     const id = ulidSchema.safeParse(context.req.param('id'));
     if (!id.success) return context.json({ error: 'Invalid photo ID.' }, 400);
+    const where = and(eq(photoBlobs.householdId, account.householdId), eq(photoBlobs.id, id.data));
+    const expected = context.req.header('X-Sprout-Household');
+    if (expected && expected !== account.householdId)
+      return context.json({ error: 'Household changed.' }, 403);
+    const small = context.req.query('size') === 'thumbnail';
     const photo = database
-      .select({ jpeg: photoBlobs.jpeg })
+      .select({
+        jpeg: small ? photoBlobs.thumbnail : photoBlobs.jpeg,
+        fullBytes: sql<number>`length(${photoBlobs.jpeg})`,
+      })
       .from(photoBlobs)
-      .where(and(eq(photoBlobs.householdId, account.householdId), eq(photoBlobs.id, id.data)))
+      .where(where)
       .get();
     if (!photo) return context.json({ error: 'Photo not found.' }, 404);
+    let jpeg = photo.jpeg;
+    if (!jpeg) {
+      // Generate previews of pre-migration photos only when requested.
+      const source = database.select({ jpeg: photoBlobs.jpeg }).from(photoBlobs).where(where).get();
+      jpeg = (source && (await resizePhoto(source.jpeg, 400))) || null;
+      if (!jpeg) return context.json({ error: 'Thumbnail unavailable.' }, 422);
+      database.update(photoBlobs).set({ thumbnail: jpeg }).where(where).run();
+    }
+    context.header('X-Sprout-Photo-Bytes', String(photo.fullBytes));
     context.header('Content-Type', 'image/jpeg');
     context.header('X-Content-Type-Options', 'nosniff');
-    return context.body(new Uint8Array(photo.jpeg));
+    return context.body(new Uint8Array(jpeg));
   });
+  return notifyHousehold;
 }

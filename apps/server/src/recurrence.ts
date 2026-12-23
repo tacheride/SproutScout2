@@ -1,56 +1,55 @@
 import { recurringTaskInstances } from '@sproutscout/core/recurrence';
-import { and, eq, isNotNull, isNull } from 'drizzle-orm';
+import { and, eq, isNull } from 'drizzle-orm';
 import type { Logger } from 'pino';
-import type { openDatabase } from './database.js';
-import { gardens, tasks } from './schema.js';
-
-type Database = ReturnType<typeof openDatabase>['database'];
+import type { Database } from './database.js';
+import { readGardens } from './garden-records.js';
+import { insertScheduledTasks } from './garden-operations.js';
+import { materializeLegacyTasks } from './legacy-gardens.js';
+import { households, users } from './schema.js';
 const dayMs = 24 * 60 * 60 * 1000;
 
-export function materializeRecurringTasks(database: Database, now = new Date()): number {
+export function materializeRecurringTasks(
+  database: Database,
+  now = new Date(),
+  notify?: (householdId: string) => void,
+): number {
+  let created = materializeLegacyTasks(database, now);
+  const owners = database
+    .select({ householdId: households.id, ownerId: users.id })
+    .from(households)
+    .innerJoin(users, eq(users.householdId, households.id))
+    .where(and(eq(users.role, 'owner'), isNull(households.deletedAt), isNull(users.deletedAt)))
+    .all();
   const timestamp = now.toISOString();
-  return database.transaction(
-    (transaction) => {
-      const templates = transaction
-        .select({ task: tasks, timezone: gardens.timezone })
-        .from(tasks)
-        .innerJoin(gardens, eq(gardens.id, tasks.gardenId))
-        .where(
-          and(
-            eq(tasks.source, 'manual'),
-            isNotNull(tasks.recurrence),
-            isNull(tasks.deletedAt),
-            isNull(gardens.deletedAt),
-          ),
-        )
-        .all();
 
-      let created = 0;
-      for (const { task, timezone } of templates) {
-        const instances = recurringTaskInstances(task, timezone, now);
-        if (instances.length === 0) continue;
-        created += transaction
-          .insert(tasks)
-          .values(
-            instances.map((instance) => ({
-              ...instance,
+  for (const { householdId, ownerId } of owners) {
+    const count = database.transaction(
+      () => {
+        let created = 0;
+        for (const { garden, tasks } of readGardens(database, householdId, 'recurrence')) {
+          for (const template of tasks) {
+            const instances = recurringTaskInstances(template, garden.timezone, now).map((row) => ({
+              ...row,
               createdAt: timestamp,
               updatedAt: timestamp,
-            })),
-          )
-          .onConflictDoNothing({ target: tasks.id })
-          .run().changes;
-      }
-      return created;
-    },
-    { behavior: 'immediate' },
-  );
+            }));
+            created += insertScheduledTasks(database, householdId, ownerId, now, instances);
+          }
+        }
+        return created;
+      },
+      { behavior: 'immediate' },
+    );
+    if (count) notify?.(householdId);
+    created += count;
+  }
+  return created;
 }
 
-export function startRecurringTaskSchedule(database: Database, logger: Logger): () => void {
+export function startRecurringTaskSchedule(run: () => number, logger: Logger): () => void {
   const materialize = () => {
     try {
-      const created = materializeRecurringTasks(database);
+      const created = run();
       if (created > 0) logger.info({ created }, 'materialized recurring tasks');
     } catch (error) {
       logger.error({ err: error }, 'recurring task materialization failed');

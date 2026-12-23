@@ -441,6 +441,8 @@ export const journalEntrySchema = syncedBaseSchema.extend({
   date: isoDateSchema,
   text: z.string(),
   harvestWeightG: z.number().finite().nonnegative().nullable(),
+  harvestTaskId: ulidSchema.nullable().optional(),
+  conflictingWeightsG: z.array(z.number().finite().nonnegative()).nullable().optional(),
   photoIds: z.array(ulidSchema),
 });
 

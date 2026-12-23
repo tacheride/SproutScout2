@@ -1,6 +1,6 @@
 import { test, expect, type Page } from '@playwright/test';
 
-import { setup } from './setupGarden.js';
+import { setup, choosePlant, datesForTest } from './setupGarden.js';
 test('first area saves without the secure-context UUID API', async ({ page }) => {
   await page.addInitScript(() => {
     Object.defineProperty(crypto, 'randomUUID', { value: undefined });
@@ -184,21 +184,6 @@ test('touch zoom and viewport limits', async ({ page, browserName }) => {
   await expect(page.getByLabel('Reset view')).toContainText('8.0×');
 });
 
-async function choosePlant(page: Page, name: string) {
-  await page.getByRole('button', { name: /^(Choose a plant|Plant)$/ }).click();
-  await page.getByLabel('Find a plant').fill(name);
-  await page
-    .getByRole('button', { name: 'Choose ' + name, exact: true })
-    .first()
-    .click();
-  // Preserve coverage of the original quick placement and legacy schedule path.
-  await page.getByRole('button', { name: 'Use basic dates' }).click();
-}
-async function datesForTest(page: Page) {
-  await page.getByLabel('Plant date', { exact: true }).fill('2026-05-01');
-  await page.getByText('Placement options', { exact: true }).click();
-  await page.getByLabel('Harvest end', { exact: true }).fill('2026-06-01');
-}
 test('three plants show live conflicts', async ({ page }, info) => {
   await openBed(page);
   for (const [name, status] of [

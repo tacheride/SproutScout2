@@ -6,7 +6,7 @@ import { SunHint } from './SunHint.js';
 import { useId, useMemo, useState, type FocusEvent } from 'react';
 import { Link } from '@tanstack/react-router';
 import { useDrag } from '@use-gesture/react';
-import { useSyncedRows } from '@sproutscout/local-db';
+import { usePlantingTasks } from '@sproutscout/local-db';
 import { isoDateSchema, plantingMethodSchema, type Sun, type Planting } from '@sproutscout/shared';
 import { addDays, format, parseISO } from 'date-fns';
 import { ChevronDown, ChevronUp, Copy, Move, Trash2, X } from 'lucide-react';
@@ -106,7 +106,7 @@ function DateEditor({
 }
 
 function GeneratedTasks({ id }: { id: string }) {
-  const tasks = useSyncedRows('tasks');
+  const tasks = usePlantingTasks(id);
   const generated = useMemo(
     () =>
       tasks

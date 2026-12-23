@@ -1,10 +1,4 @@
-import {
-  db,
-  type Plant,
-  type PlantRelation,
-  validCareValue,
-  type PlantOverride,
-} from '@sproutscout/local-db';
+import { db, type Plant, type PlantRelation } from '@sproutscout/local-db';
 
 export type CatalogPlant = Pick<
   Plant,
@@ -112,19 +106,7 @@ export function fitsUsdaZone(plant: CatalogPlant, zone: number): boolean {
   return minimum !== null && maximum !== null && zone >= minimum && zone <= maximum;
 }
 
-export function resolvePlants(plants: CatalogPlant[], rows: PlantOverride[] = []) {
-  const byPlant = new Map<string, Record<string, unknown>>();
-  for (const row of rows) {
-    if (row.deletedAt || !validCareValue(row.field, row.value)) continue;
-    const values = byPlant.get(row.plantId) ?? {};
-    values[row.field] = row.value;
-    byPlant.set(row.plantId, values);
-  }
-  return plants.map((plant) => {
-    const values = byPlant.get(plant.slug);
-    return values ? { ...plant, ...values, yours: Object.keys(values) } : plant;
-  });
-}
+export { resolvePlants } from '@sproutscout/core';
 export function missingPlacement(plant: CatalogPlant) {
   return (['spacingCm', 'daysToMaturity'] as const).filter((field) => (plant[field] ?? 0) <= 0);
 }

@@ -1,49 +1,20 @@
 import { randomBytes } from 'node:crypto';
 import { buildCalendarItems } from '@sproutscout/core/calendar';
 import { buildICalendar } from '@sproutscout/core/ical';
-import { areaSchema, gardenSchema, plantingSchema, taskSchema } from '@sproutscout/shared';
-import { and, asc, eq, inArray, isNull } from 'drizzle-orm';
+import { readGardens } from './garden-records.js';
+import { and, eq, isNull } from 'drizzle-orm';
 import type { Hono } from 'hono';
-import type { z } from 'zod';
-import type { addOwnerAuth, Database } from './owner-auth.js';
-import { households, syncRows, users } from './schema.js';
+import type { addOwnerAuth } from './owner-auth.js';
+import type { Database } from './database.js';
+import { households, users } from './schema.js';
 
 const feedPath = (token: string) => `/api/ics/${token}.ics`;
 
 function householdCalendar(database: Database, householdId: string) {
-  const rows = database
-    .select({ table: syncRows.table, data: syncRows.data })
-    .from(syncRows)
-    .where(
-      and(
-        eq(syncRows.householdId, householdId),
-        inArray(syncRows.table, ['gardens', 'areas', 'plantings', 'tasks']),
-      ),
-    )
-    .orderBy(asc(syncRows.rowId))
-    .all();
-
-  function activeRows<T extends { deletedAt: string | null }>(table: string, schema: z.ZodType<T>) {
-    return rows.flatMap((row) => {
-      if (row.table !== table || row.data.deletedAt) return [];
-      const parsed = schema.safeParse(row.data);
-      return parsed.success ? [parsed.data] : [];
-    });
-  }
-
-  const gardens = activeRows('gardens', gardenSchema);
-  const areas = activeRows('areas', areaSchema);
-  const plantings = activeRows('plantings', plantingSchema);
-  const tasks = activeRows('tasks', taskSchema);
   return buildICalendar(
-    gardens.flatMap((garden) => {
-      const areaIds = new Set(areas.filter((area) => area.gardenId === garden.id).map((a) => a.id));
-      return buildCalendarItems({
-        garden,
-        plantings: plantings.filter((planting) => areaIds.has(planting.areaId)),
-        tasks: tasks.filter((task) => !task.areaId || areaIds.has(task.areaId)),
-      });
-    }),
+    readGardens(database, householdId, 'calendar').flatMap(({ garden, plantings, tasks }) =>
+      buildCalendarItems({ garden, plantings, tasks }),
+    ),
   );
 }
 

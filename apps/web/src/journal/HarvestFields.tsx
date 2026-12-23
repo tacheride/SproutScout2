@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react';
+import { fullPhoto } from './photos.js';
+import { useEffect, useRef, useState } from 'react';
 import { db, newId } from '@sproutscout/local-db';
 import { gToLbOz } from '@sproutscout/core';
 import type { Ulid } from '@sproutscout/shared';
@@ -8,7 +9,7 @@ import './journal.css';
 export type Photos = Map<Ulid, Blob>;
 // Decode before opening the IndexedDB transaction. Store only raster image bytes
 // so uploaded files cannot execute active content when opened in a new tab.
-export async function preparePhotos(photos: Photos) {
+export async function preparePhotos(photos: Photos, edge = 2048) {
   const result = new Map<Ulid, ArrayBuffer>();
   for (const [id, file] of photos) {
     const image = new Image();
@@ -16,7 +17,7 @@ export async function preparePhotos(photos: Photos) {
     try {
       image.src = src;
       await image.decode();
-      const ratio = Math.min(1, 2048 / Math.max(image.naturalWidth, image.naturalHeight));
+      const ratio = Math.min(1, edge / Math.max(image.naturalWidth, image.naturalHeight));
       const canvas = document.createElement('canvas');
       canvas.width = Math.max(1, Math.round(image.naturalWidth * ratio));
       canvas.height = Math.max(1, Math.round(image.naturalHeight * ratio));
@@ -102,31 +103,113 @@ export function WeightFields({
   );
 }
 
-export function Photo({ id, blob }: { id: Ulid; blob?: Blob }) {
+async function previewPhoto(id: Ulid) {
+  const cached = await db.photoPreviews.get(id);
+  if (cached) return cached.jpeg;
+  const jpeg = await db.localPhotos.get(id);
+  if (!jpeg) throw Error('Photo missing');
+  // Older and newly captured local JPEGs already have a safe offline original.
+  const preview = (
+    await preparePhotos(new Map([[id, new Blob([jpeg], { type: 'image/jpeg' })]]), 400)
+  ).get(id)!;
+  await db
+    .transaction('rw', [db.localPhotos, db.photoPreviews], async () => {
+      if (await db.localPhotos.where(':id').equals(id).count())
+        await db.photoPreviews.put({ jpeg: preview, fullBytes: jpeg.byteLength }, id);
+    })
+    .catch(() => undefined);
+  return preview;
+}
+
+function PhotoViewer({ id, close }: { id: Ulid; close: () => void }) {
+  const ref = useRef<HTMLDialogElement>(null);
   const [src, setSrc] = useState('');
+  const [failed, fail] = useState(false);
   useEffect(() => {
-    let active = true;
-    let url = '';
-    void (async () => {
-      const file = blob ?? (await db.localPhotos.get(id));
-      if (active && file) {
-        url = URL.createObjectURL(
-          file instanceof Blob ? file : new Blob([file], { type: 'image/jpeg' }),
-        );
+    ref.current?.showModal();
+    let active = true,
+      url = '';
+    void fullPhoto(id, false)
+      .then((file) => {
+        if (!active) return;
+        url = URL.createObjectURL(new Blob([file], { type: 'image/jpeg' }));
         setSrc(url);
-      }
-    })().catch(() => setSrc(''));
+      })
+      .catch(() => {
+        if (active) fail(true);
+      });
     return () => {
       active = false;
       if (url) URL.revokeObjectURL(url);
     };
+  }, [id]);
+  return (
+    <dialog className="journal-viewer" aria-label="Full garden photo" ref={ref} onClose={close}>
+      <button type="button" onClick={() => ref.current?.close()}>
+        Close photo
+      </button>
+      {src ? (
+        <a href={src} target="_blank" rel="noreferrer">
+          <img src={src} alt="Full garden photo" />
+        </a>
+      ) : (
+        <p role="status">
+          {failed
+            ? 'Full photo unavailable. Reconnect and sign in to garden sync, then reopen the photo.'
+            : 'Loading full photo…'}
+        </p>
+      )}
+    </dialog>
+  );
+}
+
+export function Photo({ id, blob }: { id: Ulid; blob?: Blob }) {
+  const [src, setSrc] = useState('');
+  const [open, show] = useState(false);
+  const [failed, fail] = useState(false);
+  const ref = useRef<HTMLImageElement>(null);
+  useEffect(() => {
+    let active = true,
+      url = '';
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (!entries.some((entry) => entry.isIntersecting)) return;
+        observer.disconnect();
+        void (async () => {
+          const file = blob ?? new Blob([await previewPhoto(id)], { type: 'image/jpeg' });
+          if (active) {
+            url = URL.createObjectURL(file);
+            setSrc(url);
+          }
+        })().catch(() => {
+          if (active) fail(true);
+        });
+      },
+      { rootMargin: '300px' },
+    );
+    observer.observe(ref.current!);
+    return () => {
+      active = false;
+      observer.disconnect();
+      if (url) URL.revokeObjectURL(url);
+    };
   }, [id, blob]);
-  return src ? (
-    <a href={blob ? undefined : src} target="_blank" rel="noreferrer" className="journal-thumb">
-      <img src={src} alt="Garden photo" loading="lazy" />
-    </a>
+  const image = <img ref={ref} src={src || undefined} alt="Garden photo" loading="lazy" />;
+  if (failed) return <small>Photo unavailable</small>;
+  return blob ? (
+    <span className="journal-thumb">{image}</span>
   ) : (
-    <small>Photo unavailable</small>
+    <>
+      <button
+        type="button"
+        className="journal-thumb"
+        aria-label="Open full garden photo"
+        onClick={() => show(true)}
+      >
+        {image}
+      </button>
+      {open && <PhotoViewer id={id} close={() => show(false)} />}
+    </>
   );
 }
 

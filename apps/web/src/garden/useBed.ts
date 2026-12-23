@@ -9,7 +9,7 @@ import {
 import type { Area, Garden } from '@sproutscout/shared';
 import { shapeOf } from './scene.js';
 import { useState, useMemo, useEffect } from 'react';
-import { useHouseholdOverrides, useSyncedRows } from '@sproutscout/local-db';
+import { useHouseholdOverrides, usePlantings } from '@sproutscout/local-db';
 import { seasonState } from '@sproutscout/core';
 import { prepareCatalog, resolvePlants } from '../catalog-client.js';
 import type { Marker } from './scene.js';
@@ -32,7 +32,7 @@ export function useBed(area: Area | undefined, date: string, garden?: Garden) {
       active = false;
     };
   }, [attempt]);
-  const rows = useSyncedRows('plantings');
+  const rows = usePlantings(garden?.id, area?.id);
   const overrides = useHouseholdOverrides();
   const plants = useMemo(
     () => resolvePlants(catalog?.plants ?? [], overrides),

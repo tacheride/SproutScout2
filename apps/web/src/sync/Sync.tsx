@@ -2,23 +2,30 @@ import { useEffect, useState } from 'react';
 import { Link } from '@tanstack/react-router';
 import { Cloud, RefreshCw } from 'lucide-react';
 import CalendarFeed from './CalendarFeed.js';
-import { useHousehold, useSyncState, useProfile, useSyncedRows } from '@sproutscout/local-db';
+import {
+  useHousehold,
+  useQueuedPhotoCount,
+  useSyncState,
+  useProfile,
+  useSyncedRows,
+} from '@sproutscout/local-db';
 import { connect, disconnect, runSync, syncNow, useStatus } from './engine.js';
 import './sync.css';
 
 export function SyncRunner() {
   const state = useSyncState();
   const { status } = useStatus();
+  const recovering = status === 'recovery';
   useEffect(() => {
-    if (state?.enabled) return runSync();
+    if (state?.enabled && !recovering) return runSync();
     return undefined;
-  }, [state?.enabled]);
+  }, [state?.enabled, recovering]);
   useEffect(() => {
-    if (!state?.enabled || !state.pending) return;
+    if (!state?.enabled || !state.pending || recovering) return;
     const timer = setTimeout(() => void syncNow(), 900);
     return () => clearTimeout(timer);
-  }, [state?.enabled, state?.pending]);
-  if (!state?.enabled || status !== 'attention') return null;
+  }, [state?.enabled, state?.pending, recovering]);
+  if (!state?.enabled || (status !== 'attention' && status !== 'recovery')) return null;
   return (
     <Link to="/more" hash="sync" className="sync-notice">
       Sync needs attention · Check settings
@@ -26,11 +33,54 @@ export function SyncRunner() {
   );
 }
 
+function SyncSummary({ state }: { state: NonNullable<ReturnType<typeof useSyncState>> }) {
+  const { status, live } = useStatus();
+  const photos = useQueuedPhotoCount();
+  const changes = state.pending + (state.pending === 1 ? ' change' : ' changes');
+  const mode = !state.enabled
+    ? 'signedOut'
+    : status === 'synced' && state.pending
+      ? 'waiting'
+      : status;
+  const current = mode === 'synced';
+  const summary = {
+    signedOut: 'Signed out · changes saved locally',
+    recovery: 'Recovery needed · sync paused',
+    attention: 'Sync needs attention',
+    offline: 'Saved locally · waiting for connection',
+    syncing: state.pending ? 'Syncing ' + changes : 'Checking for updates…',
+    waiting: 'Saved locally · waiting to sync',
+    synced: 'All changes saved and synced',
+    idle: 'Connecting…',
+  }[mode];
+  return (
+    <div className="sync-summary" data-state={mode}>
+      <strong role="status">{summary}</strong>
+      {state.pending > 0 && (
+        <small>
+          {changes} queued
+          {photos !== undefined && ' · ' + photos + (photos === 1 ? ' photo' : ' photos')}
+        </small>
+      )}
+      <small>
+        {state.lastSync
+          ? (current ? 'Synced at ' : 'Last successful sync · ') +
+            new Date(state.lastSync).toLocaleString()
+          : 'Waiting for first successful sync'}
+      </small>
+      {current && (
+        <small>{live ? 'Live updates connected' : 'Checking periodically for updates'}</small>
+      )}
+      {mode === 'offline' && <small>Sync resumes automatically when you reconnect.</small>}
+    </div>
+  );
+}
+
 export default function Sync() {
   const state = useSyncState();
   const profile = useProfile();
   const gardens = useSyncedRows('gardens');
-  const { status, last, message, live } = useStatus();
+  const { status, message } = useStatus();
   const [action, setAction] = useState<'register' | 'login' | 'join'>();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -56,25 +106,29 @@ export default function Sync() {
         <Cloud />
         Device sync
       </h2>
+      {state.linked && <SyncSummary state={state} />}
       {state.enabled ? (
         <>
-          <strong role="status">
-            {status === 'offline'
-              ? 'Offline · changes queued'
-              : status === 'attention'
-                ? 'Sync needs attention'
-                : status === 'syncing'
-                  ? 'Syncing…'
-                  : state.pending
-                    ? 'Changes waiting'
-                    : last
-                      ? 'Synced at ' + last.toLocaleTimeString()
-                      : 'Connecting…'}
-          </strong>
-          {status === 'synced' && (
-            <small>{live ? 'Live updates connected' : 'Checking periodically for updates'}</small>
-          )}
           {message && <p>{message}</p>}
+          {status === 'recovery' && (
+            <div role="alert">
+              <ol>
+                <li>
+                  Save a <a href="#backup-title">garden backup</a> from this device. Keep any queued
+                  edits here.
+                </li>
+                <li>
+                  Check that the server is using the intended database. If you switch back to the
+                  original, retry sync here.
+                </li>
+                <li>
+                  If you intend to keep a restored server, sign in from a fresh browser profile.
+                  Compare your backup and re-enter any missing edits before retiring this profile.
+                </li>
+              </ol>
+              <p>Do not clear this browser’s storage. Signing out does not reset its history.</p>
+            </div>
+          )}
           <small>
             Local edits stay on this device when you sign out. Anyone using this browser can still
             open the garden.
@@ -82,14 +136,12 @@ export default function Sync() {
           <div className="row">
             <button disabled={busy || status === 'syncing'} onClick={() => void perform(syncNow)}>
               <RefreshCw />
-              Sync now
+              {status === 'recovery' ? 'Retry original server' : 'Sync now'}
             </button>
             <button disabled={busy} onClick={() => void perform(disconnect)}>
               Sign out
             </button>
           </div>
-          <HouseholdSettings />
-          <CalendarFeed />
           {status === 'attention' && !action && (
             <button onClick={() => setAction('login')}>Sign in again</button>
           )}
@@ -98,7 +150,7 @@ export default function Sync() {
         <>
           <p>
             {state.linked
-              ? 'Signed out. Sign back in to send any local edits.'
+              ? 'Sign back in to send any local edits.'
               : garden
                 ? 'Connect this garden to your own SproutScout server. Download a backup first.'
                 : 'Already have a synced garden? Sign in before creating a new garden on this device.'}
@@ -114,6 +166,12 @@ export default function Sync() {
               <button onClick={() => setAction('login')}>Sign in to sync</button>
             </div>
           )}
+        </>
+      )}
+      {state.enabled && !action && (
+        <>
+          <HouseholdSettings />
+          <CalendarFeed />
         </>
       )}
       {action && (

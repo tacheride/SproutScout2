@@ -1,3 +1,4 @@
+import type { Database } from './database.js';
 import { readFile, stat } from 'node:fs/promises';
 import { extname, isAbsolute, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -7,10 +8,13 @@ import { Hono, type Context } from 'hono';
 import type { Logger } from 'pino';
 import { localForecastService } from './weather.js';
 import type { ServerConfig } from './config.js';
-import { addOwnerAuth, type Database } from './owner-auth.js';
+import { addOwnerAuth } from './owner-auth.js';
 import { bodyLimit } from 'hono/body-limit';
 import { addCalendarFeed } from './calendar-feed.js';
+import { addPush } from './push.js';
+import { runNotifications, type CatalogCrop } from './notifications.js';
 import { addGardenSync } from './garden-sync.js';
+import { materializeRecurringTasks } from './recurrence.js';
 
 const contentTypes: Record<string, string> = {
   '.css': 'text/css; charset=utf-8',
@@ -34,7 +38,7 @@ interface CatalogAsset {
 
 interface CatalogDocument {
   version: string;
-  plants: Array<{ slug: string }>;
+  plants: CatalogCrop[];
   relations: Array<{ plantId: string; otherPlantId: string | null }>;
 }
 
@@ -112,13 +116,33 @@ export function createApp(
   );
   app.get('/healthz', (context) => context.json({ status: 'ok' }));
 
+  const forecast = localForecastService(config);
+  async function catalog() {
+    fullCatalogPromise ??= readFile(resolve(catalogRoot, 'catalog.json'), 'utf8')
+      .then((text) => JSON.parse(text) as CatalogDocument)
+      .catch((error) => {
+        fullCatalogPromise = undefined;
+        throw error;
+      });
+    return fullCatalogPromise;
+  }
+  let checkNotifications: (() => Promise<void>) | undefined;
+  let checkRecurringTasks: ((now?: Date) => number) | undefined;
   if (database) {
     const authenticate = addOwnerAuth(app, database, config);
-    addGardenSync(app, database, authenticate, shutdown);
+    const notify = addGardenSync(app, database, authenticate, shutdown);
+    checkRecurringTasks = (now) => materializeRecurringTasks(database, now, notify);
+    addPush(app, database, authenticate, config.WEATHER_ENABLED);
+    checkNotifications = () =>
+      runNotifications(database, {
+        forecast,
+        catalog: async () => (await catalog()).plants,
+        notify,
+        logger,
+      });
     addCalendarFeed(app, database, authenticate);
   }
 
-  const forecast = localForecastService(config);
   app.post('/api/weather/forecast', async (context) => {
     context.header('Cache-Control', 'no-store');
     if (!config.WEATHER_ENABLED) return context.json({ error: 'Weather disabled' }, 403);
@@ -140,21 +164,18 @@ export function createApp(
   app.get('/api/catalog/index', (context) => respondWithCatalog(context, 'search-index.json'));
   app.get('/api/catalog/plants/:slug', async (context) => {
     try {
-      fullCatalogPromise ??= readFile(resolve(catalogRoot, 'catalog.json'), 'utf8').then(
-        (text) => JSON.parse(text) as CatalogDocument,
-      );
-      const catalog = await fullCatalogPromise;
-      const plant = catalog.plants.find((entry) => entry.slug === context.req.param('slug'));
+      const document = await catalog();
+      const plant = document.plants.find((entry) => entry.slug === context.req.param('slug'));
       if (!plant) return context.json({ error: 'Plant not found.' }, 404);
-      const relations = catalog.relations.filter(
+      const relations = document.relations.filter(
         (relation) => relation.plantId === plant.slug || relation.otherPlantId === plant.slug,
       );
-      const body = JSON.stringify({ version: catalog.version, plant, relations });
+      const body = JSON.stringify({ version: document.version, plant, relations });
       const etag = `"${createHash('sha256').update(body).digest('hex')}"`;
       context.header('ETag', etag);
       context.header('Cache-Control', 'no-cache');
       if (context.req.header('if-none-match') === etag) return context.body(null, 304);
-      return context.json({ version: catalog.version, plant, relations });
+      return context.json({ version: document.version, plant, relations });
     } catch {
       return context.json({ error: 'Catalog is not built yet.' }, 503);
     }
@@ -201,5 +222,5 @@ export function createApp(
     return context.json({ error: 'Internal server error' }, 500);
   });
 
-  return app;
+  return Object.assign(app, { checkNotifications, checkRecurringTasks });
 }

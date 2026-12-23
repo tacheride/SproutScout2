@@ -1,3 +1,5 @@
+import { randomUUID } from 'node:crypto';
+import { historyKey } from './sync-history.js';
 import { cp, lstat, mkdir, mkdtemp, readdir, rename, rm } from 'node:fs/promises';
 import { basename, join, resolve } from 'node:path';
 import BetterSqlite3 from 'better-sqlite3';
@@ -42,6 +44,10 @@ export async function createServerBackup(config: BackupConfig): Promise<string> 
     const backup = new BetterSqlite3(backupPath, { fileMustExist: true });
     try {
       backup.pragma('journal_mode = DELETE');
+      // Only the snapshot changes identity. Running devices keep syncing normally.
+      backup
+        .prepare('INSERT OR REPLACE INTO settings (key,value,updated_at) VALUES (?,?,?)')
+        .run(historyKey, JSON.stringify(randomUUID()), new Date().toISOString());
       if (backup.pragma('integrity_check', { simple: true }) !== 'ok') {
         throw new Error('SQLite backup failed its integrity check.');
       }

@@ -1,3 +1,4 @@
+import { calendarToday } from './calendar.js';
 import type { IsoDate, Task } from '@sproutscout/shared';
 
 const dayMs = 24 * 60 * 60 * 1000;
@@ -74,32 +75,19 @@ export function expandRecurrence(
   return dates;
 }
 
-function localDate(now: Date, timeZone: string): IsoDate {
-  let formatter: Intl.DateTimeFormat;
-  try {
-    formatter = new Intl.DateTimeFormat('en', {
-      timeZone,
-      year: 'numeric',
-      month: '2-digit',
-      day: '2-digit',
-    });
-  } catch (error) {
-    if (!(error instanceof RangeError)) throw error;
-    // Garden records accept arbitrary time zone strings. Keep those schedules usable in UTC.
-    return now.toISOString().slice(0, 10) as IsoDate;
-  }
-  const parts = formatter.formatToParts(now);
-  const year = parts.find(({ type }) => type === 'year')?.value.padStart(4, '0');
-  const month = parts.find(({ type }) => type === 'month')?.value;
-  const day = parts.find(({ type }) => type === 'day')?.value;
-  return `${year}-${month}-${day}` as IsoDate;
+export function datedTaskId(templateId: string, date: IsoDate): Task['id'] {
+  return recordHash(`sproutscout:recurring:${templateId}:${date}`);
 }
 
-export function datedTaskId(templateId: string, date: IsoDate): Task['id'] {
+export function stableRecordId(key: string): Task['id'] {
+  return recordHash('sproutscout:record:' + key);
+}
+
+function recordHash(input: string): Task['id'] {
   // FNV-1a 128 over domain-separated ASCII, encoded in the same base32 alphabet as ULIDs.
   // A deterministic ID lets offline clients and the server materialize the same occurrence.
   let hash = 0x6c62272e07bb014262b821756295c58dn;
-  for (const character of `sproutscout:recurring:${templateId}:${date}`) {
+  for (const character of input) {
     hash ^= BigInt(character.charCodeAt(0));
     hash = BigInt.asUintN(128, hash * 0x1000000000000000000013bn);
   }
@@ -132,12 +120,20 @@ export function recurringTaskInstances<Template extends RecurringTaskTemplate>(
   timezone: string,
   now: Date,
 ) {
-  const { id, source, recurrence, dueDate: start, deletedAt, ...details } = template;
-  if (source !== 'manual' || recurrence === null || deletedAt !== null) return [];
-  const today = localDate(now, timezone);
+  const today = calendarToday(timezone, now) as IsoDate;
   const lastDay = new Date(Date.parse(today) + (horizonDays - 1) * dayMs);
   const through = lastDay.toISOString().slice(0, 10) as IsoDate;
-  return expandRecurrence(recurrence, start as IsoDate, today, through).map((dueDate) => ({
+  return instancesBetween(template, today, through);
+}
+
+function instancesBetween<Template extends RecurringTaskTemplate>(
+  template: Template,
+  from: IsoDate,
+  through: IsoDate,
+) {
+  const { id, source, recurrence, dueDate: start, deletedAt, ...details } = template;
+  if (source !== 'manual' || recurrence === null || deletedAt !== null) return [];
+  return expandRecurrence(recurrence, start as IsoDate, from, through).map((dueDate) => ({
     gardenId: details.gardenId,
     plantingId: details.plantingId,
     areaId: details.areaId,
@@ -156,4 +152,20 @@ export function recurringTaskInstances<Template extends RecurringTaskTemplate>(
     userEdited: false,
     recurrence: null,
   }));
+}
+
+// A digest can run before the next materialization. An existing occurrence,
+// including a tombstone or moved task, always wins over a projected one.
+export function withMissingOccurrences(
+  tasks: readonly Task[],
+  knownIds: ReadonlySet<string>,
+  day: IsoDate,
+): Task[] {
+  return tasks.flatMap((task): Task[] => {
+    if (!task.recurrence) return [task];
+    if (task.completedAt) return [];
+    return instancesBetween(task, day, day)
+      .filter((instance) => !knownIds.has(instance.id))
+      .map((instance) => ({ ...instance, createdAt: task.createdAt, updatedAt: task.updatedAt }));
+  });
 }

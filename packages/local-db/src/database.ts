@@ -27,11 +27,29 @@ export type SyncedRows = {
   photos: Photo;
 };
 
+export type PhotoPreview = { jpeg: ArrayBuffer; fullBytes: number };
+
 export interface DeviceRecord {
-  key: 'deviceId' | 'hlc' | 'localHouseholdId' | 'profile' | 'sync' | 'syncBinding';
+  key:
+    | 'deviceId'
+    | 'hlc'
+    | 'localHouseholdId'
+    | 'profile'
+    | 'sync'
+    | 'syncBinding'
+    | 'lastSync'
+    | 'offlinePhotos';
   value: string;
 }
 
+export type PullRow = {
+  run: string;
+  key: string;
+  table: SyncedTable;
+  rowId: string;
+  data: Record<string, unknown>;
+  clocks: Record<string, string>;
+};
 export class SproutScoutDatabase extends Dexie {
   catalog!: Table<{ version: string; plants: Plant[]; relations: PlantRelation[] }, string>;
   households!: Table<Household, string>;
@@ -43,8 +61,11 @@ export class SproutScoutDatabase extends Dexie {
   tasks!: Table<Task, string>;
   journal_entries!: Table<JournalEntry, string>;
   photos!: Table<Photo, string>;
+  photoPreviews!: Table<PhotoPreview, string>;
   localPhotos!: Table<ArrayBuffer, string>;
   pendingPhotos!: Table<ArrayBuffer, string>;
+  pullRows!: Table<PullRow, [string, string]>;
+  pullPhotos!: Table<{ run: string; id: string; preview: PhotoPreview }, [string, string]>;
   syncClocks!: Table<{ key: string; fields: Record<string, string> }, string>;
   outbox!: Table<Op, string>;
   device_state!: Table<DeviceRecord, string>;
@@ -67,6 +88,15 @@ export class SproutScoutDatabase extends Dexie {
     this.version(2).stores({ catalog: '' });
     this.version(3).stores({ localPhotos: '' });
     this.version(4).stores({ syncClocks: '&key', pendingPhotos: '' });
+    this.version(5).stores({ photoPreviews: '' });
+    this.version(6).stores({
+      tasks: '&id, gardenId, areaId, plantingId, dueDate, updatedAt, deletedAt, [gardenId+dueDate]',
+      journal_entries:
+        '&id, gardenId, areaId, plantingId, date, updatedAt, deletedAt, [gardenId+date+createdAt], [plantingId+date+createdAt], [areaId+date+createdAt]',
+      outbox: '&id, hlc, table, rowId, [table+rowId]',
+      pullRows: '[run+key], run',
+      pullPhotos: '[run+id], run',
+    });
   }
 
   syncedTable(table: SyncedTable): Table<SyncedRows[SyncedTable], string> {

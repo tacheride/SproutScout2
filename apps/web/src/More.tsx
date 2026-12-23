@@ -5,7 +5,10 @@ import { useProfile, useSyncedRows } from '@sproutscout/local-db';
 import { prepareCatalog } from './catalog-client.js';
 import Backup from './backup/Backup.js';
 import Sync from './sync/Sync.js';
+import Notifications from './notifications/Notifications.js';
 import Weather from './weather/Weather.js';
+import { Appearance } from './Appearance.js';
+import './more.css';
 import { Attribution } from './libraryContext.js';
 export default function More() {
   const profile = useProfile(),
@@ -22,10 +25,20 @@ export default function More() {
     return () => navigator.serviceWorker?.removeEventListener('controllerchange', sync);
   }, []);
   const ready = controlled && version;
+  // A late profile read must not remount the unit-specific form during an edit.
+  const weatherGarden = profile === undefined ? undefined : garden;
   return (
     <section className="studio more-page">
       <h1>More</h1>
-      <Link to="/onboarding" className="profile-link">
+      <nav aria-label="Settings sections" className="settings-links">
+        <a href="#my-garden">My garden</a>
+        {weatherGarden && <a href="#weather">Weather &amp; alerts</a>}
+        <a href="#sync">Household</a>
+        <a href="#storage">Data &amp; storage</a>
+        {profile && <a href="#appearance">Appearance</a>}
+        <a href="#about">About</a>
+      </nav>
+      <Link to="/onboarding" id="my-garden" className="profile-link">
         <Settings2 />
         <span>
           Profile &amp; garden settings
@@ -41,13 +54,22 @@ export default function More() {
         </span>
         <ChevronRight />
       </Link>
-      <Backup />
       <Sync />
-      {garden && (
-        <Weather key={garden.id} garden={garden} metric={profile?.units === 'metric'} settings />
+      {weatherGarden && (
+        <Weather
+          key={weatherGarden.id + profile?.units}
+          garden={weatherGarden}
+          metric={profile?.units === 'metric'}
+          settings
+        />
       )}
-      <section className="garden-form">
-        <h2>On this device</h2>
+      {garden && <Notifications gardenId={garden.id} timezone={garden.timezone} />}
+      <div id="storage">
+        <Backup />
+      </div>
+      {profile && <Appearance profile={profile} />}
+      <section id="about" className="garden-form">
+        <h2>About this device</h2>
         <div className="row">
           {ready ? <CheckCircle2 /> : <CloudOff />}
           <strong>{ready ? 'Ready offline' : 'Offline setup incomplete'}</strong>

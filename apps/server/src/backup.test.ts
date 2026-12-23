@@ -1,6 +1,7 @@
 import { cp, mkdir, mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { basename, join } from 'node:path';
+import sharp from 'sharp';
 import pino from 'pino';
 import { afterEach, expect, it, vi } from 'vitest';
 import { createApp } from './app.js';
@@ -32,7 +33,12 @@ it('restores a live SQLite backup, including account, sync history and photos, i
   const source = openDatabase(sourceConfig);
   const householdId = '01ARZ3NDEKTSV4RRFFQ69G5FAV';
   const profile = { name: 'Gardener', units: 'metric', theme: 'light' };
-  const jpeg = Uint8Array.of(0xff, 0xd8, 0xff, 0xe0, 0x01, 0xff, 0xd9);
+  const jpeg = new Uint8Array(
+    await sharp({ create: { width: 850, height: 425, channels: 3, background: 'green' } })
+      .jpeg()
+      .toBuffer(),
+  );
+  let stored: ArrayBuffer, preview: ArrayBuffer;
   const photoPath = '/api/photos/01ARZ3NDEKTSV4RRFFQ69G5FAX';
   const timestamp = '2026-03-01T12:00:00.000Z';
   const operation = {
@@ -80,6 +86,10 @@ it('restores a live SQLite backup, including account, sync history and photos, i
       body: jpeg,
     });
     expect(upload.status).toBe(204);
+    stored = await (await app.request(photoPath, { headers: { cookie } })).arrayBuffer();
+    preview = await (
+      await app.request(photoPath + '?size=thumbnail', { headers: { cookie } })
+    ).arrayBuffer();
     const pushed = await app.request('/api/sync/push', {
       method: 'POST',
       headers: { origin: 'http://localhost', 'content-type': 'application/json', cookie },
@@ -114,7 +124,12 @@ it('restores a live SQLite backup, including account, sync history and photos, i
     expect(await pulled.json()).toEqual(savedHistory);
     const photo = await app.request(photoPath, { headers: { cookie } });
     expect(photo.status).toBe(200);
-    expect(new Uint8Array(await photo.arrayBuffer())).toEqual(jpeg);
+    expect(await photo.arrayBuffer()).toEqual(stored);
+    expect(
+      await (
+        await app.request(photoPath + '?size=thumbnail', { headers: { cookie } })
+      ).arrayBuffer(),
+    ).toEqual(preview);
     expect(
       await readFile(join(restoredConfig.DATA_DIR, 'photos', 'journal', 'harvest.jpg')),
     ).toEqual(Buffer.from(jpeg));

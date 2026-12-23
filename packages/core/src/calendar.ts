@@ -34,7 +34,15 @@ export function shiftCalendarDay(date: string, days: number) {
   return new Date(Date.parse(date) + days * dayMs).toISOString().slice(0, 10);
 }
 
-function gardenDayFormatter(timezone: string) {
+export function gardenDayFormatter(timezone: string) {
+  try {
+    return makeFormatter(timezone);
+  } catch (error) {
+    if (!(error instanceof RangeError)) throw error;
+    return makeFormatter('UTC');
+  }
+}
+function makeFormatter(timezone: string) {
   const formatter = new Intl.DateTimeFormat('en', {
     timeZone: timezone,
     year: 'numeric',
@@ -50,6 +58,55 @@ function gardenDayFormatter(timezone: string) {
 
 export function calendarToday(timezone: string, now: Date = new Date()) {
   return gardenDayFormatter(timezone)(now);
+}
+
+type DayFormatter = ReturnType<typeof gardenDayFormatter>;
+
+export function startOfGardenDay(day: string, formatDay: DayFormatter) {
+  const midnightUtc = Date.parse(day);
+  let first = midnightUtc - dayMs;
+  let last = midnightUtc + dayMs * 2;
+  // Find the first instant on the local date, even across midnight offset changes.
+  while (first < last) {
+    const midpoint = Math.floor((first + last) / 2);
+    if (formatDay(new Date(midpoint)) < day) first = midpoint + 1;
+    else last = midpoint;
+  }
+  return new Date(first).toISOString();
+}
+
+// Omitting the formatter deliberately preserves original dates for iCalendar.
+export function effectiveTaskDate(task: Task, formatDay?: DayFormatter) {
+  const snooze = !task.completedAt && task.snoozedUntil && formatDay?.(new Date(task.snoozedUntil));
+  return snooze && snooze > task.dueDate ? snooze : task.dueDate;
+}
+
+export function scheduledTasks(
+  tasks: readonly Task[],
+  timezone: string,
+  today: string,
+  member?: string,
+) {
+  const formatDay = gardenDayFormatter(timezone);
+  return tasks
+    .filter(
+      (t) =>
+        !t.deletedAt &&
+        !t.recurrence &&
+        (!member || !t.assigneeUserId || t.assigneeUserId === member),
+    )
+    .map((task) => {
+      const date = effectiveTaskDate(task, formatDay);
+      const status = task.completedAt
+        ? 'completed'
+        : date < today
+          ? 'overdue'
+          : date === today
+            ? 'today'
+            : 'upcoming';
+      return { task, date, status } as const;
+    })
+    .sort((a, b) => a.date.localeCompare(b.date) || a.task.title.localeCompare(b.task.title));
 }
 
 export function calendarWeek(date: string): Interval {
@@ -95,12 +152,11 @@ export function buildCalendarItems({
     if (!range || (range.start <= item.end && range.end >= item.start)) items.push(item);
   };
 
-  const snoozeDay = snoozeTimezone ? gardenDayFormatter(snoozeTimezone) : null;
+  const snoozeDay = snoozeTimezone ? gardenDayFormatter(snoozeTimezone) : undefined;
   for (const task of tasks) {
     if (task.deletedAt || task.recurrence || task.gardenId !== garden.id) continue;
     const completed = task.completedAt !== null;
-    const snoozed = !completed && task.snoozedUntil && snoozeDay?.(new Date(task.snoozedUntil));
-    const date = snoozed && snoozed > task.dueDate ? snoozed : task.dueDate;
+    const date = effectiveTaskDate(task, snoozeDay);
     add({
       id: `task:${task.id}`,
       kind: 'task',

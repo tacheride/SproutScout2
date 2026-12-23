@@ -1,3 +1,4 @@
+import { calendarToday } from '@sproutscout/core';
 import { useEffect, useState } from 'react';
 import {
   CalendarDays,
@@ -34,24 +35,13 @@ const dateLabel = new Intl.DateTimeFormat('en', {
   timeZone: 'UTC',
 });
 
-function gardenToday(timezone: string) {
-  const parts = new Intl.DateTimeFormat('en', {
-    timeZone: timezone,
-    year: 'numeric',
-    month: '2-digit',
-    day: '2-digit',
-  }).formatToParts(new Date());
-  const part = (type: string) => parts.find((value) => value.type === type)!.value;
-  return `${part('year').padStart(4, '0')}-${part('month')}-${part('day')}`;
-}
-
 export function setGardenDate(iso: string) {
   if (isoDateSchema.safeParse(iso).success) useTimeline.setState({ date: iso });
 }
 
 export function useGardenDate(garden: Garden): string {
   const date = useTimeline((state) => state.date);
-  return date ?? gardenToday(garden.timezone);
+  return date ?? calendarToday(garden.timezone);
 }
 
 export function Timeline({ garden }: { garden: Garden }) {
@@ -103,7 +93,7 @@ export function Timeline({ garden }: { garden: Garden }) {
         >
           <CalendarDays size={18} />
           {dateLabel.format(Date.parse(date))}
-          {yearText !== gardenToday(garden.timezone).slice(0, 4) ? ' ' + yearText : ''}
+          {yearText !== calendarToday(garden.timezone).slice(0, 4) ? ' ' + yearText : ''}
           <ChevronDown size={16} />
         </button>
       </div>
@@ -147,7 +137,7 @@ export function Timeline({ garden }: { garden: Garden }) {
             className="timeline-today"
             onClick={() => {
               setPlaying(false);
-              setGardenDate(gardenToday(garden.timezone));
+              setGardenDate(calendarToday(garden.timezone));
             }}
           >
             Today

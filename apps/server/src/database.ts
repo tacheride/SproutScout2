@@ -20,3 +20,5 @@ export function openDatabase(config: ServerConfig): {
   migrate(database, { migrationsFolder: config.MIGRATIONS_DIR });
   return { client, database, databasePath };
 }
+
+export type Database = ReturnType<typeof openDatabase>['database'];

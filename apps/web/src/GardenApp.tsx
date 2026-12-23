@@ -14,9 +14,10 @@ import { EmptyState } from '@sproutscout/ui';
 import { useProfile, useSyncedRows, useSyncEnabled } from '@sproutscout/local-db';
 import { prepareCatalog } from './catalog-client.js';
 import { ZoneContext } from './libraryContext.js';
+
 const PlantsPage = lazy(() => import('./Library.js').then((m) => ({ default: m.PlantsPage })));
 const PlantDetailPage = lazy(() =>
-  import('./Library.js').then((m) => ({ default: m.PlantDetailPage })),
+  import('./PlantDetail.js').then((m) => ({ default: m.PlantDetailPage })),
 );
 const Timeline = lazy(() => import('./garden/Timeline.js').then((m) => ({ default: m.Timeline })));
 const GardenScreen = lazy(() => import('./garden/GardenScreen.js'));

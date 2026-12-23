@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { useSyncedRows } from '@sproutscout/local-db';
+import { useGardenTasks } from '@sproutscout/local-db';
 import { ArrowLeft } from 'lucide-react';
 import { BlockView } from './BlockView.js';
 import { templates } from './blockPlans.js';
@@ -20,7 +20,7 @@ export default function GardenBlocks(
   const [year, setYear] = useState(props.year);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
-  const tasks = useSyncedRows('tasks');
+  const tasks = useGardenTasks(garden.id);
   const context = useMemo(
     () => ({ garden, area, year, rows, plants }),
     [garden, area, year, rows, plants],

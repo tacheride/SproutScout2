@@ -1,5 +1,5 @@
 import { create } from 'zustand';
-import { applyEdits, type Batch, type Edit } from '@sproutscout/local-db';
+import { applyEdits, HistoryConflictError, type Batch, type Edit } from '@sproutscout/local-db';
 import { useEffect, useRef } from 'react';
 import { History as Clock, Undo2, Redo2 } from 'lucide-react';
 interface Command {
@@ -11,23 +11,36 @@ interface History {
   future: Command[];
   notice: string;
   error: string;
+  blocked: 'past' | 'future' | null;
 }
-export const useHistory = create<History>(() => ({ past: [], future: [], notice: '', error: '' }));
+export const useHistory = create<History>(() => ({
+  past: [],
+  future: [],
+  notice: '',
+  error: '',
+  blocked: null,
+}));
 let queue = Promise.resolve();
 function run(action: () => Promise<void>) {
   const promise = queue.then(action);
   queue = promise.catch(() =>
-    useHistory.setState({ error: 'Changes could not be saved on this device. Please retry.' }),
+    useHistory.setState({
+      blocked: null,
+      notice: '',
+      error: 'Changes could not be saved on this device. Please retry.',
+    }),
   );
   return promise;
 }
 export function change(label: string, edits: Batch) {
   return run(async () => {
     const inverse = await applyEdits(edits);
+    if (!inverse.length) return;
     useHistory.setState((s) => ({
       past: [...s.past.slice(-99), { label, edits: inverse }],
       future: [],
       notice: label,
+      blocked: null,
       error: '',
     }));
   });
@@ -39,9 +52,23 @@ export function travel(redo = false) {
     const state = useHistory.getState(),
       entry = state[from].at(-1);
     if (!entry) return;
-    const inverse = await applyEdits(entry.edits);
+    let inverse: Edit[];
+    try {
+      inverse = await applyEdits(entry.edits);
+    } catch (error) {
+      if (!(error instanceof HistoryConflictError)) throw error;
+      useHistory.setState({
+        blocked: from,
+        notice: '',
+        error:
+          (redo ? 'Redo' : 'Undo') +
+          ' stopped. This record changed since your edit. Nothing was changed.',
+      });
+      return;
+    }
     useHistory.setState({
       ...state,
+      blocked: null,
       [from]: state[from].slice(0, -1),
       [to]: [...state[to], { label: entry.label, edits: inverse }],
       notice: '',
@@ -49,9 +76,31 @@ export function travel(redo = false) {
     });
   });
 }
+export function skipBlocked() {
+  const { blocked } = useHistory.getState();
+  if (!blocked) return;
+  const entry = useHistory.getState()[blocked].at(-1);
+  return run(async () => {
+    const current = useHistory.getState();
+    if (current.blocked !== blocked || current[blocked].at(-1) !== entry) return;
+    useHistory.setState({ [blocked]: current[blocked].slice(0, -1), blocked: null, error: '' });
+  });
+}
+export function HistoryError() {
+  const { error, blocked } = useHistory();
+  return error ? (
+    <div className="garden-toast" role="alert">
+      <span>
+        {error}
+        {blocked ? ' Open Edit history to skip this edit.' : ''}
+      </span>
+      <button onClick={() => useHistory.setState({ error: '' })}>Dismiss</button>
+    </div>
+  ) : null;
+}
 export function HistoryTools() {
   const sheet = useRef<HTMLDialogElement>(null);
-  const { past, future, notice, error } = useHistory();
+  const { past, future, notice, error, blocked } = useHistory();
   useEffect(() => {
     if (!notice) return;
     const timer = setTimeout(() => useHistory.setState({ notice: '' }), 6000);
@@ -93,6 +142,12 @@ export function HistoryTools() {
           </button>
         </div>
         {error && <p role="alert">{error}</p>}
+        {blocked && (
+          <p>
+            Keep the current garden and remove “{(blocked === 'past' ? past : future).at(-1)?.label}
+            ” from this history. <button onClick={() => void skipBlocked()}>Skip this edit</button>
+          </p>
+        )}
         {future.length > 0 && (
           <>
             <h3>Undone</h3>
@@ -114,11 +169,7 @@ export function HistoryTools() {
           <p>No edits yet.</p>
         )}
       </dialog>
-      {error && (
-        <p className="garden-toast" role="alert">
-          {error}
-        </p>
-      )}
+      <HistoryError />
       {notice && (
         <div className="garden-toast" role="status">
           {notice}

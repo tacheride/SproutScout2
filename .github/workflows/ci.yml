@@ -1,0 +1,67 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.event_name }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  check:
+    name: SproutScout checks
+    # Match the platform used for both sets of Playwright screenshot baselines.
+    runs-on: windows-2025
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '26'
+          package-manager-cache: false
+
+      - name: Install the pnpm version pinned in package.json
+        run: |
+          $manager = (Get-Content -Raw package.json | ConvertFrom-Json).packageManager
+          if ($manager -notmatch '^pnpm@\d+\.\d+\.\d+$') { throw 'Expected an exact pnpm version in package.json' }
+          npm install --global $manager
+
+      - name: Cache the pnpm store
+        uses: actions/cache@v5
+        with:
+          path: ${{ runner.temp }}/pnpm-store
+          key: pnpm-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('pnpm-lock.yaml', 'pnpm-workspace.yaml', 'package.json') }}
+
+      - name: Install workspace dependencies
+        run: |
+          if ("pnpm@$(pnpm --version)" -ne (Get-Content -Raw package.json | ConvertFrom-Json).packageManager) {
+            throw 'pnpm on PATH does not match package.json'
+          }
+          pnpm install --frozen-lockfile --store-dir "$env:RUNNER_TEMP/pnpm-store"
+
+      - name: Install Chromium and WebKit
+        run: pnpm exec playwright install --with-deps chromium webkit
+
+      - name: Run all repository checks
+        run: pnpm check
+
+      - name: Save failed browser traces and screenshots
+        if: failure()
+        uses: actions/upload-artifact@v6
+        with:
+          name: playwright-failures-${{ github.run_attempt }}
+          path: |
+            test-results/**/*.zip
+            test-results/**/*.png
+            test-results/**/error-context.md
+          if-no-files-found: ignore
+          retention-days: 7
